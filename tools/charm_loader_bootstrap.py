@@ -41,6 +41,7 @@ def build(
     activation_factory=None,
     activation_entry=ENTRY,
     reservation_base=BASE,
+    used=None,
 ):
     from laguz_transform_lab import occupied
     from half_shift_menu import candidate as half
@@ -48,14 +49,15 @@ def build(
     from laguz_arena_reservation_lab import MAX_RESERVATION, candidate as reserve, rom
     from laguz_charm_item_init_lab import build as item
 
-    used = (
-        occupied()
-        | set(half(True, localized=localized))
-        | set(healing()[0])
-        | set(healing()[1])
-        | set(reserve())
-        | set(range(0x80003E40, 0x80003ED0, 4))
-    )
+    if used is None:
+        used = (
+            occupied()
+            | set(half(True, localized=localized))
+            | set(healing()[0])
+            | set(healing()[1])
+            | set(reserve())
+            | set(range(0x80003E40, 0x80003ED0, 4))
+        )
     # Independent190 supplies its own reserved post-init code. Building the
     # retired120 initializer here falsely reserves its low-memory padding and
     # prevents independent modules from reusing that retired-only space.

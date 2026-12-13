@@ -52,3 +52,8 @@ venv/
 *.gz
 .keypass
 /android/build.*/
+/windows/bin/
+/windows/obj/
+*.exe
+*.dll
+*.pdb

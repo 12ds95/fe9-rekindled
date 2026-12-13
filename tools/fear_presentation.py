@@ -43,7 +43,7 @@ SKILL = 59
 EQ, NE, LT = 0x41820000, 0x40820000, 0x41800000
 
 
-def build(enqueue, enqueue_highlight, draw, notice_buffer, hud_flag):
+def build(enqueue, enqueue_highlight, draw, notice_buffer, hud_flag, *, native_only=False):
     from combat_skill_hud import CURRENT, LANES, MAP_PARENT, NOTICE_PROC, OWNER, PARTICIPANTS, TIMER
     from fear_effect_assets import BOSS_KEY_ADDRESS, KEY_ADDRESS
 
@@ -62,17 +62,18 @@ def build(enqueue, enqueue_highlight, draw, notice_buffer, hud_flag):
 
     hook(AURA, 0x901C0000)
     c.e(preimages[AURA])
-    c.mr(3, 26)
-    c.call(BOSS_OWNER)
-    c.cmp(3, 0)
-    c.j(EQ, "record_aura")
-    # Native checks for skill, hostility and radius have already succeeded.
-    # The original code applies its normal crit penalty following this hook.
-    for output in (28, 30):
-        c.lwz(11, output, 0)
-        c.addi(11, 11, -BOSS_PENALTY)
-        c.stw(11, output, 0)
-    c.label("record_aura")
+    if not native_only:
+        c.mr(3, 26)
+        c.call(BOSS_OWNER)
+        c.cmp(3, 0)
+        c.j(EQ, "record_aura")
+        # Native checks for skill, hostility and radius have already succeeded.
+        # The original code applies its normal crit penalty following this hook.
+        for output in (28, 30):
+            c.lwz(11, output, 0)
+            c.addi(11, 11, -BOSS_PENALTY)
+            c.stw(11, output, 0)
+        c.label("record_aura")
     c.load_address(12, STATE)
     c.lwz(11, 12, 0)
     c.cmpw(11, 27)
@@ -324,10 +325,11 @@ def build(enqueue, enqueue_highlight, draw, notice_buffer, hud_flag):
     c.load_address(4, MAP_PARENT)
     c.call(enqueue_highlight)
     c.label("spawn")
-    c.mr(3, 31)
-    c.call(BOSS_OWNER)
-    c.cmp(3, 0)
-    c.j(NE, "effect_key")
+    if not native_only:
+        c.mr(3, 31)
+        c.call(BOSS_OWNER)
+        c.cmp(3, 0)
+        c.j(NE, "effect_key")
     c.load_address(3, KEY_ADDRESS)
     c.label("effect_key")
     c.mr(4, 26)
@@ -398,6 +400,11 @@ def build(enqueue, enqueue_highlight, draw, notice_buffer, hud_flag):
     tiles, tile_hooks, tile_preimages = tile_shade_code()
     hooks.update(tile_hooks)
     preimages.update(tile_preimages)
+    if native_only:
+        from fear_effect_assets import SOURCE, source_layout
+        source_layout()
+        key = SOURCE.encode("ascii").ljust(16, b"\0")
+        data.update({KEY_ADDRESS + i: int.from_bytes(key[i:i+4], "big") for i in range(0, 16, 4)})
     return (
         {
             **data,
@@ -406,7 +413,7 @@ def build(enqueue, enqueue_highlight, draw, notice_buffer, hud_flag):
             **mist_layer_code(),
             **mist_blend_code(),
             **tiles,
-            **boss_owner_code(BOSS_KEY_ADDRESS),
+            **({} if native_only else boss_owner_code(BOSS_KEY_ADDRESS)),
         },
         hooks,
         preimages,

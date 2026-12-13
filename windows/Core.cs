@@ -1,0 +1,251 @@
+using System;
+using System.Buffers.Binary;
+using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+internal record Edition(string Title, string Resource, string Hash, int Length, int Writes, int Guards)
+{
+    public static readonly Edition Plus = new("原版增强", "plus.gz",
+        "9F57F4AE5AA52A2C9665730ECBDD99715B6E6D9C539EACCBF6AF065461FE89C8",1317199,33747,976);
+    public static readonly Edition Full = new("完整改版", "full.gz",
+        "158E60176F097C2BECA2FAFA42463629871A243E55535E4FEE7016295AF4C8A8",11491727,294941,321);
+    public static bool Known(string hash) => hash == Plus.Hash || hash == Full.Hash;
+}
+
+internal static class Dolphin
+{
+    // Official builds also store the revision as a NUL-terminated Common::GetScmRevStr.
+    const string Revision = @"([2-9]\d(?:0[1-9]|1[0-2]))([a-z]?)(?:-(\d+))?";
+    public static bool NeedsConfirmation(string value)
+    {
+        var match = Regex.Match(value ?? "", "^" + Revision + "$");
+        if (!match.Success) return true;
+        int date = int.Parse(match.Groups[1].Value);
+        return date < 2609 || (date == 2609 && match.Groups[2].Length == 0);
+    }
+    public static string VersionOf(string exe)
+    {
+        if (!File.Exists(exe) || !Path.GetFileName(exe).Equals("Dolphin.exe", StringComparison.OrdinalIgnoreCase))
+            throw new IOException("请选择官方 Dolphin.exe。");
+        var v = FileVersionInfo.GetVersionInfo(exe);
+        foreach (string field in new[]{v.ProductVersion,v.FileVersion})
+            if (field != null && Regex.IsMatch(field, "^" + Revision + "$")) return field;
+        using var file = File.OpenRead(exe);
+        var buf = new byte[65536 + 64];
+        int keep = 0, n;
+        while ((n = file.Read(buf, keep, 65536)) != 0)
+        {
+            string text = Encoding.Latin1.GetString(buf,0,n+keep);
+            var match = Regex.Match(text, @"Dolphin " + Revision + @"\x00");
+            if (match.Success) return match.Value[8..^1];
+            keep = Math.Min(text.Length, 64);
+            Buffer.BlockCopy(buf,text.Length-keep,buf,0,keep);
+        }
+        return null;
+    }
+    public static string UserDir(string folder, bool local, string custom, string docs, string roaming)
+    {
+        if (local || File.Exists(Path.Combine(folder,"portable.txt"))) return Path.Combine(folder,"User");
+        if (!string.IsNullOrWhiteSpace(custom)) return custom;
+        if (!string.IsNullOrEmpty(docs) && Directory.Exists(Path.Combine(docs,"Dolphin Emulator")))
+            return Path.Combine(docs,"Dolphin Emulator");
+        return string.IsNullOrEmpty(roaming) ? Path.Combine(folder,"User") : Path.Combine(roaming,"Dolphin Emulator");
+    }
+}
+
+internal static class Patch
+{
+    const string RomHash = "CF0E8F2C9E09D2E8A7F927268BAA4975FE664BE76EFA59EF6E3DCDF11804C816";
+    public static string Hash(string path)
+    {
+        using var f = File.OpenRead(path);
+        return Convert.ToHexString(SHA256.HashData(f));
+    }
+    private sealed class Disc
+    {
+        readonly Stream game;
+        readonly ulong[] offsets;
+        readonly int start;
+        readonly byte[] buffer;
+        int cached = -1;
+        public Disc(Stream file)
+        {
+            game = file;
+            game.Position = 0;
+            using var header = new BinaryReader(file, Encoding.UTF8, true);
+            if (header.ReadUInt32()!=0xb10bc001) throw new IOException("GCZ 文件头错误。");
+            file.Position = 8;
+            ulong end = header.ReadUInt64();
+            file.Position = 24;
+            int size=header.ReadInt32(), count=header.ReadInt32();
+            if (size<512 || size>1048576 || count<1 || count>3000000) throw new IOException("GCZ 分块异常。");
+            buffer = new byte[size];
+            start = 32+12*count;
+            offsets = new ulong[count+1];
+            for (int i=0;i<count;i++) offsets[i]=header.ReadUInt64();
+            offsets[count]=end;
+        }
+        public uint Word(uint address)
+        {
+            int block=(int)(address/buffer.Length);
+            if (block!=cached)
+            {
+                ulong pos=offsets[block] & long.MaxValue;
+                int n=checked((int)((offsets[block+1] & long.MaxValue)-pos));
+                if (n<1 || n>buffer.Length) throw new IOException("GCZ 偏移异常。");
+                game.Position=start+(long)pos;
+                if (offsets[block] > long.MaxValue) game.ReadExactly(buffer);
+                else
+                {
+                    using var z=new ZLibStream(game,CompressionMode.Decompress,true);
+                    z.ReadExactly(buffer);
+                }
+                cached=block;
+            }
+            return BinaryPrimitives.ReadUInt32BigEndian(buffer.AsSpan((int)(address%buffer.Length)));
+        }
+    }
+    public static void Build(string rom, Edition edition, string output)
+    {
+        using var game = File.OpenRead(rom);
+        if (game.Length!=1328224504 || Convert.ToHexString(SHA256.HashData(game))!=RomHash)
+            throw new IOException("校验失败。请选择未修改的汉化 V1.2 GCZ。");
+        var disc = new Disc(game);
+        using var asset = typeof(Patch).Assembly.GetManifestResourceStream(edition.Resource)
+            ?? throw new IOException("安装包缺少补丁。");
+        using var recipe = new BinaryReader(new BufferedStream(new GZipStream(asset,CompressionMode.Decompress),65536));
+        uint ReadWord() => BinaryPrimitives.ReverseEndianness(recipe.ReadUInt32());
+        if (ReadWord()!=0x46453941) throw new IOException("补丁格式不符。");
+        int writes=0,guards=0;
+        uint addr=0;
+        using (var result = new FileStream(output, FileMode.CreateNew, FileAccess.Write, FileShare.None,65536))
+        {
+            for (int op; (op=recipe.ReadByte())!=255;)
+            {
+                if (op==0)
+                {
+                    int length=BinaryPrimitives.ReverseEndianness(recipe.ReadUInt16());
+                    result.Write(recipe.ReadBytes(length));
+                    continue;
+                }
+                if (op>3) throw new IOException("补丁格式错误。");
+                addr=unchecked(addr+ReadWord());
+                string line=$"0x{addr:X8}:dword:0x{ReadWord():X8}";
+                if (op!=1)
+                {
+                    uint value=ReadWord();
+                    if(op==3){value=disc.Word(value);guards++;}
+                    line+=$":0x{value:X8}";
+                }
+                result.Write(Encoding.ASCII.GetBytes(line+"\n"));
+                writes++;
+            }
+            result.Flush(true);
+        }
+        if (writes!=edition.Writes || guards!=edition.Guards || recipe.BaseStream.ReadByte()!=-1 ||
+            new FileInfo(output).Length!=edition.Length || Hash(output)!=edition.Hash)
+            throw new IOException("补丁校验失败，未安装。");
+    }
+}
+
+// A sidecar records both sides of a pending atomic replacement, including first install
+// and restore. A changed file or damaged backup is never treated as managed.
+internal sealed class Settings
+{
+    public readonly string Target;
+    readonly string backup,journal;
+    record State(string Original,string From,string To);
+    public Settings(string user)
+    {
+        string dir=Path.Combine(user,"GameSettings");
+        if(!Path.IsPathFullyQualified(user) || !Directory.Exists(dir) ||
+           !Directory.Exists(Path.Combine(user,"Config")))
+            throw new IOException("未识别 Dolphin 用户目录，请先运行一次 Dolphin，或选择包含 Config 和 GameSettings 的目录。");
+        Target=Path.Combine(dir,"GFEJ01.ini");
+        backup=Target+".fe9.bak";
+        journal=Target+".fe9.json";
+    }
+    static string Digest(string path)
+    {
+        if (Directory.Exists(path) || new FileInfo(path).LinkTarget!=null)
+            throw new IOException("配置位置有目录或链接，请手动检查。");
+        return File.Exists(path)?Patch.Hash(path):null;
+    }
+    void Save(State state)
+    {
+        string temp=journal+"."+Guid.NewGuid()+".tmp";
+        try
+        {
+            using(var file=new FileStream(temp,FileMode.CreateNew,FileAccess.Write)){
+                JsonSerializer.Serialize(file,state);file.Flush(true);
+            }
+            File.Move(temp,journal,true);
+        }
+        finally{File.Delete(temp);}
+    }
+    State Read(string actual)
+    {
+        string saved=Digest(backup);
+        if(Digest(journal)==null){
+            if(saved!=null)throw new IOException("已有未关联的备份，请先检查。");
+            return null;
+        }
+        var s=JsonSerializer.Deserialize<State>(File.ReadAllBytes(journal));
+        if(s==null || (actual!=s.From && actual!=s.To) ||
+           (actual!=s.Original && !Edition.Known(actual)) ||
+           (saved!=s.Original && !(actual==s.Original && saved==null)))
+            throw new IOException("配置或备份已被更改，停止操作，保留现有文件。");
+        if(actual==s.Original){
+            if(saved!=null)File.Delete(backup);
+            File.Delete(journal);
+            return null;
+        }
+        if(s.From!=actual || s.To!=actual)Save(new(s.Original,actual,actual));
+        return new(s.Original,actual,actual);
+    }
+    public void Apply(string rom, Edition edition, Func<string,bool> approve, Action beforeWrite)
+    {
+        bool restore=edition==null;
+        string temp=Target+"."+Guid.NewGuid()+".tmp";
+        try
+        {
+            if(!restore)Patch.Build(rom,edition,temp);
+            beforeWrite();
+            var actual=Digest(Target);
+            var state=Read(actual);
+            if(restore && state==null)throw new IOException("没有本助手管理的配置。");
+            if(!restore && actual==edition.Hash){
+                if(state==null)throw new IOException("已有相同配置，未接管。请使用原安装方式管理。");
+                return;
+            }
+            string original=state==null?actual:state.Original;
+            string next=restore?original:edition.Hash;
+            if(state==null && actual!=null && !approve(backup))throw new OperationCanceledException();
+            beforeWrite();
+            if(Digest(Target)!=actual)throw new IOException("配置已变化，请重试。");
+            if(state!=null && Digest(backup)!=original)throw new IOException("备份已变化。");
+            if(restore && original!=null)File.Copy(backup,temp);
+            if(next!=null && Digest(temp)!=next)throw new IOException("临时文件校验失败。");
+            Save(new(original,actual,next));
+            try
+            {
+                if(state==null && actual!=null){
+                    File.Copy(Target,backup);
+                    if(Digest(backup)!=actual)throw new IOException("备份校验失败。");
+                }
+                if(Digest(Target)!=actual)throw new IOException("配置已变化。");
+                if(next==null)File.Delete(Target);
+                else if(actual==null)File.Move(temp,Target);
+                else File.Replace(temp,Target,null);
+                if(Digest(Target)!=next)throw new IOException("配置回读失败，请检查备份。");
+            }
+            finally{Read(Digest(Target));}
+        }
+        finally{File.Delete(temp);}
+    }
+}

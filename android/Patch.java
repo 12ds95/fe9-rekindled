@@ -8,7 +8,18 @@ import java.util.zip.*;
 
 final class Patch {
     static final String ROM="cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816";
-    static final String FULL="158e60176f097c2beca2fafa42463629871a243e55535e4fee7016295af4c8a8";
+    enum Edition {
+        PLUS("原版增强","plus.gz","9f57f4ae5aa52a2c9665730ecbdd99715b6e6d9c539eaccbf6af065461fe89c8",1317199,33747,976),
+        FULL("完整改版","full.gz","158e60176f097c2beca2fafa42463629871a243e55535e4fee7016295af4c8a8",11491727,294941,321);
+        final String title,asset,hash;
+        final int size,count,guards;
+        Edition(String title,String asset,String hash,int size,int count,int guards){
+            this.title=title;this.asset=asset;this.hash=hash;
+            this.size=size;this.count=count;this.guards=guards;
+        }
+    }
+    static final long BASE=43134;
+    static boolean needsConfirmation(long code){return code<BASE;}
     static final long SIZE=1328224504L;
     static void check(boolean ok,String msg) throws IOException { if(!ok) throw new IOException(msg); }
     static String hex(byte[] bytes){
@@ -82,7 +93,7 @@ final class Patch {
         out.write('0');out.write('x');
         for(int i=28;i>=0;i-=4)out.write("0123456789ABCDEF".charAt((v>>>i)&15));
     }
-    static void generate(FileInputStream game,InputStream recipe,File output)throws Exception{
+    static void generate(FileInputStream game,InputStream recipe,File output,Edition edition)throws Exception{
         Disc disc=new Disc(game.getChannel());
         int count=0,fromDisc=0,addr=0;
         byte[] kind=":dword:".getBytes("US-ASCII");
@@ -104,10 +115,10 @@ final class Patch {
                 }
                 out.write(10);count++;
             }
-            check(in.read()==-1 && count==294941 && fromDisc==321,"补丁数据不完整。");
+            check(in.read()==-1 && count==edition.count && fromDisc==edition.guards,"补丁数据不完整。");
         }
         try(InputStream in=new FileInputStream(output)){
-            check(FULL.equals(digest(in,11491727)),"生成结果不匹配，尚未写入 Dolphin。");
+            check(edition.hash.equals(digest(in,edition.size)),"生成结果不匹配，尚未写入 Dolphin。");
         }
     }
     private Patch(){}

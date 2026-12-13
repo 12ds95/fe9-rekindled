@@ -15,6 +15,7 @@ import java.io.*;
 import java.security.MessageDigest;
 import java.util.concurrent.*;
 import static org.fe9rekindled.installer.Patch.check;
+import org.fe9rekindled.installer.Patch.Edition;
 import static org.fe9rekindled.installer.Store.*;
 
 public final class Main extends Activity {
@@ -27,6 +28,10 @@ public final class Main extends Activity {
     private TextView status;
     private Button game,dir,install,open,restore;
     private boolean busy,valid;
+    private RadioButton plus,full;
+    private TextView version;
+    private volatile long accepted=-1;
+    private Edition selected(){return plus.isChecked()?Edition.PLUS:Edition.FULL;}
     private int dp(int x){return Math.round(x*getResources().getDisplayMetrics().density);}
     private LinearLayout column;
     private TextView label(String s,int size,int color,boolean bold){
@@ -43,16 +48,32 @@ public final class Main extends Activity {
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(52));lp.topMargin=dp(10);
         column.addView(b,lp);return b;
     }
-    private void gate()throws Exception{
+    private PackageInfo gate()throws Exception{
         PackageManager pm=getPackageManager();
         PackageInfo p=pm.getPackageInfo(PKG,PackageManager.GET_SIGNING_CERTIFICATES);
         Signature[] sig=p.signingInfo.getApkContentsSigners();
         check(sig.length==1 && CERT.equals(Patch.hex(MessageDigest.getInstance("SHA-256").digest(sig[0].toByteArray()))),
             "官方签名不匹配，已停止。");
-        check("2609b".equals(p.versionName) && p.getLongVersionCode()==43134,
-            "当前 Dolphin "+p.versionName+"。此测试版仅支持官方 2609b。");
         ProviderInfo provider=pm.resolveContentProvider(AUTH,0);
         check(provider!=null && PKG.equals(provider.packageName),"未找到官方文件入口，请先启动 Dolphin。");
+        return p;
+    }
+    private void startInstall(){
+        try{
+            PackageInfo p=gate();
+            long code=p.getLongVersionCode();
+            Edition edition=selected();
+            if(Patch.needsConfirmation(code)){
+                new AlertDialog.Builder(this).setTitle("跳过版本检查？")
+                    .setMessage("当前 "+p.versionName+" ("+code+") 低于 9R 实测的 2609b (43134)，兼容性未知。仅对本次安装跳过版本检查，仍校验签名、目录和 GCZ。")
+                    .setNegativeButton("取消",null)
+                    .setPositiveButton("跳过并继续",(d,w)->{accepted=code;work(()->install(edition));}).show();
+            }else work(()->install(edition));
+        }catch(Exception e){fail(e);}
+    }
+    private void checkVersion()throws Exception{
+        long code=gate().getLongVersionCode();
+        check(!Patch.needsConfirmation(code)||accepted==code,"版本发生变化，请重新确认。");
     }
     private Uri saved(String key){
         String s=prefs.getString(key,null);return s==null?null:Uri.parse(s);
@@ -68,7 +89,10 @@ public final class Main extends Activity {
         boolean ours=prefs.getBoolean("mine",false);
         game.setText(g?"1   已选游戏 · 重新选择":"1   选择游戏 GCZ");
         dir.setText(d?"2   已连接 · 重选 GameSettings":"2   连接 Dolphin");
-        install.setText(ours?"重新校验":"一键安装");
+        String current=prefs.getString("edition","FULL");
+        plus.setEnabled(!busy);full.setEnabled(!busy);
+        install.setText(!ours?"安装"+selected().title:current.equals(selected().name())?
+            "重新校验"+selected().title:"切换到"+selected().title);
         restore.setVisibility(ours?View.VISIBLE:View.GONE);
         for(Button b:new Button[]{game,dir,install,restore,open}){
             boolean enabled=valid&&!busy&&(b!=install||(g&&d));
@@ -84,28 +108,43 @@ public final class Main extends Activity {
         column.setPadding(dp(22),dp(22),dp(22),dp(28));scroll.addView(column);setContentView(scroll);
         label("FE9   /   REKINDLED      +      dev175",13,TEAL,true);
         label("苍炎再燃",30,INK,true);
-        label("完整改版   ·   官方 Dolphin 2609b",16,INK,true);
+        version=label("官方 Dolphin · 正在检查",14,INK,true);
+        RadioGroup editions=new RadioGroup(this);
+        editions.setOrientation(LinearLayout.HORIZONTAL);
+        plus=new RadioButton(this);full=new RadioButton(this);
+        for(RadioButton b:new RadioButton[]{plus,full}){
+            b.setId(View.generateViewId());b.setText(b==plus?"原版增强":"完整改版");b.setTextSize(16);
+            editions.addView(b,new RadioGroup.LayoutParams(0,dp(48),1));
+        }
+        column.addView(editions);
+        ("PLUS".equals(prefs.getString("edition","FULL"))?plus:full).setChecked(true);
+        editions.setOnCheckedChangeListener((g,id)->refresh());
         label("先在游戏内存档并停止模拟，打开一次 Dolphin 首页。请保留改版前的普通存档。",14,SOFT,false);
         game=button("",false,()->choose(1));
         label("选择未修改的汉化 V1.2 文件，镜像只读。",13,SOFT,false);
         dir=button("",false,()->choose(2));
         label("从左上角菜单进入 Dolphin Emulator → GameSettings，再点「使用此文件夹」。",13,SOFT,false);
-        install=button("",true,()->work(this::install));
+        install=button("",true,this::startInstall);
         status=label("",15,TEAL,true);status.setPadding(0,dp(14),0,dp(6));status.setAccessibilityLiveRegion(1);
         open=button("打开官方 Dolphin",false,this::openDolphin);
         restore=button("恢复安装前的配置",false,()->new AlertDialog.Builder(this)
             .setMessage("请先停止模拟。仅移除本助手写入的配置，不会恢复存档内的变化。")
             .setNegativeButton("取消",null).setPositiveButton("确认恢复",(d,w)->work(()->{
                 new Store(this,saved("dir")).restore();info("已恢复，确认配置已移除。");})).show());
-        label("本机测试版  ·  仅适用于没有自定义 GFEJ01.ini 的设备。同 ID 游戏共用配置。卸载助手前如需还原，请先点恢复。",13,SOFT,false);
+        label("双档测试版  ·  仅适用于没有自定义 GFEJ01.ini 的设备。同 ID 游戏共用配置。卸载助手前如需还原，请先点恢复。",13,SOFT,false);
         try{
-            gate(); valid=true; info("官方版本与签名匹配。");
-            Log.i(TAG,"2609b/43134 signature+provider OK uid="+android.os.Process.myUid());
+            PackageInfo p=gate();valid=true;
+            long code=p.getLongVersionCode();
+            String notice=Patch.needsConfirmation(code)?"低于实测版本，可手动跳过":
+                code==Patch.BASE && "2609b".equals(p.versionName)?"仅一加 9R 实测，其他设备理论可用":"未实测，理论可用";
+            version.setText("官方 Dolphin "+p.versionName+" · "+notice);
+            info("签名和目录入口已核对。");
+            Log.i(TAG,p.versionName+"/"+code+" signature+provider OK uid="+android.os.Process.myUid());
         }catch(Exception e){fail(e);}
         refresh();
         if(valid && saved("dir")!=null)work(()->{
-            boolean found=new Store(this,saved("dir")).installed();
-            info(found?"已核对安装配置。请从普通存档开始。":"已连接官方 GameSettings。");
+            Edition found=new Store(this,saved("dir")).installed();
+            info(found!=null?"已核对"+found.title+"配置。请从普通存档开始。":"已连接官方 GameSettings。");
         });
     }
     private void info(String s){
@@ -113,7 +152,7 @@ public final class Main extends Activity {
         runOnUiThread(()->{status.setTextColor(TEAL);status.setText(s);});
     }
     private void fail(Exception e){
-        String s=e instanceof PackageManager.NameNotFoundException?"请先安装官方 Dolphin 2609b。":
+        String s=e instanceof PackageManager.NameNotFoundException?"请先安装官方 Dolphin。":
             e instanceof SecurityException?"无法访问文件。请打开官方 Dolphin，再重新选择文件或目录。":
             e instanceof IOException?e.getMessage():"操作未完成。请打开官方 Dolphin，再检查文件和目录。";
         Log.w(TAG,"Stopped "+e.getClass().getSimpleName());
@@ -125,7 +164,7 @@ public final class Main extends Activity {
         busy=true;refresh();
         queue.execute(()->{
             try{gate();task.run();}catch(Exception e){fail(e);}
-            finally{runOnUiThread(()->{busy=false;refresh();});}
+            finally{accepted=-1;runOnUiThread(()->{busy=false;refresh();});}
         });
     }
     private void choose(int k){
@@ -156,29 +195,30 @@ public final class Main extends Activity {
                 info("汉化 V1.2 校验通过。");
             }else{
                 Store target=new Store(this,uri);
-                boolean exists=target.installed();
+                Edition exists=target.installed();
                 remember("dir",uri,flags);
-                info(exists?"安装配置已核对。":"已连接官方 GameSettings。");
+                info(exists!=null?exists.title+"配置已核对。":"已连接官方 GameSettings。");
             }
         });
     }
-    private void install()throws Exception{
+    private void install(Edition edition)throws Exception{
+        checkVersion();
         Store target=new Store(this,saved("dir"));
         File temp=File.createTempFile("fe9",".ini",getCacheDir());
         try{
             info("正在校验 GCZ…");
             try(ParcelFileDescriptor fd=cr.openFileDescriptor(saved("game"),"r");
                 FileInputStream in=new FileInputStream(fd.getFileDescriptor());
-                InputStream ops=getAssets().open("ops.gz")){
+                InputStream ops=getAssets().open(edition.asset)){
                 Patch.verify(in);
-                info("正在生成完整改版配置…");
-                Patch.generate(in,ops,temp);
+                info("正在生成"+edition.title+"配置…");
+                Patch.generate(in,ops,temp,edition);
             }
-            gate();info("正在写入并回读核对…");
-            target.install(temp);
-            check(target.installed(),"未能确认安装。");
-            Log.i(TAG,"verified "+Patch.FULL);
-            info("配置已核对。请在 Dolphin 打开同一份 GCZ，勿读取旧即时档。");
+            checkVersion();info("正在写入并回读核对…");
+            target.install(temp,edition);
+            check(target.installed()==edition,"未能确认安装。");
+            Log.i(TAG,"verified "+edition.hash);
+            info(edition.title+"配置已核对。请在 Dolphin 打开同一份 GCZ，勿读取旧即时档。");
         }finally{temp.delete();}
     }
     private void openDolphin(){

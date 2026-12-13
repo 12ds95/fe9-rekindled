@@ -4,11 +4,14 @@
 
 《火焰之纹章 苍炎之轨迹》的非官方改版。项目为 Dolphin 提供宽屏和界面修正，也探索拉格兹化身、战场指令、奥义与终章剧情的新玩法。
 
-**[下载 Android 通用测试版 0.1-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/android-v0.1-dev175)** · [安装、恢复与实测范围](android/README.md)
+**[下载 Windows x64 和 Android 测试版 0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)**
 
-手机玩家请在 Release 的 Assets 中选择 `FE9-Rekindled-dev175.apk`。仅提供完整改版，要求 Android 9 及以上、官方 Dolphin 2609b（43134）和自备的汉化 V1.2 原始 GCZ。已在一加 9R（Android 14，旧版 Dolphin 升级安装）验证安装、游戏启动与恢复。全新安装模拟器、其他机型和手机战斗表现尚未验证。
+两个安装助手都提供原版增强与完整改版，需自备未修改的汉化 V1.2 GCZ。[安装、切换与恢复](INSTALL.md) · [从源码打包](BUILD.md)
 
-电脑玩家可按下文从源码生成完整改版配置。原版增强独立配置仍在规划中。
+- **Windows x64** 选择 EXE。单文件自带运行库，未签名。已在 Mac 交叉构建并测试核心逻辑，Windows 尚未实测。桌面参考版本为 Mac 实测的 2609a。
+- **Android 9+** 选择 APK。已在一加 9R、Android 14、官方 Dolphin 2609b（43134）上验证覆盖升级和双档切换。[实测范围](android/README.md)
+
+达到参考版本的其他环境理论可用。低于参考版本或无法识别时可单次跳过版本检查。请先备份普通存档，切换后冷启动，勿跨版本使用即时档。
 
 ## B 站实机演示
 
@@ -17,12 +20,12 @@
 
 ## 两种玩法
 
-| 计划档位 | 适合谁 | 主要内容 |
+| 档位 | 适合谁 | 主要内容 |
 | --- | --- | --- |
 | 原版增强 | 想沿用原版攻略，补完剧情和支援的玩家 | 16:9 宽屏、[对话雪景](tools/dialogue_snow.py)和 HUD 修正、战斗信息、技能拆卸返书、据点与支援回想、六张附加地图。保留原版成长和战斗规则。 |
 | 完整改版 | 想重新安排出战阵容和战术的玩家 | 包含增强版的体验改进，加入主动化身和半化身、人形弱反击、龙族两格吐息、追猎、拉、穿越、武装解除、奥义和首领调整，以及库尔特纳加的剧情与入队。 |
 
-两档计划都由 Dolphin OnFrame 在运行时应用。**请保留改版前的普通存档。** 扩展道具、职业和角色会写入存档，关闭补丁无法撤销存档里的变化。不要跨版本沿用即时存档。
+两档都由 Dolphin OnFrame 在运行时应用。**请保留改版前的普通存档。** 扩展道具、职业和角色会写入存档，关闭补丁无法撤销存档里的变化。不要跨版本沿用即时存档。
 
 ## 先检查源码
 
@@ -34,7 +37,7 @@ python3 -IB tests/test_source.py
 
 这会检查源码导入、配置表、错误底包拒绝逻辑，以及 87 处基础宽屏修改的内存映射和 OnFrame 写入值。这里使用合成数据，游戏内表现需另行验收。
 
-## 生成完整改版配置
+## 生成两档配置
 
 需要 **GFEJ01 火花天龙剑与 3DM 联合汉化版 V1.2** 的原始 GCZ。镜像应未打宽屏补丁，文件名可以不同。日版、其他汉化版本和重新压缩的镜像不在当前校验范围内。仓库不提供游戏镜像、汉化包、存档或 Dolphin。
 
@@ -42,17 +45,20 @@ python3 -IB tests/test_source.py
 SHA-256  cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816
 ```
 
-在 macOS 或 Linux 终端中，将最后一行的路径换成自己的文件路径。
+在 macOS 或 Linux 终端中，选择所需档位的命令，把镜像路径换成自己的文件路径。
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-test.txt
+# Vanilla+ / 原版增强
+.venv/bin/python -IB tools/build_vanilla_plus.py --rom "/path/to/GFEJ01.gcz" --out build/plus
+# Full / 完整改版
 .venv/bin/python verify.py --rom "/path/to/GFEJ01.gcz" --output GFEJ01.ini
 ```
 
 Windows PowerShell 可使用 `py -3.11 -m venv .venv`，并将后两行的解释器换成 `.venv\Scripts\python.exe`。当前验证环境为 macOS 和 Python 3.11。
 
-脚本只读镜像，在临时目录重建 dev175 基准，从游戏自带立绘合成库尔特纳加战绩卡。全部检查通过后，才会生成新的 `GFEJ01.ini`。已有文件不会被覆盖。省略 `--output GFEJ01.ini` 可以只做验证。
+完整改版的验证脚本只读镜像，在临时目录重建 dev175 基准，从游戏自带立绘合成库尔特纳加战绩卡。全部检查通过后，才会生成新的 `GFEJ01.ini`。已有文件不会被覆盖。省略 `--output GFEJ01.ini` 可以只做验证。
 
 在独立的 Dolphin 用户目录下，将生成文件放入 `GameSettings`，冷启动同一份原始 GCZ，从游戏内读取普通存档副本。87 处基础宽屏修改由首个 OnFrame 组应用。无需写入镜像。相同游戏 ID 的其他镜像也会读取这份配置，请将它们分开测试。生成文件包含从自备游戏提取的数据，请勿提交到仓库。
 

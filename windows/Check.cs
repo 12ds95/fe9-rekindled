@@ -1,0 +1,67 @@
+using System;
+using System.IO;
+using static System.IO.Path;
+
+class Check
+{
+    static void Assert(bool ok,string label)
+    {
+        if(!ok)throw new Exception(label);
+        Console.WriteLine("ok "+label);
+    }
+    static void Denied(Action act,string label)
+    {
+        try{act();}catch(Exception e)when(e is IOException || e is OperationCanceledException){
+            Console.WriteLine("blocked "+label);return;
+        }
+        throw new Exception(label);
+    }
+    static void Main(string[] args)
+    {
+        foreach(string v in new[]{null,"5.0","2606","2609","2609-3","unknown","2613"})
+            Assert(Dolphin.NeedsConfirmation(v),"prompt "+v);
+        foreach(string v in new[]{"2609a","2609b","2609a-4","2612","2703"})
+            Assert(!Dolphin.NeedsConfirmation(v),"allow "+v);
+        var dir=Directory.CreateTempSubdirectory("苍炎 测试 ").FullName;
+        try{
+            string rom=args[0], global=Combine(dir,"Config","Dolphin.ini"), exe=Combine(dir,"Dolphin.exe");
+            Directory.CreateDirectory(GetDirectoryName(global));
+            Directory.CreateDirectory(Combine(dir,"GameSettings"));
+            File.WriteAllText(global,"CPUThread = False");
+            Denied(()=>new Settings(Combine(dir,"Config")),"wrong root");
+            File.WriteAllText(exe,new string(' ',65533)+"Dolphin 2609b\0");
+            Assert(Dolphin.VersionOf(exe)=="2609b","revision across buffer");
+            string pick(bool local=false,string custom=null)=>Dolphin.UserDir(dir,local,custom,dir,Combine(dir,"roaming"));
+            Assert(pick()==Combine(dir,"roaming","Dolphin Emulator"),"roaming");
+            Directory.CreateDirectory(Combine(dir,"Dolphin Emulator"));
+            Assert(pick()==Combine(dir,"Dolphin Emulator"),"documents");
+            Assert(pick(false,dir)==dir && pick(true,dir)==Combine(dir,"User"),"registry");
+            File.WriteAllText(Combine(dir,"portable.txt"),"");
+            Assert(pick(false,dir)==Combine(dir,"User"),"portable");
+            var s=new Settings(dir);
+            string ini=s.Target;
+            void apply(Edition ed)=>s.Apply(rom,ed,_=>true,()=>{});
+            Denied(()=>s.Apply(exe,Edition.Full,_=>true,()=>{}),"invalid GCZ");
+            apply(Edition.Plus);
+            Assert(File.ReadAllBytes(ini).AsSpan().SequenceEqual(File.ReadAllBytes(args[1])),"plus byte comparison");
+            apply(Edition.Full);
+            Assert(File.ReadAllBytes(ini).AsSpan().SequenceEqual(File.ReadAllBytes(args[2])),"full byte comparison");
+            apply(null);
+            Assert(Directory.GetFiles(GetDirectoryName(ini)).Length==0,"clean restore");
+            File.WriteAllText(ini,"custom");
+            Denied(()=>s.Apply(rom,Edition.Full,_=>false,()=>{}),"custom cancel");
+            Assert(File.ReadAllText(ini)=="custom","cancel unchanged");
+            apply(Edition.Full);
+            apply(Edition.Plus);
+            File.WriteAllText(ini+".fe9.bak","external");
+            Denied(()=>apply(null),"modified backup");
+            File.WriteAllText(ini+".fe9.bak","custom");
+            File.WriteAllText(ini,"external");
+            Denied(()=>apply(null),"modified target");
+            File.Copy(args[1],ini,true);
+            apply(null);
+            Assert(File.ReadAllText(ini)=="custom" && Directory.GetFiles(GetDirectoryName(ini)).Length==1,"custom restore");
+            Assert(File.ReadAllText(global)=="CPUThread = False","global preserved");
+        }finally{Directory.Delete(dir,true);}
+    }
+}

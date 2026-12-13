@@ -4,11 +4,14 @@
 
 An unofficial mod for *Fire Emblem: Path of Radiance* on Dolphin. It brings widescreen fixes and clearer battle information to the Chinese translation, with an expanded ruleset for players who want to revisit the campaign.
 
-**[Download the Android beta 0.1-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/android-v0.1-dev175)** · [Installation, rollback and test coverage](android/README.en.md)
+**[Download the Windows x64 and Android preview 0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)**
 
-Choose `FE9-Rekindled-dev175.apk` under Assets. The Full edition requires Android 9 or later, official Dolphin 2609b (43134) and your own unmodified Chinese V1.2 GCZ. Installation, game launch and restoration were tested on one OnePlus 9R with Android 14 and an upgraded Dolphin installation. Fresh Dolphin installs, other devices and combat on Android remain unverified. The app and game text are in Chinese.
+Both Chinese-language installers support Vanilla+ and Full. Supply your own original Chinese V1.2 GCZ. [Build the installers](BUILD.md)
 
-Desktop users can build the Full profile from source below. A standalone Vanilla+ profile is still planned.
+- **Windows x64** Download the unsigned, self-contained EXE. Core tests and cross-compilation ran on Mac. Windows is untested. The desktop reference is Dolphin 2609a on Mac. Exit Dolphin, select Dolphin.exe, verify its user directory, select the GCZ and install. Backups are stored alongside managed settings.
+- **Android 9+** Download the APK. In-place upgrade and switching were tested on a OnePlus 9R, Android 14, official Dolphin 2609b (43134). [Instructions and coverage](android/README.en.md)
+
+Other environments at or above these versions are expected to work. An older or unidentified version prompts for an optional override. Back up saves first and cold boot after switching. Avoid cross-edition save states.
 
 ## Gameplay videos on Bilibili
 
@@ -24,7 +27,7 @@ Both videos feature Chinese on-screen text.
 | Vanilla+ | Players following the original campaign guides | 16:9 presentation, [dialogue snowfall](tools/dialogue_snow.py) and HUD fixes, more combat information, skill scroll refunds, base and support replays, and all six trial maps. Keeps the original growths and combat rules. |
 | Full | Players looking for new tactical choices | The presentation improvements plus manual and partial transformations, weaker counters in human form, two-range dragon breath, pursuit, Pull, Pass, Disarm, revised masteries and bosses, and a recruitment storyline for Kurthnaga. |
 
-Both editions are designed to use Dolphin OnFrame patches. **Keep your original in-game saves.** New items, classes and characters can persist in saves after patches are disabled. Avoid carrying emulator save states across versions.
+Both editions use Dolphin OnFrame patches. **Keep your original in-game saves.** New items, classes and characters can persist in saves after patches are disabled. Avoid carrying emulator save states across versions.
 
 ## Check the source
 
@@ -36,7 +39,7 @@ python3 -IB tests/test_source.py
 
 The checks cover imports, configuration tables, rejection of incorrect input, and agreement between the 87 widescreen edits and their OnFrame equivalents. They use synthetic data. In-game behavior requires separate testing.
 
-## Generate the Full profile
+## Generate either profile
 
 Supply an **unmodified GCZ of the GFEJ01 Chinese V1.2 translation by 火花天龙剑 and 3DM**, before any widescreen edits. The filename is arbitrary. The original Japanese release, other translations and recompressed images are outside the current input check. The repository contains no game image, translation package, save data or Dolphin binary.
 
@@ -49,12 +52,15 @@ On macOS or Linux, replace the path in the last command with your own.
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-test.txt
+# Vanilla+ / 原版增强
+.venv/bin/python -IB tools/build_vanilla_plus.py --rom "/path/to/GFEJ01.gcz" --out build/plus
+# Full / 完整改版
 .venv/bin/python verify.py --rom "/path/to/GFEJ01.gcz" --output GFEJ01.ini
 ```
 
 For PowerShell, create the environment with `py -3.11 -m venv .venv` and use `.venv\Scripts\python.exe` for the next two commands. The verified environment is macOS with Python 3.11.
 
-The verifier reads the image, recreates the dev175 reference in temporary storage and builds Kurthnaga’s ending card from FE09 portrait layers. It writes a new `GFEJ01.ini` only after all checks pass and refuses to overwrite an existing file. Omit `--output GFEJ01.ini` to verify only.
+The Full verifier reads the image, recreates the dev175 reference in temporary storage and builds Kurthnaga’s ending card from FE09 portrait layers. It writes a new `GFEJ01.ini` only after all checks pass and refuses to overwrite an existing file. Omit `--output GFEJ01.ini` to verify only.
 
 Place the file in `GameSettings` in a separate Dolphin user directory. Cold boot the same unmodified GCZ and load a copy of an in-game save. The first OnFrame group applies all 87 base widescreen edits at runtime. The disc image stays unchanged. Keep other images with the same game ID in separate profiles. Generated files contain data from your game and should stay out of Git.
 

@@ -162,9 +162,10 @@ def remap_wing_shield(return_to):
     return c.finish()
 
 
-def build(*, birds=False):
-    if birds:
+def build(*, birds=False, native_fear=False):
+    if birds or native_fear:
         import fear_presentation
+    if birds:
         from dragon_mastery import IRE, IRE_NOTICE
 
         from laguz_masteries import HAWK, HAWK_NOTICE, RAVEN, RAVEN_NOTICE
@@ -840,15 +841,16 @@ def build(*, birds=False):
     words.update({SCRIPT + 4 * i: w for i, w in enumerate(script)})
     table = bytes(EVENTS.get(i, 0) for i in range(0x35, 0x4D))
     words.update({TABLE + i: int.from_bytes(table[i : i + 4], "big") for i in range(0, len(table), 4)})
-    if birds:
+    if birds or native_fear:
         fear_words, fear_hooks, fear_preimages = fear_presentation.build(
-            c.labels["enqueue"], c.labels["enqueue_highlight"], c.labels["draw"], BUFFER, FLAG
+            c.labels["enqueue"], c.labels["enqueue_highlight"], c.labels["draw"], BUFFER, FLAG, native_only=native_fear
         )
         assert not words.keys() & fear_words.keys()
         assert not hooks.keys() & fear_hooks.keys()
         words.update(fear_words)
         hooks.update(fear_hooks)
         preimages.update(fear_preimages)
+    if birds:
         from laguz_active_presentation import build as active_presentation
 
         active, active_hooks, active_preimages = active_presentation(c.labels["draw"], FLAG)

@@ -58,13 +58,14 @@ NAME = "FE9 Lab cold boot arena reservation 16KB"
 REGIONS = ((0x800039E0, 0x80003A00), (0x80003AE0, 0x80003B00))
 
 
-def candidate(expected_hi=0x817E6440, size=0x4000):
+def candidate(expected_hi=0x817E6440, size=0x4000, *, used=None):
     """Relocate the leaf into checked padding; still no charm payload/hook."""
     from laguz_transform_lab import occupied, branch
     from half_shift_menu import candidate as half_candidate
     from laguz_healing_lab import build as healing
 
-    used = occupied() | set(half_candidate(True)) | set(healing()[0])
+    if used is None:
+        used = occupied() | set(half_candidate(True)) | set(healing()[0])
     source = build(0x80610000, expected_hi, size)
     positions = list(range(REGIONS[0][0], REGIONS[0][1] - 4, 4))
     positions += list(range(REGIONS[1][0], REGIONS[1][1], 4))

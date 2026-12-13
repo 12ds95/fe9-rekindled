@@ -1,4 +1,4 @@
-"""Compile verified dev175 OnFrame operations for the Android beta.
+"""Compile verified dev175 OnFrame operations for both offline installers.
 Keep generated files local. They include changes derived from the supplied game.
 """
 from pathlib import Path
@@ -10,13 +10,16 @@ if not __debug__:
 ROM = 'cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816'
 FULL = '158e60176f097c2beca2fafa42463629871a243e55535e4fee7016295af4c8a8'
 
+PLUS = '9f57f4ae5aa52a2c9665730ecbdd99715b6e6d9c539eaccbf6af065461fe89c8'
+
 def compile_ops(source, profile, rom, output):
     sys.path.insert(0, str(source / 'tools'))
     from rom_patch import Gcz
     with rom.open('rb') as f:
         assert hashlib.file_digest(f, 'sha256').hexdigest() == ROM
     data = profile.read_bytes()
-    assert hashlib.sha256(data).hexdigest() == FULL
+    digest = hashlib.sha256(data).hexdigest()
+    assert digest in (FULL, PLUS)
     g = Gcz(rom)
     sections = [(a, a+s, g.dol_offset+o, g.read(g.dol_offset+o,s)) for a,s,o in g.sections]
     g.f.close()
@@ -47,7 +50,7 @@ def compile_ops(source, profile, rom, output):
         types[op] += 1
         codes += struct.pack('>BII',op,(a-prev)&0xffffffff,v) + arg
         prev = a
-    assert sum(types.values()) == 294941 and types[3] == 321
+    assert sum(types.values()) == (294941 if digest == FULL else 33747) and types[3] == (321 if digest == FULL else 976)
     with output.open('xb') as out:
         out.write(gzip.compress(codes+b'\xff',mtime=0))
     print('direct / guarded / guards from GCZ:', types,output.stat().st_size)
