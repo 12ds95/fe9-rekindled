@@ -1,0 +1,105 @@
+{
+  "weapon_triangle": {
+    "enabled": true,
+    "hit_bonus": 15,
+    "attack_bonus": 1
+  },
+  "convoy": {
+    "enabled": false,
+    "target_capacity": 300
+  },
+  "laguz_gauge": {
+    "enabled": true,
+    "max_value": 20,
+    "untransformed_turn_gain": 5,
+    "untransformed_combat_gain": 2,
+    "transformed_turn_drain": 2,
+    "transformed_combat_drain": 1,
+    "initial": {
+      "Lethe": 16,
+      "Mordecai": 5,
+      "Muarim": 8,
+      "Janaff": 16,
+      "Ulki": 8,
+      "Ranulf": 12,
+      "Reyson": 0
+    },
+    "profile": "global",
+    "species": {
+      "cat": {
+        "untransformed_turn_gain": 6,
+        "transformed_turn_drain": 3,
+        "untransformed_combat_gain": 2,
+        "transformed_combat_drain": 2
+      },
+      "tiger": {
+        "untransformed_turn_gain": 5,
+        "transformed_turn_drain": 2,
+        "untransformed_combat_gain": 2,
+        "transformed_combat_drain": 1
+      },
+      "hawk": {
+        "untransformed_turn_gain": 5,
+        "transformed_turn_drain": 2,
+        "untransformed_combat_gain": 2,
+        "transformed_combat_drain": 1
+      },
+      "raven": {
+        "untransformed_turn_gain": 5,
+        "transformed_turn_drain": 3,
+        "untransformed_combat_gain": 2,
+        "transformed_combat_drain": 1
+      },
+      "dragon": {
+        "untransformed_turn_gain": 4,
+        "transformed_turn_drain": 2,
+        "untransformed_combat_gain": 2,
+        "transformed_combat_drain": 1
+      },
+      "heron": {
+        "untransformed_turn_gain": 4,
+        "transformed_turn_drain": 3,
+        "untransformed_combat_gain": 2,
+        "transformed_combat_drain": 1
+      }
+    },
+    "initial_enabled": false
+  },
+  "character_growths": {
+    "enabled": true,
+    "Gatrie": {
+      "hp": 75,
+      "strength": 60,
+      "speed": 45,
+      "defense": 60
+    },
+    "Brom": {
+      "hp": 85,
+      "strength": 40,
+      "speed": 25,
+      "luck": 40,
+      "defense": 60
+    },
+    "Oscar": {
+      "skill": 55,
+      "speed": 55
+    },
+    "Kieran": {
+      "strength": 55,
+      "skill": 45,
+      "speed": 35,
+      "defense": 45
+    },
+    "Rolf": {
+      "hp": 70,
+      "strength": 65
+    }
+  },
+  "forge": {
+    "enabled": true,
+    "unlimited_per_chapter": true
+  },
+  "laguz_battle_hud": {
+    "enabled": false
+  }
+}

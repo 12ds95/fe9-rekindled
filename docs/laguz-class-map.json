@@ -1,0 +1,156 @@
+{
+  "game": "GFEJ01",
+  "evidence": "Live class table 80364bd8/count, 80364bdc/base; stride 0x64; id +0x38; unit class +0x18c; slot2 2026-11-14",
+  "classes": [
+    {
+      "id": 76,
+      "jid": "JID_BEAST_L",
+      "species": "native"
+    },
+    {
+      "id": 77,
+      "jid": "JID_BEAST_T",
+      "species": "tiger"
+    },
+    {
+      "id": 78,
+      "jid": "JID_BEAST_C",
+      "species": "cat"
+    },
+    {
+      "id": 79,
+      "jid": "JID_BEAST_C/F",
+      "species": "cat"
+    },
+    {
+      "id": 80,
+      "jid": "JID_DRAGON_B",
+      "species": "native"
+    },
+    {
+      "id": 81,
+      "jid": "JID_DRAGON_W",
+      "species": "dragon"
+    },
+    {
+      "id": 82,
+      "jid": "JID_DRAGON_R",
+      "species": "dragon"
+    },
+    {
+      "id": 83,
+      "jid": "JID_DRAGON_R/F",
+      "species": "dragon"
+    },
+    {
+      "id": 84,
+      "jid": "JID_BIRD_HA",
+      "species": "hawk"
+    },
+    {
+      "id": 85,
+      "jid": "JID_BIRD_C",
+      "species": "raven"
+    },
+    {
+      "id": 86,
+      "jid": "JID_BIRD_HE",
+      "species": "heron"
+    },
+    {
+      "id": 87,
+      "jid": "JID_BIRD_HE_W",
+      "species": "heron"
+    },
+    {
+      "id": 88,
+      "jid": "JID_BIRD_HE_W/F",
+      "species": "heron"
+    },
+    {
+      "id": 89,
+      "jid": "JID_LION",
+      "species": "native"
+    },
+    {
+      "id": 90,
+      "jid": "JID_TIGER",
+      "species": "tiger"
+    },
+    {
+      "id": 91,
+      "jid": "JID_CAT",
+      "species": "cat"
+    },
+    {
+      "id": 92,
+      "jid": "JID_CAT/F",
+      "species": "cat"
+    },
+    {
+      "id": 93,
+      "jid": "JID_BLACKDRAGON",
+      "species": "native"
+    },
+    {
+      "id": 94,
+      "jid": "JID_WHITEDRAGON",
+      "species": "dragon"
+    },
+    {
+      "id": 95,
+      "jid": "JID_REDDRAGON",
+      "species": "dragon"
+    },
+    {
+      "id": 96,
+      "jid": "JID_REDDRAGON/F",
+      "species": "dragon"
+    },
+    {
+      "id": 97,
+      "jid": "JID_HAWK",
+      "species": "hawk"
+    },
+    {
+      "id": 98,
+      "jid": "JID_CROW",
+      "species": "raven"
+    },
+    {
+      "id": 99,
+      "jid": "JID_HERON",
+      "species": "heron"
+    },
+    {
+      "id": 100,
+      "jid": "JID_HERON_W",
+      "species": "heron"
+    },
+    {
+      "id": 101,
+      "jid": "JID_HERON_W/F",
+      "species": "heron"
+    },
+    {
+      "id": 111,
+      "jid": "JID_BIRD_HA_TIB",
+      "species": "native"
+    },
+    {
+      "id": 112,
+      "jid": "JID_HAWK_TIB",
+      "species": "native"
+    },
+    {
+      "id": 113,
+      "jid": "JID_BIRD_C_NES",
+      "species": "native"
+    },
+    {
+      "id": 114,
+      "jid": "JID_CROW_NES",
+      "species": "native"
+    }
+  ]
+}

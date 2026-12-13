@@ -1,0 +1,203 @@
+{
+  "game": "GFEJ01 Chinese v1.2 / baked widescreen v1.0.0",
+  "runtime_stride": 100,
+  "growth_offset": 37,
+  "gauge_offset": 86,
+  "characters": {
+    "Gatrie": {
+      "pid": "PID_GATRIE",
+      "id": 12,
+      "growths": {
+        "hp": 80,
+        "strength": 55,
+        "magic": 5,
+        "skill": 55,
+        "speed": 25,
+        "luck": 25,
+        "defense": 60,
+        "resistance": 30
+      },
+      "initial_gauge": 0
+    },
+    "Brom": {
+      "pid": "PID_CHAP",
+      "id": 54,
+      "growths": {
+        "hp": 75,
+        "strength": 45,
+        "magic": 10,
+        "skill": 50,
+        "speed": 25,
+        "luck": 20,
+        "defense": 55,
+        "resistance": 25
+      },
+      "initial_gauge": 0
+    },
+    "Oscar": {
+      "pid": "PID_OSCAR",
+      "id": 7,
+      "growths": {
+        "hp": 55,
+        "strength": 45,
+        "magic": 20,
+        "skill": 50,
+        "speed": 45,
+        "luck": 30,
+        "defense": 35,
+        "resistance": 30
+      },
+      "initial_gauge": 0
+    },
+    "Kieran": {
+      "pid": "PID_KEVIN",
+      "id": 17,
+      "growths": {
+        "hp": 60,
+        "strength": 50,
+        "magic": 15,
+        "skill": 50,
+        "speed": 40,
+        "luck": 25,
+        "defense": 40,
+        "resistance": 30
+      },
+      "initial_gauge": 0
+    },
+    "Rolf": {
+      "pid": "PID_LOFA",
+      "id": 10,
+      "growths": {
+        "hp": 60,
+        "strength": 40,
+        "magic": 20,
+        "skill": 45,
+        "speed": 50,
+        "luck": 40,
+        "defense": 30,
+        "resistance": 25
+      },
+      "initial_gauge": 0
+    },
+    "Shinon": {
+      "pid": "PID_CHINON",
+      "id": 11,
+      "growths": {
+        "hp": 75,
+        "strength": 65,
+        "magic": 20,
+        "skill": 70,
+        "speed": 65,
+        "luck": 35,
+        "defense": 50,
+        "resistance": 40
+      },
+      "initial_gauge": 0
+    },
+    "Lethe": {
+      "pid": "PID_LETHE",
+      "id": 61,
+      "growths": {
+        "hp": 130,
+        "strength": 50,
+        "magic": 5,
+        "skill": 65,
+        "speed": 70,
+        "luck": 50,
+        "defense": 40,
+        "resistance": 25
+      },
+      "initial_gauge": 16
+    },
+    "Mordecai": {
+      "pid": "PID_MORDY",
+      "id": 62,
+      "growths": {
+        "hp": 150,
+        "strength": 65,
+        "magic": 0,
+        "skill": 55,
+        "speed": 50,
+        "luck": 40,
+        "defense": 40,
+        "resistance": 20
+      },
+      "initial_gauge": 0
+    },
+    "Muarim": {
+      "pid": "PID_MWARIM",
+      "id": 31,
+      "growths": {
+        "hp": 145,
+        "strength": 70,
+        "magic": 5,
+        "skill": 70,
+        "speed": 55,
+        "luck": 35,
+        "defense": 60,
+        "resistance": 45
+      },
+      "initial_gauge": 5
+    },
+    "Janaff": {
+      "pid": "PID_JANAFF",
+      "id": 66,
+      "growths": {
+        "hp": 130,
+        "strength": 55,
+        "magic": 10,
+        "skill": 70,
+        "speed": 65,
+        "luck": 40,
+        "defense": 30,
+        "resistance": 25
+      },
+      "initial_gauge": 16
+    },
+    "Ulki": {
+      "pid": "PID_VULCI",
+      "id": 65,
+      "growths": {
+        "hp": 140,
+        "strength": 60,
+        "magic": 10,
+        "skill": 65,
+        "speed": 60,
+        "luck": 35,
+        "defense": 35,
+        "resistance": 25
+      },
+      "initial_gauge": 5
+    },
+    "Ranulf": {
+      "pid": "PID_LAY",
+      "id": 63,
+      "growths": {
+        "hp": 130,
+        "strength": 50,
+        "magic": 0,
+        "skill": 55,
+        "speed": 55,
+        "luck": 35,
+        "defense": 35,
+        "resistance": 20
+      },
+      "initial_gauge": 10
+    },
+    "Reyson": {
+      "pid": "PID_RIEUSION",
+      "id": 69,
+      "growths": {
+        "hp": 65,
+        "strength": 5,
+        "magic": 40,
+        "skill": 50,
+        "speed": 50,
+        "luck": 60,
+        "defense": 15,
+        "resistance": 50
+      },
+      "initial_gauge": 0
+    }
+  }
+}

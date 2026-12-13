@@ -1,0 +1,71 @@
+# FE9 Rekindled
+
+[简体中文](README.md) · **English**
+
+An unofficial mod for *Fire Emblem: Path of Radiance* on Dolphin. It brings widescreen fixes and clearer battle information to the Chinese translation, with an expanded ruleset for players who want to revisit the campaign.
+
+**Source preview.** You can generate the Full Dolphin profile from your own Chinese V1.2 disc image. The Vanilla+ profile and player installers are still planned. This English guide covers the source code. The game text remains in Chinese.
+
+## Gameplay videos on Bilibili
+
+Both videos feature Chinese on-screen text.
+
+- [Part 1 · Native 16:9 widescreen and reworked Laguz mechanics](https://www.bilibili.com/video/BV1PDyNzSEjX/) (04:46, final chapter spoilers from 03:47)
+- [Part 2 · New skills, revised masteries and the Extras replay menu](https://www.bilibili.com/video/BV1tyCyzAE15/) (03:09)
+
+## Planned editions
+
+| Edition | Who it is for | Highlights |
+| --- | --- | --- |
+| Vanilla+ | Players following the original campaign guides | 16:9 presentation, [dialogue snowfall](tools/dialogue_snow.py) and HUD fixes, more combat information, skill scroll refunds, base and support replays, and all six trial maps. Keeps the original growths and combat rules. |
+| Full | Players looking for new tactical choices | The presentation improvements plus manual and partial transformations, weaker counters in human form, two-range dragon breath, pursuit, Pull, Pass, Disarm, revised masteries and bosses, and a recruitment storyline for Kurthnaga. |
+
+Both editions are designed to use Dolphin OnFrame patches. **Keep your original in-game saves.** New items, classes and characters can persist in saves after patches are disabled. Avoid carrying emulator save states across versions.
+
+## Check the source
+
+Run this from the repository root with Python 3.11. It requires no game image or third-party dependencies.
+
+```sh
+python3 -IB tests/test_source.py
+```
+
+The checks cover imports, configuration tables, rejection of incorrect input, and agreement between the 87 widescreen edits and their OnFrame equivalents. They use synthetic data. In-game behavior requires separate testing.
+
+## Generate the Full profile
+
+Supply an **unmodified GCZ of the GFEJ01 Chinese V1.2 translation by 火花天龙剑 and 3DM**, before any widescreen edits. The filename is arbitrary. The original Japanese release, other translations and recompressed images are outside the current input check. The repository contains no game image, translation package, save data or Dolphin binary.
+
+```text
+SHA-256  cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816
+```
+
+On macOS or Linux, replace the path in the last command with your own.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-test.txt
+.venv/bin/python verify.py --rom "/path/to/GFEJ01.gcz" --output GFEJ01.ini
+```
+
+For PowerShell, create the environment with `py -3.11 -m venv .venv` and use `.venv\Scripts\python.exe` for the next two commands. The verified environment is macOS with Python 3.11.
+
+The verifier reads the image, recreates the dev175 reference in temporary storage and builds Kurthnaga’s ending card from FE09 portrait layers. It writes a new `GFEJ01.ini` only after all checks pass and refuses to overwrite an existing file. Omit `--output GFEJ01.ini` to verify only.
+
+Place the file in `GameSettings` in a separate Dolphin user directory. Cold boot the same unmodified GCZ and load a copy of an in-game save. The first OnFrame group applies all 87 base widescreen edits at runtime. The disc image stays unchanged. Keep other images with the same game ID in separate profiles. Generated files contain data from your game and should stay out of Git.
+
+## Where to start
+
+| Task | Source |
+| --- | --- |
+| Check widescreen writes and original instructions | [Widescreen validation](rom/widescreen.py) |
+| Adjust parameters | [Base rules](patches/phase1-config.json) · [Pursuit rings](patches/hunting-ring-config.json) |
+| Trace skills, commands and loading order | [Tactical composition](tools/build_tactical_bundle.py) · [Skill HUD](tools/combat_skill_hud.py) |
+| Explore replays and character assets | [Base replays](tools/base_intel_replay.py) · [Recruitment](tools/black_dragon_recruitment.py) · [Ending card](tools/kurth_card_cv.py) |
+| Verify a change | [Verifier](verify.py) · [Reference hashes](tests/reference.py) · [Contributor notes](CONTRIBUTING.md) |
+
+`VERSION` identifies the source baseline. Some modules retain historical `lab` or `probe` filenames. They generate or check patch data. Use the verifier to keep intermediate profiles separate.
+
+## License and credits
+
+Original project code is available under the [MIT License](LICENSE). The game, characters, artwork, text, Chinese translation and third-party software belong to their respective owners. Thanks to the 火花天龙剑 and 3DM translation teams and the Dolphin developers. This project is independent of Nintendo, Intelligent Systems and those teams.

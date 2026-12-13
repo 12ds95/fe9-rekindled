@@ -1,0 +1,69 @@
+# FE9 Rekindled · 苍炎再燃
+
+**简体中文** · [English](README.en.md)
+
+《火焰之纹章 苍炎之轨迹》的非官方改版。项目为 Dolphin 提供宽屏和界面修正，也探索拉格兹化身、战场指令、奥义与终章剧情的新玩法。
+
+**当前阶段为源码预览。** 可从自备的汉化版 V1.2 生成完整改版的 Dolphin 配置。原版增强独立配置和玩家安装包仍在规划中。
+
+## B 站实机演示
+
+- [第一期 · 原生 16:9 宽屏与拉格兹机制重做](https://www.bilibili.com/video/BV1PDyNzSEjX/)（04:46，03:47 起含终章剧透）
+- [第二期 · 新增技能、奥义重做与特典回想](https://www.bilibili.com/video/BV1tyCyzAE15/)（03:09）
+
+## 两种玩法
+
+| 计划档位 | 适合谁 | 主要内容 |
+| --- | --- | --- |
+| 原版增强 | 想沿用原版攻略，补完剧情和支援的玩家 | 16:9 宽屏、[对话雪景](tools/dialogue_snow.py)和 HUD 修正、战斗信息、技能拆卸返书、据点与支援回想、六张附加地图。保留原版成长和战斗规则。 |
+| 完整改版 | 想重新安排出战阵容和战术的玩家 | 包含增强版的体验改进，加入主动化身和半化身、人形弱反击、龙族两格吐息、追猎、拉、穿越、武装解除、奥义和首领调整，以及库尔特纳加的剧情与入队。 |
+
+两档计划都由 Dolphin OnFrame 在运行时应用。**请保留改版前的普通存档。** 扩展道具、职业和角色会写入存档，关闭补丁无法撤销存档里的变化。不要跨版本沿用即时存档。
+
+## 先检查源码
+
+使用 Python 3.11，在仓库根目录运行以下命令。无需游戏文件或第三方依赖。
+
+```sh
+python3 -IB tests/test_source.py
+```
+
+这会检查源码导入、配置表、错误底包拒绝逻辑，以及 87 处基础宽屏修改的内存映射和 OnFrame 写入值。这里使用合成数据，游戏内表现需另行验收。
+
+## 生成完整改版配置
+
+需要 **GFEJ01 火花天龙剑与 3DM 联合汉化版 V1.2** 的原始 GCZ。镜像应未打宽屏补丁，文件名可以不同。日版、其他汉化版本和重新压缩的镜像不在当前校验范围内。仓库不提供游戏镜像、汉化包、存档或 Dolphin。
+
+```text
+SHA-256  cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816
+```
+
+在 macOS 或 Linux 终端中，将最后一行的路径换成自己的文件路径。
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-test.txt
+.venv/bin/python verify.py --rom "/path/to/GFEJ01.gcz" --output GFEJ01.ini
+```
+
+Windows PowerShell 可使用 `py -3.11 -m venv .venv`，并将后两行的解释器换成 `.venv\Scripts\python.exe`。当前验证环境为 macOS 和 Python 3.11。
+
+脚本只读镜像，在临时目录重建 dev175 基准，从游戏自带立绘合成库尔特纳加战绩卡。全部检查通过后，才会生成新的 `GFEJ01.ini`。已有文件不会被覆盖。省略 `--output GFEJ01.ini` 可以只做验证。
+
+在独立的 Dolphin 用户目录下，将生成文件放入 `GameSettings`，冷启动同一份原始 GCZ，从游戏内读取普通存档副本。87 处基础宽屏修改由首个 OnFrame 组应用。无需写入镜像。相同游戏 ID 的其他镜像也会读取这份配置，请将它们分开测试。生成文件包含从自备游戏提取的数据，请勿提交到仓库。
+
+## 从哪里开始改
+
+| 想做的事 | 入口 |
+| --- | --- |
+| 看宽屏写入和原始指令校验 | [宽屏表与校验逻辑](rom/widescreen.py) |
+| 调整数值 | [基础参数](patches/phase1-config.json) · [追猎环参数](patches/hunting-ring-config.json) |
+| 看技能、指令与加载顺序 | [战术模块组合](tools/build_tactical_bundle.py) · [技能发动提示](tools/combat_skill_hud.py) |
+| 看回想与角色资源 | [据点回想](tools/base_intel_replay.py) · [黑龙入队](tools/black_dragon_recruitment.py) · [战绩卡](tools/kurth_card_cv.py) |
+| 核对改动 | [验证入口](verify.py) · [基准摘要](tests/reference.py) · [开发说明](CONTRIBUTING.md) |
+
+`VERSION` 标识源码基准。部分模块保留早期的 `lab`、`probe` 文件名，用途是生成或核对补丁数据。请从验证入口运行，避免混用中间配置。
+
+## 许可与致谢
+
+项目原创代码按 [MIT](LICENSE) 许可。游戏及其角色、美术、文本、汉化内容和第三方软件各归原权利人所有。感谢火花天龙剑、3DM 汉化团队和 Dolphin 开发者。本项目与任天堂、Intelligent Systems 及上述团队无隶属关系。

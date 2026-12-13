@@ -1,0 +1,326 @@
+{
+  "game": "GFEJ01",
+  "list": "80281cf8",
+  "terminator": "80281d6c",
+  "entries": [
+    {
+      "index": 0,
+      "object": "80364d9c",
+      "vtable": "802834e4",
+      "callbacks": {
+        "name": "800779d0",
+        "help": "800779fc",
+        "availability": "80077a28",
+        "action": "80077ab0"
+      }
+    },
+    {
+      "index": 1,
+      "object": "80364da0",
+      "vtable": "80283490",
+      "callbacks": {
+        "name": "800778d4",
+        "help": "80077900",
+        "availability": "8007792c",
+        "action": "80077990"
+      }
+    },
+    {
+      "index": 2,
+      "object": "80364de4",
+      "vtable": "80282ee4",
+      "callbacks": {
+        "name": "80076148",
+        "help": "80076174",
+        "availability": "800761a0",
+        "action": "80076204"
+      }
+    },
+    {
+      "index": 3,
+      "object": "80364da4",
+      "vtable": "8028343c",
+      "callbacks": {
+        "name": "80077734",
+        "help": "80077760",
+        "availability": "8007778c",
+        "action": "80077820"
+      }
+    },
+    {
+      "index": 4,
+      "object": "80364dac",
+      "vtable": "80283394",
+      "callbacks": {
+        "name": "80077508",
+        "help": "80077534",
+        "availability": "80077578",
+        "action": "80077560"
+      }
+    },
+    {
+      "index": 5,
+      "object": "80364db4",
+      "vtable": "802832ec",
+      "callbacks": {
+        "name": "800771ac",
+        "help": "800771d8",
+        "availability": "8007721c",
+        "action": "80077204"
+      }
+    },
+    {
+      "index": 6,
+      "object": "80364dcc",
+      "vtable": "802830f4",
+      "callbacks": {
+        "name": "800768bc",
+        "help": "800768e8",
+        "availability": "80076914",
+        "action": "800769cc"
+      }
+    },
+    {
+      "index": 7,
+      "object": "80364db8",
+      "vtable": "80283298",
+      "callbacks": {
+        "name": "80076e68",
+        "help": "80076e94",
+        "availability": "80076ec0",
+        "action": "80076f8c"
+      }
+    },
+    {
+      "index": 8,
+      "object": "80364de8",
+      "vtable": "80282e90",
+      "callbacks": {
+        "name": "80076054",
+        "help": "80076080",
+        "availability": "800760ac",
+        "action": "80076130"
+      }
+    },
+    {
+      "index": 9,
+      "object": "80364dfc",
+      "vtable": "80282cec",
+      "callbacks": {
+        "name": "80075acc",
+        "help": "80075af8",
+        "availability": "80075b24",
+        "action": "80075ba0"
+      }
+    },
+    {
+      "index": 10,
+      "object": "80364dbc",
+      "vtable": "80283244",
+      "callbacks": {
+        "name": "80076d70",
+        "help": "80076d9c",
+        "availability": "80076dc8",
+        "action": "80076e50"
+      }
+    },
+    {
+      "index": 11,
+      "object": "80364dc0",
+      "vtable": "802831f0",
+      "callbacks": {
+        "name": "80076c68",
+        "help": "80076c94",
+        "availability": "80076cc0",
+        "action": "80076d48"
+      }
+    },
+    {
+      "index": 12,
+      "object": "80364dc4",
+      "vtable": "8028319c",
+      "callbacks": {
+        "name": "80076b08",
+        "help": "80076b68",
+        "availability": "80076bc8",
+        "action": "80076c38"
+      }
+    },
+    {
+      "index": 13,
+      "object": "80364dc8",
+      "vtable": "80283148",
+      "callbacks": {
+        "name": "800769fc",
+        "help": "80076a28",
+        "availability": "80076a54",
+        "action": "80076ad8"
+      }
+    },
+    {
+      "index": 14,
+      "object": "80364dd0",
+      "vtable": "802830a0",
+      "callbacks": {
+        "name": "800767a0",
+        "help": "800767cc",
+        "availability": "800767f8",
+        "action": "8007688c"
+      }
+    },
+    {
+      "index": 15,
+      "object": "80364dd4",
+      "vtable": "8028304c",
+      "callbacks": {
+        "name": "800766a4",
+        "help": "800766d0",
+        "availability": "800766fc",
+        "action": "80076780"
+      }
+    },
+    {
+      "index": 16,
+      "object": "80364dec",
+      "vtable": "80282e3c",
+      "callbacks": {
+        "name": "80075f24",
+        "help": "80075f50",
+        "availability": "80075f7c",
+        "action": "80076014"
+      }
+    },
+    {
+      "index": 17,
+      "object": "80364dd8",
+      "vtable": "80282ff8",
+      "callbacks": {
+        "name": "800765c8",
+        "help": "800765f4",
+        "availability": "80076620",
+        "action": "80076684"
+      }
+    },
+    {
+      "index": 18,
+      "object": "80364de0",
+      "vtable": "80282f38",
+      "callbacks": {
+        "name": "80076244",
+        "help": "80076270",
+        "availability": "800762dc",
+        "action": "80076408"
+      }
+    },
+    {
+      "index": 19,
+      "object": "80364ddc",
+      "vtable": "80282f98",
+      "callbacks": {
+        "name": "80076570",
+        "help": "8007659c",
+        "availability": "800762dc",
+        "action": "80076408"
+      }
+    },
+    {
+      "index": 20,
+      "object": "80364db0",
+      "vtable": "80283340",
+      "callbacks": {
+        "name": "800773a4",
+        "help": "800773d0",
+        "availability": "80077414",
+        "action": "800773fc"
+      }
+    },
+    {
+      "index": 21,
+      "object": "80364e08",
+      "vtable": "80282bf0",
+      "callbacks": {
+        "name": "800756fc",
+        "help": "80075728",
+        "availability": "80075754",
+        "action": "800757f0"
+      }
+    },
+    {
+      "index": 22,
+      "object": "80364e0c",
+      "vtable": "80282b9c",
+      "callbacks": {
+        "name": "8007557c",
+        "help": "800755a8",
+        "availability": "800755d4",
+        "action": "80075678"
+      }
+    },
+    {
+      "index": 23,
+      "object": "80364da8",
+      "vtable": "802833e8",
+      "callbacks": {
+        "name": "8007766c",
+        "help": "80077698",
+        "availability": "800776c4",
+        "action": "8007771c"
+      }
+    },
+    {
+      "index": 24,
+      "object": "80364df8",
+      "vtable": "80282d40",
+      "callbacks": {
+        "name": "800748bc",
+        "help": "800748e8",
+        "availability": "80075c1c",
+        "action": "80075c04"
+      }
+    },
+    {
+      "index": 25,
+      "object": "80364e10",
+      "vtable": "80282b48",
+      "callbacks": {
+        "name": "800754a8",
+        "help": "800754d4",
+        "availability": "80075500",
+        "action": "80075564"
+      }
+    },
+    {
+      "index": 26,
+      "object": "80364df0",
+      "vtable": "80282de8",
+      "callbacks": {
+        "name": "80075ddc",
+        "help": "80075e08",
+        "availability": "80075e34",
+        "action": "80075eec"
+      }
+    },
+    {
+      "index": 27,
+      "object": "80364df4",
+      "vtable": "80282d94",
+      "callbacks": {
+        "name": "80075c90",
+        "help": "80075cbc",
+        "availability": "80075ce8",
+        "action": "80075da4"
+      }
+    },
+    {
+      "index": 28,
+      "object": "80364d98",
+      "vtable": "80283538",
+      "callbacks": {
+        "name": "80077af0",
+        "help": "80077b1c",
+        "availability": "80023788",
+        "action": "80077b48"
+      }
+    }
+  ]
+}

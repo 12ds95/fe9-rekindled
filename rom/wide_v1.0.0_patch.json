@@ -1,0 +1,531 @@
+{
+ "version": "1.0.0",
+ "source": "[NGC][\u706b\u7130\u4e4b\u7eb9\u7ae0\uff1a\u82cd\u708e\u4e4b\u8f68\u8ff9]\u706b\u82b1\u5929\u9f99\u5251&3DM\u8054\u5408\u6c49\u5316\u7248V1.2.gcz",
+ "source_sha256": "cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816",
+ "output_sha256": "b4f5e0e442f6f018ad8127ca635f90ce8f600668e13c3fa652d645962b9943e8",
+ "dol_offset": 131840,
+ "patches": [
+  {
+   "address": "0x80003c00",
+   "disc_offset": 134912,
+   "old_word": 0,
+   "word": 1031831552
+  },
+  {
+   "address": "0x80003c04",
+   "disc_offset": 134916,
+   "old_word": 0,
+   "word": 3236707360
+  },
+  {
+   "address": "0x80003c08",
+   "disc_offset": 134920,
+   "old_word": 0,
+   "word": 3238804516
+  },
+  {
+   "address": "0x80003c0c",
+   "disc_offset": 134924,
+   "old_word": 0,
+   "word": 3965925416
+  },
+  {
+   "address": "0x80003c10",
+   "disc_offset": 134928,
+   "old_word": 0,
+   "word": 3965925946
+  },
+  {
+   "address": "0x80003c14",
+   "disc_offset": 134932,
+   "old_word": 0,
+   "word": 3968088104
+  },
+  {
+   "address": "0x80003c18",
+   "disc_offset": 134936,
+   "old_word": 0,
+   "word": 3968088634
+  },
+  {
+   "address": "0x80003c1c",
+   "disc_offset": 134940,
+   "old_word": 0,
+   "word": 1210030200
+  },
+  {
+   "address": "0x80003c20",
+   "disc_offset": 134944,
+   "old_word": 0,
+   "word": 1134034944
+  },
+  {
+   "address": "0x80003c24",
+   "disc_offset": 134948,
+   "old_word": 0,
+   "word": 1068149419
+  },
+  {
+   "address": "0x80003c30",
+   "disc_offset": 134960,
+   "old_word": 0,
+   "word": 1031831552
+  },
+  {
+   "address": "0x80003c34",
+   "disc_offset": 134964,
+   "old_word": 0,
+   "word": 3221422096
+  },
+  {
+   "address": "0x80003c38",
+   "disc_offset": 134968,
+   "old_word": 0,
+   "word": 3232513136
+  },
+  {
+   "address": "0x80003c3c",
+   "disc_offset": 134972,
+   "old_word": 0,
+   "word": 4227934208
+  },
+  {
+   "address": "0x80003c40",
+   "disc_offset": 134976,
+   "old_word": 0,
+   "word": 1098907676
+  },
+  {
+   "address": "0x80003c44",
+   "disc_offset": 134980,
+   "old_word": 0,
+   "word": 3232513140
+  },
+  {
+   "address": "0x80003c48",
+   "disc_offset": 134984,
+   "old_word": 0,
+   "word": 4227868672
+  },
+  {
+   "address": "0x80003c4c",
+   "disc_offset": 134988,
+   "old_word": 0,
+   "word": 1098973200
+  },
+  {
+   "address": "0x80003c50",
+   "disc_offset": 134992,
+   "old_word": 0,
+   "word": 3232513144
+  },
+  {
+   "address": "0x80003c54",
+   "disc_offset": 134996,
+   "old_word": 0,
+   "word": 3500343312
+  },
+  {
+   "address": "0x80003c58",
+   "disc_offset": 135000,
+   "old_word": 0,
+   "word": 3224124540
+  },
+  {
+   "address": "0x80003c5c",
+   "disc_offset": 135004,
+   "old_word": 0,
+   "word": 3491954720
+  },
+  {
+   "address": "0x80003c60",
+   "disc_offset": 135008,
+   "old_word": 0,
+   "word": 1207974856
+  },
+  {
+   "address": "0x80003c70",
+   "disc_offset": 135024,
+   "old_word": 0,
+   "word": 1142423552
+  },
+  {
+   "address": "0x80003c78",
+   "disc_offset": 135032,
+   "old_word": 0,
+   "word": 3268149248
+  },
+  {
+   "address": "0x80003c7c",
+   "disc_offset": 135036,
+   "old_word": 0,
+   "word": 1144094720
+  },
+  {
+   "address": "0x80003de0",
+   "disc_offset": 135392,
+   "old_word": 0,
+   "word": 1031831552
+  },
+  {
+   "address": "0x80003de4",
+   "disc_offset": 135396,
+   "old_word": 0,
+   "word": 3232513136
+  },
+  {
+   "address": "0x80003de8",
+   "disc_offset": 135400,
+   "old_word": 0,
+   "word": 4228065280
+  },
+  {
+   "address": "0x80003dec",
+   "disc_offset": 135404,
+   "old_word": 0,
+   "word": 1098907672
+  },
+  {
+   "address": "0x80003df0",
+   "disc_offset": 135408,
+   "old_word": 0,
+   "word": 3232513140
+  },
+  {
+   "address": "0x80003df4",
+   "disc_offset": 135412,
+   "old_word": 0,
+   "word": 4227934208
+  },
+  {
+   "address": "0x80003df8",
+   "disc_offset": 135416,
+   "old_word": 0,
+   "word": 1098973196
+  },
+  {
+   "address": "0x80003dfc",
+   "disc_offset": 135420,
+   "old_word": 0,
+   "word": 3224124536
+  },
+  {
+   "address": "0x80003e00",
+   "disc_offset": 135424,
+   "old_word": 0,
+   "word": 3228318844
+  },
+  {
+   "address": "0x80003e04",
+   "disc_offset": 135428,
+   "old_word": 0,
+   "word": 3491954704
+  },
+  {
+   "address": "0x80003e08",
+   "disc_offset": 135432,
+   "old_word": 0,
+   "word": 1207974296
+  },
+  {
+   "address": "0x80003e10",
+   "disc_offset": 135440,
+   "old_word": 0,
+   "word": 1031831552
+  },
+  {
+   "address": "0x80003e14",
+   "disc_offset": 135444,
+   "old_word": 0,
+   "word": 3234610288
+  },
+  {
+   "address": "0x80003e18",
+   "disc_offset": 135448,
+   "old_word": 0,
+   "word": 4228198400
+  },
+  {
+   "address": "0x80003e1c",
+   "disc_offset": 135452,
+   "old_word": 0,
+   "word": 1098907672
+  },
+  {
+   "address": "0x80003e20",
+   "disc_offset": 135456,
+   "old_word": 0,
+   "word": 3234610292
+  },
+  {
+   "address": "0x80003e24",
+   "disc_offset": 135460,
+   "old_word": 0,
+   "word": 4227936256
+  },
+  {
+   "address": "0x80003e28",
+   "disc_offset": 135464,
+   "old_word": 0,
+   "word": 1098973196
+  },
+  {
+   "address": "0x80003e2c",
+   "disc_offset": 135468,
+   "old_word": 0,
+   "word": 3224124536
+  },
+  {
+   "address": "0x80003e30",
+   "disc_offset": 135472,
+   "old_word": 0,
+   "word": 3232513148
+  },
+  {
+   "address": "0x80003e34",
+   "disc_offset": 135476,
+   "old_word": 0,
+   "word": 3491954704
+  },
+  {
+   "address": "0x80003e38",
+   "disc_offset": 135480,
+   "old_word": 0,
+   "word": 1207974336
+  },
+  {
+   "address": "0x80003f00",
+   "disc_offset": 135680,
+   "old_word": 0,
+   "word": 738394112
+  },
+  {
+   "address": "0x80003f04",
+   "disc_offset": 135684,
+   "old_word": 0,
+   "word": 1082261516
+  },
+  {
+   "address": "0x80003f08",
+   "disc_offset": 135688,
+   "old_word": 0,
+   "word": 671416928
+  },
+  {
+   "address": "0x80003f0c",
+   "disc_offset": 135692,
+   "old_word": 0,
+   "word": 1082130468
+  },
+  {
+   "address": "0x80003f10",
+   "disc_offset": 135696,
+   "old_word": 0,
+   "word": 2105747988
+  },
+  {
+   "address": "0x80003f14",
+   "disc_offset": 135700,
+   "old_word": 0,
+   "word": 495714307
+  },
+  {
+   "address": "0x80003f18",
+   "disc_offset": 135704,
+   "old_word": 0,
+   "word": 965476659
+  },
+  {
+   "address": "0x80003f1c",
+   "disc_offset": 135708,
+   "old_word": 0,
+   "word": 1435300030
+  },
+  {
+   "address": "0x80003f20",
+   "disc_offset": 135712,
+   "old_word": 0,
+   "word": 476250115
+  },
+  {
+   "address": "0x80003f24",
+   "disc_offset": 135716,
+   "old_word": 0,
+   "word": 946012464
+  },
+  {
+   "address": "0x80003f28",
+   "disc_offset": 135720,
+   "old_word": 0,
+   "word": 1415835838
+  },
+  {
+   "address": "0x80003f2c",
+   "disc_offset": 135724,
+   "old_word": 0,
+   "word": 2091081808
+  },
+  {
+   "address": "0x80003f30",
+   "disc_offset": 135728,
+   "old_word": 0,
+   "word": 1210169564
+  },
+  {
+   "address": "0x8000779c",
+   "disc_offset": 150012,
+   "old_word": 3491954704,
+   "word": 1275053636
+  },
+  {
+   "address": "0x800077f4",
+   "disc_offset": 150100,
+   "old_word": 3491954704,
+   "word": 1275053596
+  },
+  {
+   "address": "0x80007824",
+   "disc_offset": 150148,
+   "old_word": 3491954720,
+   "word": 1275053068
+  },
+  {
+   "address": "0x80007b48",
+   "disc_offset": 150952,
+   "old_word": 1210014029,
+   "word": 1275052217
+  },
+  {
+   "address": "0x80007ff0",
+   "disc_offset": 152144,
+   "old_word": 1210012837,
+   "word": 1275051025
+  },
+  {
+   "address": "0x80008360",
+   "disc_offset": 153024,
+   "old_word": 1210011957,
+   "word": 1275050145
+  },
+  {
+   "address": "0x80008700",
+   "disc_offset": 153952,
+   "old_word": 1210011029,
+   "word": 1275049217
+  },
+  {
+   "address": "0x80008a64",
+   "disc_offset": 154820,
+   "old_word": 1210010161,
+   "word": 1275048349
+  },
+  {
+   "address": "0x80042ea0",
+   "disc_offset": 393472,
+   "old_word": 3223126032,
+   "word": 3221390420
+  },
+  {
+   "address": "0x80066d04",
+   "disc_offset": 540516,
+   "old_word": 3223257104,
+   "word": 3221390420
+  },
+  {
+   "address": "0x80067080",
+   "disc_offset": 541408,
+   "old_word": 3223257104,
+   "word": 3221390420
+  },
+  {
+   "address": "0x800675d8",
+   "disc_offset": 542776,
+   "old_word": 3223191568,
+   "word": 3221390420
+  },
+  {
+   "address": "0x800c4068",
+   "disc_offset": 922312,
+   "old_word": 1209242669,
+   "word": 1274280857
+  },
+  {
+   "address": "0x800c43e4",
+   "disc_offset": 923204,
+   "old_word": 1209241777,
+   "word": 1274279965
+  },
+  {
+   "address": "0x800c474c",
+   "disc_offset": 924076,
+   "old_word": 1209240905,
+   "word": 1274279093
+  },
+  {
+   "address": "0x800c4adc",
+   "disc_offset": 924988,
+   "old_word": 1209239993,
+   "word": 1274278181
+  },
+  {
+   "address": "0x8011f520",
+   "disc_offset": 1296256,
+   "old_word": 1209008877,
+   "word": 1273907681
+  },
+  {
+   "address": "0x80120268",
+   "disc_offset": 1299656,
+   "old_word": 1209005477,
+   "word": 1273904281
+  },
+  {
+   "address": "0x8012df64",
+   "disc_offset": 1356228,
+   "old_word": 1208948905,
+   "word": 1273847709
+  },
+  {
+   "address": "0x8012df94",
+   "disc_offset": 1356276,
+   "old_word": 1208948857,
+   "word": 1273847661
+  },
+  {
+   "address": "0x8012dfc4",
+   "disc_offset": 1356324,
+   "old_word": 1208948809,
+   "word": 1273847613
+  },
+  {
+   "address": "0x8012dff4",
+   "disc_offset": 1356372,
+   "old_word": 1208948761,
+   "word": 1273847565
+  },
+  {
+   "address": "0x8012e024",
+   "disc_offset": 1356420,
+   "old_word": 1208948713,
+   "word": 1273847517
+  },
+  {
+   "address": "0x801c1de4",
+   "disc_offset": 1962052,
+   "old_word": 1208343081,
+   "word": 1273241885
+  },
+  {
+   "address": "0x80367a00",
+   "disc_offset": 2891456,
+   "old_word": 1068149419,
+   "word": 1071877689
+  },
+  {
+   "address": "0x80368868",
+   "disc_offset": 2895144,
+   "old_word": 1142784000,
+   "word": 1144913920
+  }
+ ]
+}
