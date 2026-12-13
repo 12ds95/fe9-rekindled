@@ -1,0 +1,114 @@
+package org.fe9rekindled.installer;
+
+import java.io.*;
+import java.nio.*;
+import java.nio.channels.FileChannel;
+import java.security.*;
+import java.util.zip.*;
+
+final class Patch {
+    static final String ROM="cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816";
+    static final String FULL="158e60176f097c2beca2fafa42463629871a243e55535e4fee7016295af4c8a8";
+    static final long SIZE=1328224504L;
+    static void check(boolean ok,String msg) throws IOException { if(!ok) throw new IOException(msg); }
+    static String hex(byte[] bytes){
+        StringBuilder sb=new StringBuilder();
+        for(byte b:bytes) sb.append(Integer.toHexString((b & 255)+256).substring(1));
+        return sb.toString();
+    }
+    static String digest(InputStream in,long len) throws Exception {
+        MessageDigest sha=MessageDigest.getInstance("SHA-256");
+        byte[] buf=new byte[262144];
+        int got;
+        while((got=in.read(buf))!=-1){
+            len-=got;
+            if(len<0) return "";
+            sha.update(buf,0,got);
+        }
+        return len==0 ? hex(sha.digest()) : "";
+    }
+    static void verify(FileInputStream in) throws Exception {
+        FileChannel ch=in.getChannel();
+        check(ch.size()==SIZE,"文件大小不符。请选择未修改的汉化 V1.2 GCZ。");
+        ch.position(0);
+        check(ROM.equals(digest(in,SIZE)),"游戏校验失败。请使用未修改的汉化 V1.2 GCZ。");
+        ch.position(0);
+    }
+    // Read just the main.dol words needed for the original-value guards.
+    static final class Disc {
+        final FileChannel ch;
+        final long[] ptr;
+        final int base,bs;
+        ByteBuffer block;
+        int cached=-1;
+        ByteBuffer read(long pos,int n) throws IOException {
+            ByteBuffer buf=ByteBuffer.allocate(n);
+            ch.position(pos);
+            while(buf.hasRemaining()) check(ch.read(buf)>0,"无法读取游戏，请重新选择本机文件。");
+            buf.flip();
+            return buf;
+        }
+        Disc(FileChannel ch) throws Exception {
+            this.ch=ch;
+            ByteBuffer h=read(0,32).order(ByteOrder.LITTLE_ENDIAN);
+            check(h.getInt(0)==0xb10bc001,"不是 GCZ 文件。");
+            bs=h.getInt(24);
+            int n=h.getInt(28);
+            check(bs>=512 && bs<=1048576 && n>0 && n<=3000000,"GCZ 分块异常。");
+            ptr=new long[n+1];
+            base=32+12*n;
+            read(32,n*8).order(ByteOrder.LITTLE_ENDIAN).asLongBuffer().get(ptr,0,n);
+            ptr[n]=h.getLong(8);
+        }
+        int word(int offset) throws Exception {
+            int i=offset/bs;
+            if(cached!=i) {
+                long start=ptr[i]&Long.MAX_VALUE, end=ptr[i+1]&Long.MAX_VALUE;
+                check(end>start && end-start<=bs,"GCZ 偏移异常。");
+                block=read(base+start,(int)(end-start));
+                if(ptr[i]>=0) {
+                    byte[] buf=new byte[bs];
+                    try(DataInputStream in=new DataInputStream(new InflaterInputStream(new ByteArrayInputStream(block.array())))){
+                        in.readFully(buf);
+                    }
+                    block=ByteBuffer.wrap(buf);
+                }
+                cached=i;
+            }
+            return block.getInt(offset%bs);
+        }
+    }
+    static void word(OutputStream out,int v)throws IOException{
+        out.write('0');out.write('x');
+        for(int i=28;i>=0;i-=4)out.write("0123456789ABCDEF".charAt((v>>>i)&15));
+    }
+    static void generate(FileInputStream game,InputStream recipe,File output)throws Exception{
+        Disc disc=new Disc(game.getChannel());
+        int count=0,fromDisc=0,addr=0;
+        byte[] kind=":dword:".getBytes("US-ASCII");
+        try(DataInputStream in=new DataInputStream(new BufferedInputStream(new GZIPInputStream(recipe,65536),65536));
+            OutputStream out=new BufferedOutputStream(new FileOutputStream(output),65536)){
+            check(in.readInt()==0x46453941,"补丁格式不符。");
+            for(int op;(op=in.readUnsignedByte())!=255;){
+                if(op==0){
+                    byte[] row=new byte[in.readUnsignedShort()];in.readFully(row);out.write(row);
+                    continue;
+                }
+                check(op<=3,"未知补丁格式。");
+                addr+=in.readInt();
+                word(out,addr);out.write(kind);word(out,in.readInt());
+                if(op!=1){
+                    int val=in.readInt();
+                    if(op==3){val=disc.word(val);fromDisc++;}
+                    out.write(':');word(out,val);
+                }
+                out.write(10);count++;
+            }
+            check(in.read()==-1 && count==294941 && fromDisc==321,"补丁数据不完整。");
+        }
+        try(InputStream in=new FileInputStream(output)){
+            check(FULL.equals(digest(in,11491727)),"生成结果不匹配，尚未写入 Dolphin。");
+        }
+    }
+    private Patch(){}
+}

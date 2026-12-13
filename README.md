@@ -4,7 +4,11 @@
 
 《火焰之纹章 苍炎之轨迹》的非官方改版。项目为 Dolphin 提供宽屏和界面修正，也探索拉格兹化身、战场指令、奥义与终章剧情的新玩法。
 
-**当前阶段为源码预览。** 可从自备的汉化版 V1.2 生成完整改版的 Dolphin 配置。原版增强独立配置和玩家安装包仍在规划中。
+**[下载 Android 通用测试版 0.1-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/android-v0.1-dev175)** · [安装、恢复与实测范围](android/README.md)
+
+手机玩家请在 Release 的 Assets 中选择 `FE9-Rekindled-dev175.apk`。仅提供完整改版，要求 Android 9 及以上、官方 Dolphin 2609b（43134）和自备的汉化 V1.2 原始 GCZ。已在一加 9R（Android 14，旧版 Dolphin 升级安装）验证安装、游戏启动与恢复。全新安装模拟器、其他机型和手机战斗表现尚未验证。
+
+电脑玩家可按下文从源码生成完整改版配置。原版增强独立配置仍在规划中。
 
 ## B 站实机演示
 

@@ -4,7 +4,11 @@
 
 An unofficial mod for *Fire Emblem: Path of Radiance* on Dolphin. It brings widescreen fixes and clearer battle information to the Chinese translation, with an expanded ruleset for players who want to revisit the campaign.
 
-**Source preview.** You can generate the Full Dolphin profile from your own Chinese V1.2 disc image. The Vanilla+ profile and player installers are still planned. This English guide covers the source code. The game text remains in Chinese.
+**[Download the Android beta 0.1-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/android-v0.1-dev175)** · [Installation, rollback and test coverage](android/README.en.md)
+
+Choose `FE9-Rekindled-dev175.apk` under Assets. The Full edition requires Android 9 or later, official Dolphin 2609b (43134) and your own unmodified Chinese V1.2 GCZ. Installation, game launch and restoration were tested on one OnePlus 9R with Android 14 and an upgraded Dolphin installation. Fresh Dolphin installs, other devices and combat on Android remain unverified. The app and game text are in Chinese.
+
+Desktop users can build the Full profile from source below. A standalone Vanilla+ profile is still planned.
 
 ## Gameplay videos on Bilibili
 
