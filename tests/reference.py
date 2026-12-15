@@ -1,4 +1,4 @@
-"""Check dev175 output and run the PPC tests in verify.py's temporary directory."""
+"""Check dev178 output and run the PPC tests in verify.py's temporary directory."""
 
 import hashlib
 from pathlib import Path
@@ -11,10 +11,10 @@ sys.path[:0] = [str(ROOT / part) for part in ("tools", "patches", "rom", "tests"
 from build_playtest_bundle import groups
 from widescreen import GROUP, compose, onframe
 
-TACTICAL = "cbe6c9ed254225bf9578f6800ba7d268810d88f26529c60cb5d3c746ce9391c1"
+TACTICAL = "73e1295f6b9ac1284c0c8934ff3268db7cf8cdf89ec3f224105925089342cadc"
 CARD = "88dc4083e853e1a5db51d886d5f2fd3aab583207704fa1b9232c65f76e1f88b4"
-PROFILE = "422e735de086641ef10b5fbcc84e7e4a6a273632166f6f7e3f3e9bd956126715"
-FULL = "158e60176f097c2beca2fafa42463629871a243e55535e4fee7016295af4c8a8"
+PROFILE = "ccc803a58d419da203a9a464399f0df706863dd7f42f52a22837b44831884fd2"
+FULL = "bde3f37ee01b42f31ffad1fda378549d0869e17be03d852317b01c709c7a5cce"
 WIDE = "b154165a26b424c00565f6b65152c817ad317eb7e7d90f083f2ee987f53064a3"
 
 
@@ -54,7 +54,7 @@ def reference():
 
     guest_particle_fifo.build()
     guest_full_battle_30.build(source)
-    # In dev175 the redraw entry only exists in the recruitment OFF variant.
+    # In this build the redraw entry only exists in the recruitment OFF variant.
     enabled = [SWITCH, "$" + COLD_GROUP, "$" + guest_particle_fifo.GROUP]
     options = {
         name: []
@@ -79,9 +79,9 @@ def reference():
 
 def validate(text):
     definitions, enabled = groups(text)
-    assert len(definitions) == 145 and len(set(enabled)) == len(enabled) == 74
+    assert len(definitions) == 149 and len(set(enabled)) == len(enabled) == 76
     assert all(definitions.values()) and "$FE09 - Black dragon recruitment ON" in enabled
-    assert sum(len(definitions[name]) for name in enabled) == 290961
+    assert sum(len(definitions[name]) for name in enabled) == 291064
     base = onframe()
     check_digest("\n".join(base) + "\n", WIDE, "Widescreen")
     reserved = {int(line.split(":")[0], 16) + i for line in base for i in range(4)}
@@ -103,7 +103,7 @@ if __name__ == "__main__":
     old, active = groups(text)
     assert list(definitions) == [GROUP, *old] and enabled == [GROUP, *active]
     assert definitions.pop(GROUP) == onframe() and definitions == old
-    assert sum(len(definitions[n]) for n in active) + len(onframe()) == 291048
+    assert sum(len(definitions[n]) for n in active) + len(onframe()) == 291151
     check_digest(profile, FULL, "Full OnFrame")
     suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"))
     if not suite.countTestCases():

@@ -10,7 +10,19 @@ final class Patch {
     static final String ROM="cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816";
     enum Edition {
         PLUS("原版增强","plus.gz","9f57f4ae5aa52a2c9665730ecbdd99715b6e6d9c539eaccbf6af065461fe89c8",1317199,33747,976),
-        FULL("完整改版","full.gz","158e60176f097c2beca2fafa42463629871a243e55535e4fee7016295af4c8a8",11491727,294941,321);
+        FULL("完整改版","full.gz","bde3f37ee01b42f31ffad1fda378549d0869e17be03d852317b01c709c7a5cce",11499943,295147,424),
+        OLD_177("完整改版 dev177",null,"de2721213aea62fe545f6218f922a09cbc6127ff7e6d0ae038c5ed2402e5585a",11497291,295079,390),
+        OLD_176("完整改版 dev176",null,"8dd300b49fb5b0c949b9793e3985d2adf70b87e7602af4fb016fbcd283b986bf",11493708,294989,345),
+        LEGACY_FULL("完整改版 dev175",null,"158e60176f097c2beca2fafa42463629871a243e55535e4fee7016295af4c8a8",11491727,294941,321);
+        // Read the old preferences and any interrupted install using their original hashes.
+        String key(){ return this==FULL ? "FULL_178" : name(); }
+        static Edition stored(String key){
+            if ("FULL".equals(key)) return LEGACY_FULL;
+            if ("FULL_176".equals(key)) return OLD_176;
+            if ("FULL_177".equals(key)) return OLD_177;
+            if ("FULL_178".equals(key)) return FULL;
+            return valueOf(key);
+        }
         final String title,asset,hash;
         final int size,count,guards;
         Edition(String title,String asset,String hash,int size,int count,int guards){

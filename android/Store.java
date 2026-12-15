@@ -61,11 +61,11 @@ final class Store {
     }
     Edition current(){
         // Version 0.1 tracked ownership only and could install Full only.
-        return prefs.getBoolean("mine",false)?Edition.valueOf(prefs.getString("edition","FULL")):null;
+        return prefs.getBoolean("mine",false)?Edition.stored(prefs.getString("edition","FULL")):null;
     }
     private void record(Edition edition)throws Exception{
         check(prefs.edit().putBoolean("mine",edition!=null)
-            .putString("edition",edition==null?null:edition.name()).commit(),"无法记录安装结果。");
+            .putString("edition",edition==null?null:edition.key()).commit(),"无法记录安装结果。");
     }
     // Recover after an interrupted SAF rename. Only an exact known target can commit.
     private void recover()throws Exception{
@@ -75,9 +75,9 @@ final class Store {
         String old=name+".bak";
         String next=prefs.getString("next",null);
         if(next!=null){
-            Edition desired=Edition.valueOf(next);
+            Edition desired=Edition.stored(next);
             String previous=prefs.getString("previous",null);
-            Edition prior=previous==null?null:Edition.valueOf(previous);
+            Edition prior=previous==null?null:Edition.stored(previous);
             boolean backed=find(old)!=null;
             if(backed){
                 check(prior!=null,"备份记录异常。");
@@ -119,7 +119,7 @@ final class Store {
         String name="FE9-"+UUID.randomUUID()+".tmp";
         String old=name+".bak";
         check(find(name)==null && find(old)==null && prefs.edit().putString("tmp",name)
-            .putString("next",edition.name()).putString("previous",prior==null?null:prior.name())
+            .putString("next",edition.key()).putString("previous",prior==null?null:prior.key())
             .commit(),"无法记录安装进度。");
         try{
             Uri tmp=DocumentsContract.createDocument(cr,parent,"application/octet-stream",name);

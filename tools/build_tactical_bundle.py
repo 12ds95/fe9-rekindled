@@ -201,6 +201,10 @@ def build():
     enabled.append(f"{trial_group} ON")
     import dialogue_snow
     dialogue_snow.add(definitions, enabled, rom)
+    import extras_gallery
+    extras_gallery.add(definitions, enabled, rom)
+    import marcia_blink
+    marcia_blink.add(definitions, enabled, rom)
     writes = {}
     for name in enabled:
         for line in definitions[name]:
@@ -305,6 +309,8 @@ def build():
                 "validation": "docs/support-replay-dev155.md",
             },
         },
+        marcia_blink={"closed_height": 18, "writes_texture": True, "tile": 9, "ci8_words": 6},
+        extras_gallery={"counts": list(extras_gallery.COUNTS), "requires_clear": False, "writes_save": False},
         gba_trial_maps={
             "ids": ["C94", "C95", "C96"],
             "native_ids": ["C91", "C92", "C93"],

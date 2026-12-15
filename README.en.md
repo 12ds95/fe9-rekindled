@@ -6,6 +6,8 @@ An unofficial mod for *Fire Emblem: Path of Radiance* on Dolphin. It brings wide
 
 **[Download the Windows x64 and Android preview 0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)**
 
+**Source build dev178** redraws Marcia’s closed lashes in both portrait sizes and hides the exposed iris and opens all 174 illustrations in Extras → Gallery by default in Full. Start from the title screen after a cold boot. No clear data, recruitment or GBA link is required. Vanilla+ is unchanged. The dev175 downloads above predate these changes.
+
 Both Chinese-language installers support Vanilla+ and Full. Supply your own original Chinese V1.2 GCZ. [Build the installers](BUILD.md)
 
 - **Windows x64** Download the unsigned, self-contained EXE. Core tests and cross-compilation ran on Mac. Windows is untested. The desktop reference is Dolphin 2609a on Mac. Exit Dolphin, select Dolphin.exe, verify its user directory, select the GCZ and install. Backups are stored alongside managed settings.
@@ -60,7 +62,7 @@ python3 -m venv .venv
 
 For PowerShell, create the environment with `py -3.11 -m venv .venv` and use `.venv\Scripts\python.exe` for the next two commands. The verified environment is macOS with Python 3.11.
 
-The Full verifier reads the image, recreates the dev175 reference in temporary storage and builds Kurthnaga’s ending card from FE09 portrait layers. It writes a new `GFEJ01.ini` only after all checks pass and refuses to overwrite an existing file. Omit `--output GFEJ01.ini` to verify only.
+The Full verifier reads the image, recreates the dev178 reference in temporary storage and builds Kurthnaga’s ending card from FE09 portrait layers. It writes a new `GFEJ01.ini` only after all checks pass and refuses to overwrite an existing file. Omit `--output GFEJ01.ini` to verify only.
 
 Place the file in `GameSettings` in a separate Dolphin user directory. Cold boot the same unmodified GCZ and load a copy of an in-game save. The first OnFrame group applies all 87 base widescreen edits at runtime. The disc image stays unchanged. Keep other images with the same game ID in separate profiles. Generated files contain data from your game and should stay out of Git.
 

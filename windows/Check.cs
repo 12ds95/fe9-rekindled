@@ -18,6 +18,8 @@ class Check
     }
     static void Main(string[] args)
     {
+        Assert(Edition.Known("158E60176F097C2BECA2FAFA42463629871A243E55535E4FEE7016295AF4C8A8"),"dev175 Full recognized");
+        Assert(Edition.Known("DE2721213AEA62FE545F6218F922A09CBC6127FF7E6D0AE038C5ED2402E5585A"),"dev177 Full recognized");
         foreach(string v in new[]{null,"5.0","2606","2609","2609-3","unknown","2613"})
             Assert(Dolphin.NeedsConfirmation(v),"prompt "+v);
         foreach(string v in new[]{"2609a","2609b","2609a-4","2612","2703"})

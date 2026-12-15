@@ -5,6 +5,12 @@ class Check {
         if(!Patch.needsConfirmation(0) || !Patch.needsConfirmation(43133) ||
            Patch.needsConfirmation(43134) || Patch.needsConfirmation(43135))
             throw new AssertionError("version policy");
+        if (Patch.Edition.stored("FULL")!=Patch.Edition.LEGACY_FULL)
+            throw new AssertionError("old Full preference");
+        if (Patch.Edition.stored("FULL_176")!=Patch.Edition.OLD_176) throw new AssertionError("dev176 Full preference");
+        if (Patch.Edition.stored("FULL_177")!=Patch.Edition.OLD_177) throw new AssertionError("dev177 Full preference");
+        for (Patch.Edition e:Patch.Edition.values())
+            if (Patch.Edition.stored(e.key())!=e) throw new AssertionError(e);
         try(FileInputStream game=new FileInputStream(args[0]);InputStream ops=new FileInputStream(args[1])){
             Patch.verify(game);
             Patch.generate(game,ops,new File(args[2]),Patch.Edition.valueOf(args[3]));

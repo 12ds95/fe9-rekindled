@@ -13,8 +13,11 @@ internal record Edition(string Title, string Resource, string Hash, int Length, 
     public static readonly Edition Plus = new("原版增强", "plus.gz",
         "9F57F4AE5AA52A2C9665730ECBDD99715B6E6D9C539EACCBF6AF065461FE89C8",1317199,33747,976);
     public static readonly Edition Full = new("完整改版", "full.gz",
-        "158E60176F097C2BECA2FAFA42463629871A243E55535E4FEE7016295AF4C8A8",11491727,294941,321);
-    public static bool Known(string hash) => hash == Plus.Hash || hash == Full.Hash;
+        "BDE3F37EE01B42F31FFAD1FDA378549D0869E17BE03D852317B01C709C7A5CCE",11499943,295147,424);
+    public static bool Known(string hash) => hash == Plus.Hash || hash == Full.Hash ||
+        hash == "DE2721213AEA62FE545F6218F922A09CBC6127FF7E6D0AE038C5ED2402E5585A" || // dev177 Full
+        hash == "8DD300B49FB5B0C949B9793E3985D2ADF70B87E7602AF4FB016FBCD283B986BF" || // dev176 Full
+        hash == "158E60176F097C2BECA2FAFA42463629871A243E55535E4FEE7016295AF4C8A8"; // Published dev175 Full
 }
 
 internal static class Dolphin

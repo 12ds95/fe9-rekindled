@@ -91,7 +91,7 @@ public final class Main extends Activity {
         dir.setText(d?"2   已连接 · 重选 GameSettings":"2   连接 Dolphin");
         String current=prefs.getString("edition","FULL");
         plus.setEnabled(!busy);full.setEnabled(!busy);
-        install.setText(!ours?"安装"+selected().title:current.equals(selected().name())?
+        install.setText(!ours?"安装"+selected().title:current.equals(selected().key())?
             "重新校验"+selected().title:"切换到"+selected().title);
         restore.setVisibility(ours?View.VISIBLE:View.GONE);
         for(Button b:new Button[]{game,dir,install,restore,open}){
@@ -106,7 +106,7 @@ public final class Main extends Activity {
         ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xfff7f9fc);
         column=new LinearLayout(this);column.setOrientation(LinearLayout.VERTICAL);
         column.setPadding(dp(22),dp(22),dp(22),dp(28));scroll.addView(column);setContentView(scroll);
-        label("FE9   /   REKINDLED      +      dev175",13,TEAL,true);
+        label("FE9   /   REKINDLED      +      dev178",13,TEAL,true);
         label("苍炎再燃",30,INK,true);
         version=label("官方 Dolphin · 正在检查",14,INK,true);
         RadioGroup editions=new RadioGroup(this);
