@@ -1,4 +1,4 @@
-"""Check dev178 output and run the PPC tests in verify.py's temporary directory."""
+"""Check dev179 output and run the PPC tests in verify.py's temporary directory."""
 
 import hashlib
 from pathlib import Path
@@ -11,10 +11,10 @@ sys.path[:0] = [str(ROOT / part) for part in ("tools", "patches", "rom", "tests"
 from build_playtest_bundle import groups
 from widescreen import GROUP, compose, onframe
 
-TACTICAL = "73e1295f6b9ac1284c0c8934ff3268db7cf8cdf89ec3f224105925089342cadc"
+TACTICAL = "2058452078ece1e9ad74eb4dd1c4eb8e50a37b26a4a7f311b8b7410da97dab29"
 CARD = "88dc4083e853e1a5db51d886d5f2fd3aab583207704fa1b9232c65f76e1f88b4"
-PROFILE = "ccc803a58d419da203a9a464399f0df706863dd7f42f52a22837b44831884fd2"
-FULL = "bde3f37ee01b42f31ffad1fda378549d0869e17be03d852317b01c709c7a5cce"
+PROFILE = "263e575cd95898b80540d455b0a9fc22fb15a35c03704049aeaf504e3dfaf2e0"
+FULL = "55f83eb95d1983dd0a37aca0dd6e639c1bbe74a15aef958499a9d56056058b57"
 WIDE = "b154165a26b424c00565f6b65152c817ad317eb7e7d90f083f2ee987f53064a3"
 
 
@@ -81,7 +81,7 @@ def validate(text):
     definitions, enabled = groups(text)
     assert len(definitions) == 149 and len(set(enabled)) == len(enabled) == 76
     assert all(definitions.values()) and "$FE09 - Black dragon recruitment ON" in enabled
-    assert sum(len(definitions[name]) for name in enabled) == 291064
+    assert sum(len(definitions[name]) for name in enabled) == 291262
     base = onframe()
     check_digest("\n".join(base) + "\n", WIDE, "Widescreen")
     reserved = {int(line.split(":")[0], 16) + i for line in base for i in range(4)}
@@ -103,7 +103,7 @@ if __name__ == "__main__":
     old, active = groups(text)
     assert list(definitions) == [GROUP, *old] and enabled == [GROUP, *active]
     assert definitions.pop(GROUP) == onframe() and definitions == old
-    assert sum(len(definitions[n]) for n in active) + len(onframe()) == 291151
+    assert sum(len(definitions[n]) for n in active) + len(onframe()) == 291349
     check_digest(profile, FULL, "Full OnFrame")
     suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"))
     if not suite.countTestCases():

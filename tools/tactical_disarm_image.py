@@ -406,7 +406,10 @@ def candidate(
                 from guest_full_battle_30 import tactical_words as battle_divider_words
                 from guest_breath_matrix_batch import tactical_extension as breath_batch
 
-                extensions += ((battle_divider_words(), {}, {}), breath_batch())
+                import marcia_blink, support_replay
+
+                assert support_replay.TABLE_END <= marcia_blink.START < marcia_blink.END <= TACTICAL_TABLE
+                extensions += ((battle_divider_words(), {}, {}), breath_batch(), marcia_blink.extension())
             if battle_redraw:
                 from guest_battle_effect_guard import tactical_extension as effect_redraw
 
@@ -452,9 +455,8 @@ def candidate(
                 reservation_base = min(
                     reservation_base, MAP_SHAPE_BASE, full_resources.MESH_EDITS, kurth_ending.BASE
                 )
-            table_base = full_resources.ARENA_BASE if recruitment_full else recruitment_breath.TABLE_BASE
-            if recruitment_full and battle_redraw:
-                table_base = full_resources.RENDER_TABLE
+            # Reserve space for the eight portrait hooks in both Full render modes.
+            table_base = full_resources.RENDER_TABLE if recruitment_full else recruitment_breath.TABLE_BASE
     else:
         factory, reservation_base = build, BASE
     result = bootstrap(

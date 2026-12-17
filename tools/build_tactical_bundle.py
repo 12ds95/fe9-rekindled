@@ -309,7 +309,9 @@ def build():
                 "validation": "docs/support-replay-dev155.md",
             },
         },
-        marcia_blink={"closed_height": 18, "writes_texture": True, "tile": 9, "ci8_words": 6},
+        marcia_blink={"closed_height": 18, "writes_texture": True, "tile": 9, "ci8_words": 6,
+                      "arena": [hex(marcia_blink.START), hex(marcia_blink.END)],
+                      "flag": hex(marcia_blink.FLAG), "repair_dev178": True},
         extras_gallery={"counts": list(extras_gallery.COUNTS), "requires_clear": False, "writes_save": False},
         gba_trial_maps={
             "ids": ["C94", "C95", "C96"],
