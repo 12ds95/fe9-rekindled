@@ -1,0 +1,154 @@
+{
+  "version": "FIFO3",
+  "dolphin_base": "a8a6c742db14f364dd5241d8ed5ee1fc5a614c3c",
+  "dolphin_commit": "7faba997be0932fa353d9a40369773c3ca9dfcad",
+  "patch_sha256": "d2d15f091cf5bb1237c64a9cf58616d1195734d3a03b6c90e1a1fc9b3f0019fd",
+  "preset_fragment_sha256": "030849b35dbaa5b9af8cf25c3cf742fe31ab52ff44155cb23968bf3145346bcc",
+  "user_game_ini_sha256": "7777d735b00c6ae6a851a1e9f5aecb7276ba7da1953c9ac1004894f928d1334b",
+  "isolated_binary_sha256": "520d798a1732010e268d13c085b181291c2c8ce33ed7bac595752b929d808c9b",
+  "daily_binary_sha256": "40a09e3401a463e7980f5d023f43e6a6daa76b0b4eeae57a9b761d3893da5ee8",
+  "runs": [
+    {
+      "guard": true,
+      "title_to_opening_file_ms": 4551,
+      "fences_us": [
+        26,
+        13,
+        0,
+        0,
+        0,
+        18,
+        15,
+        12,
+        5,
+        4
+      ],
+      "map": {
+        "count": 865,
+        "fps": 57.732,
+        "p95": 20.08863,
+        "p99": 33.060113,
+        "worst": 101.479716,
+        "over50": 3
+      },
+      "deploy": {
+        "count": 471,
+        "fps": 59.124,
+        "p95": 17.845289,
+        "p99": 28.576479,
+        "worst": 33.239137,
+        "over50": 0
+      },
+      "endpoint": "chapter-31-player-phase"
+    },
+    {
+      "guard": false,
+      "title_to_opening_file_ms": 4359,
+      "fences_us": [],
+      "map": {
+        "count": 874,
+        "fps": 58.333,
+        "p95": 17.528635,
+        "p99": 33.255683,
+        "worst": 99.235138,
+        "over50": 2
+      },
+      "deploy": {
+        "count": 460,
+        "fps": 57.742,
+        "p95": 20.59658,
+        "p99": 33.371401,
+        "worst": 50.551173,
+        "over50": 1
+      },
+      "endpoint": "chapter-31-player-phase"
+    },
+    {
+      "guard": true,
+      "title_to_opening_file_ms": 4444,
+      "fences_us": [
+        20,
+        17,
+        3,
+        2,
+        0,
+        19,
+        14,
+        0,
+        5,
+        0
+      ],
+      "a_pulses_sent": 79,
+      "endpoint": "file-menu"
+    },
+    {
+      "guard": true,
+      "title_to_opening_file_ms": 4275,
+      "fences_us": [
+        19,
+        9,
+        0,
+        0,
+        0,
+        15,
+        11,
+        0,
+        0,
+        0
+      ],
+      "a_pulses_sent": 53,
+      "endpoint": "file-menu"
+    },
+    {
+      "guard": true,
+      "title_to_opening_file_ms": 4939,
+      "fences_us": [
+        17,
+        17,
+        0,
+        3,
+        5,
+        20,
+        14,
+        0,
+        0,
+        0
+      ],
+      "a_pulses_sent": 64,
+      "endpoint": "file-menu"
+    },
+    {
+      "guard": true,
+      "title_to_opening_file_ms": 4348,
+      "fences_us": [
+        23,
+        15,
+        0,
+        12,
+        5,
+        26,
+        32,
+        0,
+        0,
+        12
+      ],
+      "map": {
+        "count": 885,
+        "fps": 59.071,
+        "p95": 18.805622,
+        "p99": 29.011919,
+        "worst": 47.561313,
+        "over50": 0
+      },
+      "deploy": {
+        "count": 466,
+        "fps": 58.374,
+        "p95": 17.554885,
+        "p99": 33.042406,
+        "worst": 40.873523,
+        "over50": 0
+      },
+      "endpoint": "chapter-31-player-phase"
+    }
+  ]
+}

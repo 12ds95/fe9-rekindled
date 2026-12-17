@@ -1,0 +1,323 @@
+diff --git a/Source/Core/Core/HW/ProcessorInterface.cpp b/Source/Core/Core/HW/ProcessorInterface.cpp
+index 10cca6c..56b734e 100644
+--- a/Source/Core/Core/HW/ProcessorInterface.cpp
++++ b/Source/Core/Core/HW/ProcessorInterface.cpp
+@@ -20,6 +20,7 @@
+ #include "Core/System.h"
+ #include "VideoCommon/AsyncRequests.h"
+ #include "VideoCommon/CommandProcessor.h"
++#include "VideoCommon/FE09FifoGuard.h"
+ #include "VideoCommon/Fifo.h"
+
+ namespace ProcessorInterface
+@@ -132,6 +133,8 @@ void ProcessorInterfaceManager::RegisterMMIO(MMIO::Mapping* mmio, u32 base)
+
+                      AsyncRequests::GetInstance()->PushEvent(
+                          [] { Core::System::GetInstance().GetFifo().ResetVideoBuffer(); });
++                     if (FE09FifoGuard::Enabled(system))
++                       FE09FifoGuard::Fence(system, "reset");
+                    }
+                  }));
+
+diff --git a/Source/Core/Core/State.cpp b/Source/Core/Core/State.cpp
+index 2dcd2ca..630d102 100644
+--- a/Source/Core/Core/State.cpp
++++ b/Source/Core/Core/State.cpp
+@@ -28,6 +28,7 @@
+ #include "Common/IOFile.h"
+ #include "Common/Logging/Log.h"
+ #include "Common/MsgHandler.h"
++#include "Common/ScopeGuard.h"
+ #include "Common/StringUtil.h"
+ #include "Common/Thread.h"
+ #include "Common/TimeUtil.h"
+@@ -50,6 +51,7 @@
+
+ #include "UICommon/UICommon.h"
+
++#include "VideoCommon/FE09FifoGuard.h"
+ #include "VideoCommon/FrameDumpFFMpeg.h"
+ #include "VideoCommon/OnScreenDisplay.h"
+ #include "VideoCommon/VideoBackendBase.h"
+@@ -168,6 +170,24 @@ static void DoState(Core::System& system, PointerWrap& p)
+     return;
+   }
+
++  // RunOnCPUThread can queue this task or execute it inline. Keep the gate
++  // independent of the user's pause state and cover both paths, including undo.
++  const bool guard_fifo = FE09FifoGuard::Enabled(system);
++  if (guard_fifo)
++  {
++    system.GetFifo().SetStateTransfer(true);
++    if (FE09FifoGuard::Trace())
++      std::fprintf(stderr, "FE09 FIFO state %s begin\n", p.IsReadMode() ? "load" : "save");
++  }
++  Common::ScopeGuard release_fifo{[&] {
++    if (guard_fifo)
++    {
++      system.GetFifo().SetStateTransfer(false);
++      if (FE09FifoGuard::Trace())
++        std::fprintf(stderr, "FE09 FIFO state end\n");
++    }
++  }};
++
+   // Movie must be done before the video backend, because the window is redrawn in the video backend
+   // state load, and the frame number must be up-to-date.
+   system.GetMovie().DoState(p);
+diff --git a/Source/Core/VideoCommon/CommandProcessor.cpp b/Source/Core/VideoCommon/CommandProcessor.cpp
+index 1dbf466..69ece9d 100644
+--- a/Source/Core/VideoCommon/CommandProcessor.cpp
++++ b/Source/Core/VideoCommon/CommandProcessor.cpp
+@@ -18,6 +18,7 @@
+ #include "Core/HW/ProcessorInterface.h"
+ #include "Core/PowerPC/PowerPC.h"
+ #include "Core/System.h"
++#include "VideoCommon/FE09FifoGuard.h"
+ #include "VideoCommon/Fifo.h"
+
+ namespace CommandProcessor
+@@ -334,6 +335,51 @@ void CommandProcessorManager::RegisterMMIO(MMIO::Mapping* mmio, u32 base)
+         });
+   }
+   mmio->Register(base | FIFO_READ_POINTER_HI, fifo_read_hi_r, fifo_read_hi_w);
++
++  // Select the MMIO dispatch on cold boot. Preserve direct stores for other games.
++  if (!FE09FifoGuard::Enabled(m_system))
++    return;
++
++  if (FE09FifoGuard::Trace())
++    std::fprintf(stderr, "FE09 FIFO guarded MMIO %08x\n", base);
++
++  // Replace only writes that can change the bounds, cursors or size of a packet
++  // being consumed. Preserve the two native high-half synchronization points.
++  const auto install = [&](u32 low, u32 high, std::atomic<u32>& reg) {
++    for (const u32 offset : {low, high})
++    {
++      const bool upper = offset == high;
++      const u16 mask = upper ? WMASK_HI_RESTRICT : WMASK_LO_ALIGN_32BIT;
++      mmio->RegisterWrite(
++          base | offset, MMIO::ComplexWrite<u16>(
++                             [&reg, upper, mask, offset](Core::System& sys, u32, u16 value) {
++                               auto& fifo = sys.GetCommandProcessor().GetFifo();
++                               auto& worker = sys.GetFifo();
++                               if (offset == FIFO_RW_DISTANCE_HI || offset == FIFO_READ_POINTER_HI)
++                                 worker.SyncGPUForRegisterAccess();
++                               const auto write = [&] {
++                                 FE09FifoGuard::WriteHalf(reg, upper, value, mask);
++                                 if (offset == FIFO_READ_POINTER_HI)
++                                   fifo.SafeCPReadPointer.store(reg.load(std::memory_order_relaxed),
++                                                                std::memory_order_relaxed);
++                               };
++                               if (worker.UseDeterministicGPUThread())
++                                 write();
++                               else
++                                 FE09FifoGuard::Update(
++                                     fifo.bFF_GPReadEnable,
++                                     [&] { FE09FifoGuard::Fence(sys, "live"); }, write,
++                                     [&] { worker.RunGpu(); });
++                               if (offset == FIFO_RW_DISTANCE_HI)
++                                 worker.RunGpu();
++                             }));
++    }
++  };
++  install(FIFO_BASE_LO, FIFO_BASE_HI, m_fifo.CPBase);
++  install(FIFO_END_LO, FIFO_END_HI, m_fifo.CPEnd);
++  install(FIFO_WRITE_POINTER_LO, FIFO_WRITE_POINTER_HI, m_fifo.CPWritePointer);
++  install(FIFO_READ_POINTER_LO, FIFO_READ_POINTER_HI, m_fifo.CPReadPointer);
++  install(FIFO_RW_DISTANCE_LO, FIFO_RW_DISTANCE_HI, m_fifo.CPReadWriteDistance);
+ }
+
+ void CommandProcessorManager::GatherPipeBursted()
+@@ -574,11 +620,15 @@ void CommandProcessorManager::SetCpStatusRegister()
+ void CommandProcessorManager::SetCpControlRegister()
+ {
+   // Just before disabling reads, give the GPU a chance to catch up.
+-  if (m_fifo.bFF_GPReadEnable.load(std::memory_order_relaxed) && !m_cp_ctrl_reg.GPReadEnable)
++  const bool stopping =
++      m_fifo.bFF_GPReadEnable.load(std::memory_order_relaxed) && !m_cp_ctrl_reg.GPReadEnable;
++  if (stopping)
+   {
+     m_system.GetFifo().SyncGPUForRegisterAccess();
+   }
+-  m_fifo.bFF_GPReadEnable.store(m_cp_ctrl_reg.GPReadEnable, std::memory_order_relaxed);
++  m_fifo.bFF_GPReadEnable.store(m_cp_ctrl_reg.GPReadEnable, std::memory_order_release);
++  if (stopping && FE09FifoGuard::Enabled(m_system))
++    FE09FifoGuard::Fence(m_system, "stop");
+   m_fifo.bFF_BPInt.store(m_cp_ctrl_reg.BPInt, std::memory_order_relaxed);
+   m_fifo.bFF_BPEnable.store(m_cp_ctrl_reg.BPEnable, std::memory_order_relaxed);
+   m_fifo.bFF_HiWatermarkInt.store(m_cp_ctrl_reg.FifoOverflowIntEnable, std::memory_order_relaxed);
+diff --git a/Source/Core/VideoCommon/FE09FifoGuard.h b/Source/Core/VideoCommon/FE09FifoGuard.h
+new file mode 100644
+index 0000000..20b9e0a
+--- /dev/null
++++ b/Source/Core/VideoCommon/FE09FifoGuard.h
+@@ -0,0 +1,44 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++
++#include <chrono>
++#include <cstdio>
++#include <cstdlib>
++
++#include "Common/Config/Config.h"
++#include "Core/ConfigManager.h"
++#include "Core/System.h"
++#include "VideoCommon/FE09FifoTransition.h"
++#include "VideoCommon/Fifo.h"
++
++namespace FE09FifoGuard
++{
++inline bool Enabled(Core::System& system)
++{
++  static const Config::Info<bool> setting{{Config::System::Main, "Core", "FE09FifoGuard"}, false};
++  return system.IsDualCoreMode() && !system.GetFifo().UseDeterministicGPUThread() &&
++         SConfig::GetInstance().GetGameID() == "GFEJ01" && Config::Get(setting);
++}
++
++inline bool Trace()
++{
++  static const bool trace = std::getenv("FE09_FIFO_TRACE") != nullptr;
++  return trace;
++}
++
++// GP reads must already be disabled. Wakeup requests a new pass even if the
++// worker is still polling in the done state. Wait only for the emulated GPU.
++inline void Fence(Core::System& system, const char* reason)
++{
++  using Clock = std::chrono::steady_clock;
++  const auto start = Trace() ? Clock::now() : Clock::time_point{};
++  auto& fifo = system.GetFifo();
++  fifo.RunGpu();
++  fifo.FlushGpu();
++  if (Trace())
++  {
++    const auto us = std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - start);
++    std::fprintf(stderr, "FE09 FIFO fence %s %lld us\n", reason, static_cast<long long>(us.count()));
++  }
++}
++}  // namespace FE09FifoGuard
+diff --git a/Source/Core/VideoCommon/FE09FifoTransition.h b/Source/Core/VideoCommon/FE09FifoTransition.h
+new file mode 100644
+index 0000000..41ca56d
+--- /dev/null
++++ b/Source/Core/VideoCommon/FE09FifoTransition.h
+@@ -0,0 +1,32 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++
++#include <atomic>
++#include <cstdint>
++
++namespace FE09FifoGuard
++{
++// CPU thread is the sole writer of the enable bit. A packet already in progress
++// owns the old cursor and count until the worker has completed another pass.
++template <typename Drain, typename Apply, typename Wake>
++void Update(std::atomic<std::uint32_t>& reads, Drain drain, Apply apply, Wake wake)
++{
++  const auto previous = reads.exchange(0, std::memory_order_acq_rel);
++  if (previous)
++    drain();
++  apply();
++  if (previous)
++  {
++    reads.store(previous, std::memory_order_release);
++    wake();
++  }
++}
++
++inline void WriteHalf(std::atomic<std::uint32_t>& reg, bool high, std::uint16_t value,
++                      std::uint16_t mask)
++{
++  const auto shift = high ? 16 : 0;
++  const auto kept = reg.load(std::memory_order_relaxed) & ~(0xffffu << shift);
++  reg.store(kept | (static_cast<std::uint32_t>(value & mask) << shift), std::memory_order_relaxed);
++}
++}  // namespace FE09FifoGuard
+diff --git a/Source/Core/VideoCommon/Fifo.cpp b/Source/Core/VideoCommon/Fifo.cpp
+index d396d31..81e30ee 100644
+--- a/Source/Core/VideoCommon/Fifo.cpp
++++ b/Source/Core/VideoCommon/Fifo.cpp
+@@ -26,6 +26,7 @@
+ #include "VideoCommon/CPMemory.h"
+ #include "VideoCommon/CommandProcessor.h"
+ #include "VideoCommon/DataReader.h"
++#include "VideoCommon/FE09FifoGuard.h"
+ #include "VideoCommon/FramebufferManager.h"
+ #include "VideoCommon/OpcodeDecoding.h"
+ #include "VideoCommon/VertexLoaderManager.h"
+@@ -74,6 +75,19 @@ void FifoManager::DoState(PointerWrap& p)
+   p.Do(m_syncing_suspended);
+ }
+
++void FifoManager::SetStateTransfer(bool active)
++{
++  // CPU jobs may run after RestoreStateAndUnlock has already resumed the GPU.
++  // Keep servicing video events, but don't consume a restored FIFO against old RAM.
++  m_state_transfer.Set(active);
++  if (m_gpu_mainloop.IsRunning())
++  {
++    m_gpu_mainloop.Wakeup();
++    if (active)
++      m_gpu_mainloop.Wait();
++  }
++}
++
+ void FifoManager::PauseAndLock()
+ {
+   SyncGPU(SyncGPUReason::Other);
+@@ -82,6 +96,14 @@ void FifoManager::PauseAndLock()
+   if (!m_system.IsDualCoreMode() || m_use_deterministic_gpu_thread)
+     return;
+
++  // A polling worker may still be inside a packet despite reporting done.
++  // Request a pass that observes the pause before copying or restoring state.
++  if (m_gpu_mainloop.IsRunning() && FE09FifoGuard::Enabled(m_system))
++  {
++    m_gpu_mainloop.Wakeup();
++    if (FE09FifoGuard::Trace())
++      std::fprintf(stderr, "FE09 FIFO pause barrier\n");
++  }
+   m_gpu_mainloop.WaitYield(std::chrono::milliseconds(100), Host_YieldToUI);
+ }
+
+@@ -297,8 +319,8 @@ void FifoManager::RunGpuLoop()
+         // Run events from the CPU thread.
+         AsyncRequests::GetInstance()->PullEvents();
+
+-        // Do nothing while paused
+-        if (!m_emu_running_state.IsSet())
++        // State serialization itself is a video event, so check after PullEvents.
++        if (!m_emu_running_state.IsSet() || m_state_transfer.IsSet())
+           return;
+
+         if (m_use_deterministic_gpu_thread)
+@@ -322,7 +344,7 @@ void FifoManager::RunGpuLoop()
+
+           // check if we are able to run this buffer
+           while (!command_processor.IsInterruptWaiting() &&
+-                 fifo.bFF_GPReadEnable.load(std::memory_order_relaxed) &&
++                 fifo.bFF_GPReadEnable.load(std::memory_order_acquire) &&
+                  fifo.CPReadWriteDistance.load(std::memory_order_relaxed) &&
+                  !AtBreakpoint(m_system))
+           {
+diff --git a/Source/Core/VideoCommon/Fifo.h b/Source/Core/VideoCommon/Fifo.h
+index 2afa110..1ca9340 100644
+--- a/Source/Core/VideoCommon/Fifo.h
++++ b/Source/Core/VideoCommon/Fifo.h
+@@ -53,6 +53,7 @@ public:
+   void Prepare();  // Must be called from the CPU thread.
+   void DoState(PointerWrap& f);
+   void PauseAndLock();
++  void SetStateTransfer(bool active);
+   void RestoreState(bool was_running);
+   void UpdateWantDeterminism(bool want);
+   bool UseDeterministicGPUThread() const { return m_use_deterministic_gpu_thread; }
+@@ -125,6 +126,7 @@ private:
+
+   std::optional<Config::ConfigChangedCallbackID> m_config_callback_id = std::nullopt;
+   bool m_config_sync_gpu = false;
++  Common::Flag m_state_transfer;  // Host-only gate, never serialized.
+   int m_config_sync_gpu_max_distance = 0;
+   int m_config_sync_gpu_min_distance = 0;
+   float m_config_sync_gpu_overclock = 0.0f;
