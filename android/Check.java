@@ -10,6 +10,8 @@ class Check {
         if (Patch.Edition.stored("FULL_176")!=Patch.Edition.OLD_176) throw new AssertionError("dev176 Full preference");
         if (Patch.Edition.stored("FULL_177")!=Patch.Edition.OLD_177) throw new AssertionError("dev177 Full preference");
         if (Patch.Edition.stored("FULL_178")!=Patch.Edition.OLD_178) throw new AssertionError("dev178 Full preference");
+        if (Patch.Edition.stored("FULL_179")!=Patch.Edition.OLD_179) throw new AssertionError("dev179 Full preference");
+        if (Patch.Edition.stored("PLUS")!=Patch.Edition.OLD_PLUS_175) throw new AssertionError("dev175 Plus preference");
         for (Patch.Edition e:Patch.Edition.values())
             if (Patch.Edition.stored(e.key())!=e) throw new AssertionError(e);
         try(FileInputStream game=new FileInputStream(args[0]);InputStream ops=new FileInputStream(args[1])){

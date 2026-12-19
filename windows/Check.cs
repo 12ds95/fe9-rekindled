@@ -21,6 +21,8 @@ class Check
         Assert(Edition.Known("158E60176F097C2BECA2FAFA42463629871A243E55535E4FEE7016295AF4C8A8"),"dev175 Full recognized");
         Assert(Edition.Known("DE2721213AEA62FE545F6218F922A09CBC6127FF7E6D0AE038C5ED2402E5585A"),"dev177 Full recognized");
         Assert(Edition.Known("BDE3F37EE01B42F31FFAD1FDA378549D0869E17BE03D852317B01C709C7A5CCE"),"dev178 Full recognized");
+        Assert(Edition.Known("55F83EB95D1983DD0A37ACA0DD6E639C1BBE74A15AEF958499A9D56056058B57"),"dev179 Full recognized");
+        Assert(Edition.Known("9F57F4AE5AA52A2C9665730ECBDD99715B6E6D9C539EACCBF6AF065461FE89C8"),"dev175 Plus recognized");
         foreach(string v in new[]{null,"5.0","2606","2609","2609-3","unknown","2613"})
             Assert(Dolphin.NeedsConfirmation(v),"prompt "+v);
         foreach(string v in new[]{"2609a","2609b","2609a-4","2612","2703"})

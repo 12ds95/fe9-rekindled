@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = 'dev175-plus.1'
+VERSION = 'dev180-plus.1'
 ENTRY, TABLE = 0x81700000, 0x81700100
 TRIAL = {0x801F3E68: 0x41820028, 0x801F3E98: 0x41820034, 0x801F3ED4: 0x41820034,
          0x801F3F10: 0x41820034, 0x801F3F4C: 0x41820034, 0x801F3F88: 0x41820034}
@@ -59,6 +59,7 @@ def generate():
     sys.path[:0] = [str(ROOT / x) for x in ('tools', 'patches', 'rom')]
     import rom
     import widescreen
+    import chinese_prompts, chinese_dialogue, marcia_blink, extras_gallery
     import build
     import portrait, weapon_preview, unit_silhouette, skills, laguz_hud, laguz_map_hud
     import build_help_clip_lab, dialogue_snow
@@ -115,6 +116,18 @@ def generate():
     assert all(rom.u32(a) == v for a, v in TRIAL.items())
     group('Trial maps after clear', dict.fromkeys(TRIAL, 0x60000000))
 
+    group('Extras all illustrations', {a: new for a, (_, new) in extras_gallery.words(rom).items()})
+    group('Marcia blink', {marcia_blink.FLAG: 1})
+    assert rom.u32(marcia_blink.FLAG) == 0
+    assert replay.TABLE_END <= marcia_blink.START < marcia_blink.END <= ENTRY
+    component('marcia_blink', *marcia_blink.extension())
+    component('chinese_dialogue', *chinese_dialogue.extension(chinese_prompts.PLUS_BASE))
+    # These guards compare the loaded common.m bank, not executable words.
+    chinese_prompts.add(groups, base=chinese_prompts.PLUS_BASE)
+    for a, _, _ in chinese_prompts.guarded(chinese_prompts.PLUS_BASE):
+        assert a not in owners and a not in hooks
+        owners[a] = chinese_prompts.NAME
+
     for m in (native_hud_frame, castle):
         component(m.__name__, m.build())
     component('story', *story_edge_anchor.build(continuation=castle.FINALE_ENTRY))
@@ -151,6 +164,7 @@ def generate():
                 enabled=[widescreen.GROUP, *groups], arena=[hex(base), hex(END)],
                 checksum=hex(digest), activation=hex(END-4), hooks={
                     hex(a): [hex(old), hex(new)] for a, (old, new) in sorted(hooks.items())},
+                chinese_messages=chinese_prompts.metadata(chinese_prompts.PLUS_BASE), gallery=list(extras_gallery.COUNTS),
                 support_pairs=len(extras.authored_pairs()), intel=sum(len(rows) for _, rows in intel.catalog()))
     return text, meta
 
@@ -167,7 +181,7 @@ if __name__ == '__main__':
         parser.error('Use a new directory. Existing profiles are never overwritten.')
     os.environ['FE9_ROM'] = str(args.rom)
     text, meta = generate()
-    if meta["ini_sha256"] != "9f57f4ae5aa52a2c9665730ecbdd99715b6e6d9c539eaccbf6af065461fe89c8":
+    if meta["ini_sha256"] != "221bc9b3868e3b1f508b0ed1cfe492a76a8a5cc444cc1eb2eb460570a9769308":
         raise ValueError("Unexpected Vanilla+ output")
     args.out.mkdir(parents=True)
     (args.out/'GFEJ01.ini').write_text(text, encoding='utf-8', newline='\n')

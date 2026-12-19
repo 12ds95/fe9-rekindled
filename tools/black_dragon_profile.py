@@ -74,6 +74,13 @@ def generate(text, *, full_preview=True, switch=None):
         )
 
     # Keep all unrelated enabled groups and settings at their original values.
+    import chinese_prompts as prompts
+    if prompts.NAME in definitions:
+        before = definitions[prompts.NAME]
+        assert before == prompts.rows(prompts.NO_RECRUIT_BASE)
+        after = prompts.rows(prompts.BASE) if switch is None else prompts.full_rows()
+        text = text.replace('\n'.join([prompts.NAME, *before]), '\n'.join([prompts.NAME, *after]), 1)
+        assert groups(text)[0][prompts.NAME] == after
     lines = text.splitlines(keepends=True)
     start = next(i for i, line in enumerate(lines) if line.strip() == NAME)
     end = next(i for i in range(start + 1, len(lines)) if lines[i].startswith(("$", "[")))

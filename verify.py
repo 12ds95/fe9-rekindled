@@ -25,7 +25,7 @@ def verify(path, output=None):
             target = scratch / directory
             target.mkdir()
             for source in (ROOT / directory).iterdir():
-                if source.suffix in (".py", ".json") and source.name != "manifest.json":
+                if source.name == "chinese_dialogue.tsv" or (source.suffix in (".py", ".json") and source.name != "manifest.json"):
                     shutil.copyfile(source, target / source.name)
         shutil.copyfile(ROOT / "VERSION", scratch / "VERSION")
         env = {**os.environ, "FE9_ROM": str(path)}
