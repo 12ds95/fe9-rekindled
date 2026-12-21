@@ -4,8 +4,11 @@ from patch_ppc import PPC, branch
 ENTRY, RANK, TABLE, END = 0x817C5000, 0x817C5300, 0x817C5400, 0x817C6000
 SITE, CREATE = 0x80104F5C, 0x8003DDC0
 # (chapter, unmodified deployment level): (Hard, Maniac) growth levels.
+# C96 keeps opening and siege levels. Only the two western wyvern
+# reinforcement groups get one level on Maniac (native Dispos origin).
+WYVERN_STARTS = ((20, 20), (20, 32))
 LEVELS = {(91, 12): (1, 2), (91, 13): (0, 1), (91, 16): (1, 2),
-          (95, 15): (0, 1), (96, 15): (0, 1)}
+          (95, 15): (0, 1)}
 # chapter, minimum difficulty, person, job, start/destination, SID, source IID, new IID
 # SID 49 Astra, 52 Corrosion, 48 Luna, 44 Cancel, 67 Vortex, 57 Stun,
 # 70 Roar, 41 Vantage. No new drop flags or changes to the spawn script.
@@ -42,6 +45,7 @@ ROWS = (
     (96, 1, 328, 6, (30, 20, 30, 20), 0, 5, 197),
     (96, 2, 328, 13, (39, 31, 39, 31), 52, 0, 0),
     (96, 2, 328, 17, (29, 24, 29, 24), 48, 0, 0),
+    (96, 2, 328, 6, (35, 21, 36, 21), 0, 5, 197),
 )
 
 
@@ -84,6 +88,17 @@ def build(profile):
         c.stb(0, 4, 0xA)
         c.jmp('create')
         c.label(skip)
+    for reg, value in ((9, 96), (10, 2), (8, 15)):
+        c.cmp(reg, value)
+        c.j(NE, 'create')
+    c.lhz(6, 30, 0x5C)
+    for x, y in WYVERN_STARTS:
+        c.cmp(6, (x << 8) | y)
+        c.j(EQ, 'wyvern')
+    c.jmp('create')
+    c.label('wyvern')
+    c.li(0, 16)
+    c.stb(0, 4, 0xA)
     c.label('create')
     c.enter(29)
     c.slwi(29, 9, 8)

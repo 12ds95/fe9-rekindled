@@ -154,6 +154,8 @@ class FieldBalance(unittest.TestCase):
                 use = bool(flag and army and diff)
                 inc = t.LEVELS.get((ch, level), (0,0))[diff-1] if use else 0
                 self.assertEqual(calls, [level+inc])
+                if ch == 96:
+                    self.assertEqual(calls, [level])
                 match = use and diff >= minimum
                 learned = match and skill and (job < 90 or switches)
                 bits = sum(self.get(UNIT+0x1BC+i*4,4) << (32*i) for i in range(4))
@@ -164,6 +166,26 @@ class FieldBalance(unittest.TestCase):
                 if changed:
                     self.assertEqual(self.get(UNIT+0x1D0), 18)
                 self.assertEqual(self.u.mem_read(RAW+92,4), bytes(pos))
+
+        # Both western groups are reused on turn 9. Only change the private
+        # level passed to CREATE. Never feed the earlier result back into it.
+        for xy in ((20,20,21,23), (20,32,20,31), (20,21,20,21), (35,21,37,20)):
+            self.u.mem_write(RAW+92, bytes(xy))
+            for ch, diff, flag, army, level in (
+                    (96,2,8,1,15), (96,2,8,1,15), (96,1,8,1,15),
+                    (96,0,8,1,15), (96,2,0,1,15), (96,2,8,0,15),
+                    (96,2,8,1,20), (94,2,8,1,15)):
+                self.put(f.GAME+16, ch)
+                self.put(f.GAME+0xA6, diff)
+                self.put(f.GAME+0x9F, flag)
+                self.put(decoded+9, army)
+                self.put(decoded+10, level)
+                self.put(JOB+56, 41, 2)
+                calls.clear()
+                self.call(t.SITE, t.SITE+4, (3, UNIT), (4, decoded), (30, RAW), (31, UNIT))
+                applies = (ch,diff,flag,army,level)==(96,2,8,1,15) and xy[1] in (20,32)
+                self.assertEqual(calls, [level+int(applies)])
+                self.assertEqual(bytes(self.u.mem_read(RAW+92,4)), bytes(xy))
 
     def test_trial_strike(self):
         for ch, person, job, level, diff, expected in (

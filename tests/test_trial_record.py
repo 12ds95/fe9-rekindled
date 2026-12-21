@@ -138,6 +138,11 @@ class TrialRecord(unittest.TestCase):
         self.call(SYMS['menu'], MENU, SALLY, 0)
         return self.get(SYMS['notice'])
 
+    def test_short_menu_label(self):
+        self.enter()
+        name = self.call(self.get(self.get(ROW) + 12), ROW)
+        self.assertEqual(bytes(self.u.mem_read(name, 9)), bytes.fromhex('94c596ca8b4c91ed00'))
+
     def reply(self, action, yes=True):
         self.u.mem_write(CMD, bytes([0x81 if yes else 0x80]))
         self.call(self.get(SYMS[action + '_script'] + (12 if action == 'save' else 4)), SALLY)
