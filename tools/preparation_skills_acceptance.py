@@ -3,7 +3,7 @@ import argparse
 import json
 import struct
 
-from preparation_skills import OBJECT
+from preparation_skills import INSERT, OBJECT
 
 FADE_PTR = 0x8036C7A0 - 0x78C0
 DRAW, MEASURED = 0x801192DC, 0x8011930C
@@ -21,9 +21,12 @@ def check_fade(raw):
 
 
 def validate(trace, count):
+    if trace.get('ok') is not True:
+        raise ValueError('Failed RPC')
     if count not in (9, 10) or len(trace['hits']) != 2*count + 2:
         raise ValueError('Incomplete preparation menu trace')
     rows = {}
+    order = []
     pending = None
     pairs = zip(trace['hits'], trace['memory_samples'], strict=True)
     for i, ((pc, _, row, width, used), samples) in enumerate(pairs):
@@ -41,13 +44,21 @@ def validate(trace, count):
                 raise ValueError('Unexpected text position')
             if not obj or not font.split(b'\0', 1)[0]:
                 raise ValueError('Missing row or empty text')
+            if obj == OBJECT and font.split(b'\0', 1)[0] != bytes.fromhex('93c18b5a919589b5'):
+                raise ValueError('Wrong Skills label')
+            order.append(obj)
             rows[obj] = used
             pending = None
     expected = [0x803653F0 + 8*i for i in range(9)]
     if count == 9:  # Trial Maps omit Return to Base.
         del expected[4]
-    expected.insert(4, OBJECT)
-    if set(rows) != set(expected):
+    expected.insert(INSERT, OBJECT)
+    # A sample may begin partway through the menu. Require a complete
+    # cycle in the proper order, followed by the same row one frame later.
+    if order[0] not in expected:
+        raise ValueError('Unknown first menu command')
+    start = expected.index(order[0])
+    if order != (expected * 2)[start:start + count + 1]:
         raise ValueError('Missing Skills row or incomplete menu')
     return rows
 

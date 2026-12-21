@@ -80,6 +80,34 @@ class PreparationSkills(unittest.TestCase):
             self.assertEqual(u.reg_read(p.UC_PPC_REG_LR), s.OPEN + 4)
             self.assertEqual(u.mem_read(s.ACTION, 1), bytes([action]))
 
+    def test_native_exit_fades_are_paired_with_the_actual_parent(self):
+        # Follow the exit scripts, including the jump to the editor end label.
+        # The last transition of Items restores its snapshot. The editor
+        # hands a black screen to its caller instead.
+        def script(start, stop):
+            return [rom.u32(a) for a in range(start, stop, 4)]
+
+        self.assertEqual(script(0x8028F5F8, 0x8028F610),
+                         [0x72103, 200, 0x1023, 0x100A, 0x341001, 0])
+        self.assertEqual(script(0x80292948, 0x80292960),
+                         [0x32102, 200, 0x1104, 0x200F, 0x801B6E0C, 0x1F100C])
+        self.assertEqual(script(0x8029298C, 0x80292994), [0x1F1001, 0])
+        restore = script(s.SALLY_RESTORE, s.SALLY_RESTORE + 12)
+        fade_in = script(s.SALLY_FADE, s.SALLY_FADE + 8)
+        self.assertEqual(fade_in, [0x22103, 200])
+        parent = 0x802A5220
+        for selected, child, expected in [(0x83, s.OUTFIT, restore),
+                                          (s.SKILL_ID, s.EDUCATE, fade_in + restore)]:
+            with self.subTest(selected=selected):
+                word(self.u, parent + 4, s.SALLY_RESTORE)
+                self.u.mem_write(self.sda + s.SELECTED, bytes([selected]))
+                self.u.reg_write(reg(3), parent)
+                self.execute(s.OPEN, child)
+                resume = int.from_bytes(self.u.mem_read(parent + 4, 4), 'big')
+                actual = [self.words[a] if a in self.words else rom.u32(a)
+                          for a in range(resume, resume + len(expected)*4, 4)]
+                self.assertEqual(actual, expected)
+
     def test_return_fades_in_before_sally_restore(self):
         u, parent = self.u, 0x802A5220
         for start, end in [(0x80013DAC, 0x80013DF8), (0x8000AF84, 0x8000AFA4),
@@ -138,7 +166,7 @@ class PreparationRedraw(unittest.TestCase):
                         else '93c18b5a919589b500')
                 samples.append([dict(data=font), dict(data=f'00000014{obj:08x}'),
                                 dict(data=self.CLEAR)])
-        return dict(hits=hits, memory_samples=samples)
+        return dict(ok=True, hits=hits, memory_samples=samples)
 
     def test_draws_behind_black_fade_are_not_a_pass(self):
         raw = self.trace()
@@ -153,9 +181,25 @@ class PreparationRedraw(unittest.TestCase):
         for count in (0, 13, 20):
             raw = self.trace()
             with self.assertRaises(ValueError):
-                acceptance.validate({k: v[:count] for k, v in raw.items()}, 10)
+                acceptance.validate(dict(ok=True, hits=raw['hits'][:count],
+                                         memory_samples=raw['memory_samples'][:count]), 10)
         for i in (9, 11):
             raw = self.trace()
             raw['memory_samples'][i][0]['data'] = '00'
             with self.assertRaises(ValueError):
                 acceptance.validate(raw, 10)
+
+    def test_reject_wrong_order_label_or_failed_rpc(self):
+        raw = self.trace()
+        raw['ok'] = False
+        with self.assertRaises(ValueError):
+            acceptance.validate(raw, 10)
+        raw = self.trace()
+        raw['memory_samples'][9][0]['data'] = '95a8956990ae979d00'  # Items
+        with self.assertRaises(ValueError):
+            acceptance.validate(raw, 10)
+        raw = self.trace()
+        samples = raw['memory_samples']
+        samples[2:6] = samples[4:6] + samples[2:4]
+        with self.assertRaises(ValueError):
+            acceptance.validate(raw, 10)
