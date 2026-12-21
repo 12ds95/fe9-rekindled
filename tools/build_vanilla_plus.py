@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = 'dev181-plus.1'
+VERSION = 'dev184-plus.1'
 ENTRY, TABLE = 0x81700000, 0x81700100
 TRIAL = {0x801F3E68: 0x41820028, 0x801F3E98: 0x41820034, 0x801F3ED4: 0x41820034,
          0x801F3F10: 0x41820034, 0x801F3F4C: 0x41820034, 0x801F3F88: 0x41820034}
@@ -187,7 +187,7 @@ if __name__ == '__main__':
         parser.error('Use a new directory. Existing profiles are never overwritten.')
     os.environ['FE9_ROM'] = str(args.rom)
     text, meta = generate()
-    if meta["ini_sha256"] != "0285fccb43ec61db6b84c30779a62d1df3c4541ad2342a6864374c3cd3e03860":
+    if meta["ini_sha256"] != "d4314a7308f29c3e45d39155e060d33aafae6cb453a40aa4d604d3aa3b528e53":
         raise ValueError("Unexpected Vanilla+ output")
     args.out.mkdir(parents=True)
     (args.out/'GFEJ01.ini').write_text(text, encoding='utf-8', newline='\n')

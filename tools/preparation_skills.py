@@ -6,6 +6,8 @@ GROUP = 'Preparation skills'
 FLAG = 0x8000569C
 START, END = 0x8179A400, 0x8179A600
 TABLE, OBJECT, VTABLE = START + 0x100, START + 0x130, START + 0x140
+RETURN_SCRIPT = START + 0x1A0
+SALLY_FADE, SALLY_RESTORE = 0x8028A3C8, 0x8028A480
 NATIVE_TABLE, ITEM_VTABLE = 0x8028A35C, 0x8028A7D0
 INSERT = 4
 SKILL_ID = 0x89
@@ -66,6 +68,13 @@ def build():
     c.load_address(12, ACTION)
     c.li(0, 0x81)
     c.stb(0, 12, 0)
+    # BasesEducate exits through a black fade (mode 3). At the base its
+    # parent fades back in. Sally normally relies on BasesOutfit to do it.
+    # This CALL already advanced the parent's PC to SALLY_RESTORE. Resume
+    # through Sally's own mode-2 fade instead, then restore the map and menu.
+    # Keep the original script root so GOTO 1 resolves in BMapSallyProc.
+    c.load_address(12, RETURN_SCRIPT)
+    c.stw(12, 3, 4)
     c.tail(EDUCATE)
 
     vtable[3:5] = [NAME, HELP]
@@ -78,9 +87,15 @@ def build():
     vtable[11] = c.pc
     c.tail(0x801196F8)
     words = c.finish()
+    assert rom.u32(SALLY_RESTORE - 4) == 0x80115E90
+    resume = [rom.u32(a) for a in (SALLY_FADE, SALLY_FADE + 4,
+                                   SALLY_RESTORE, SALLY_RESTORE + 4, SALLY_RESTORE + 8)]
+    assert resume == [0x00022103, 200, 0x201A, 0x80115CE0, 0x0001100C]
+    assert RETURN_SCRIPT + len(resume)*4 <= END
+    words.update({RETURN_SCRIPT + 4*i: v for i, v in enumerate(resume)})
     rows.insert(INSERT, OBJECT)
     words[OBJECT] = VTABLE
-    for addr, values, limit in ((TABLE, rows, OBJECT), (VTABLE, vtable, END)):
+    for addr, values, limit in ((TABLE, rows, OBJECT), (VTABLE, vtable, RETURN_SCRIPT)):
         assert addr + 4*len(values) <= limit
         words.update({addr + 4*i: v for i, v in enumerate(values)})
     return words, hooks, PRE.copy()

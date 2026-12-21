@@ -10,8 +10,8 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <DebugType>none</DebugType>
-    <AssemblyName>FE9-Rekindled-0.2-dev183-win-x64</AssemblyName>
-    <Version>0.2.0-dev183</Version>
+    <AssemblyName>FE9-Rekindled-0.2-dev184-win-x64</AssemblyName>
+    <Version>0.2.0-dev184</Version>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>

@@ -106,7 +106,7 @@ public final class Main extends Activity {
         ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xfff7f9fc);
         column=new LinearLayout(this);column.setOrientation(LinearLayout.VERTICAL);
         column.setPadding(dp(22),dp(22),dp(22),dp(28));scroll.addView(column);setContentView(scroll);
-        label("FE9   /   REKINDLED      +      dev183",13,TEAL,true);
+        label("FE9   /   REKINDLED      +      dev184",13,TEAL,true);
         label("苍炎再燃",30,INK,true);
         version=label("官方 Dolphin · 正在检查",14,INK,true);
         RadioGroup editions=new RadioGroup(this);

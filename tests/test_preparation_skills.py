@@ -1,5 +1,6 @@
 """Run Sally's new table setup, callbacks and both blocking-child paths on PPC."""
 from pathlib import Path
+import struct
 import sys
 import unittest
 
@@ -8,6 +9,7 @@ sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'tests')]
 from test_phase1 import Uc, UC_ARCH_PPC, UC_MODE_32, UC_MODE_BIG_ENDIAN, p, reg, rom, word
 from build_playtest_bundle import groups
 import preparation_skills as s
+import preparation_skills_acceptance as acceptance
 
 
 class PreparationSkills(unittest.TestCase):
@@ -70,10 +72,37 @@ class PreparationSkills(unittest.TestCase):
             self.assertEqual(u.reg_read(reg(3)), 5)
             self.assertEqual(u.mem_read(s.ACTION, 1), b'\x83')
             u.reg_write(reg(3), 0x802A5220)
+            word(u, 0x802A5224, s.SALLY_RESTORE)
             self.execute(s.OPEN, target)
+            self.assertEqual(u.mem_read(0x802A5224, 4), struct.pack(
+                '>I', s.RETURN_SCRIPT if selected == s.SKILL_ID else s.SALLY_RESTORE))
             self.assertEqual(u.reg_read(reg(3)), 0x802A5220)
             self.assertEqual(u.reg_read(p.UC_PPC_REG_LR), s.OPEN + 4)
             self.assertEqual(u.mem_read(s.ACTION, 1), bytes([action]))
+
+    def test_return_fades_in_before_sally_restore(self):
+        u, parent = self.u, 0x802A5220
+        for start, end in [(0x80013DAC, 0x80013DF8), (0x8000AF84, 0x8000AFA4),
+                           (0x8000B3E8, 0x8000B444), (0x8028A384, 0x8028A3E8)]:
+            for address in range(start, end, 4):
+                word(u, address, rom.u32(address))
+        word(u, parent, 0x8028A384)
+        word(u, parent + 4, s.RETURN_SCRIPT)
+        u.reg_write(reg(1), 0x80300000)
+        u.reg_write(reg(3), parent)
+        u.reg_write(p.UC_PPC_REG_LR, s.END)
+        # Run the original script handlers up to the engine fade call, then
+        # check the map restoration callback and GOTO in the original script.
+        self.execute(0x80013DAC, 0x80088774)
+        self.assertEqual((u.reg_read(reg(3)), u.reg_read(reg(4))), (2, 200))
+        self.execute(0x80013DD4, s.END)
+        u.reg_write(reg(3), parent)
+        self.execute(0x8000AF84, s.END)
+        self.assertEqual(u.mem_read(parent + 16, 4), struct.pack('>I', 0x80115CE0))
+        u.reg_write(reg(3), parent)
+        u.emu_start(0x8000B3E8, s.END, count=400)
+        self.assertEqual(u.reg_read(p.UC_PPC_REG_PC), s.END)
+        self.assertEqual(u.mem_read(parent + 4, 4), struct.pack('>I', 0x8028A3E4))
 
     def test_tactical_payload_and_switch(self):
         defs, active = groups((ROOT/'patches/tactical/GFEJ01.ini').read_text())
@@ -90,3 +119,43 @@ class PreparationSkills(unittest.TestCase):
         stone = defs["$FE09 - Laguz manual transformation"]
         self.assertIn("0x80005698:dword:0x48035AA8", stone)
         self.assertFalse(any(row.startswith("0x8000569C:") for row in stone))
+
+
+class PreparationRedraw(unittest.TestCase):
+    CLEAR = '02000002000c000c3f8000000000000000000000'
+    BLACK = '03000006000c000c000000003f800000000000ff'
+
+    def trace(self, trial=False):
+        hits, samples = [], []
+        rows = [0x803653F0 + 8*i for i in range(9)]
+        if trial:
+            rows.remove(0x80365410)
+        rows.insert(4, s.OBJECT)
+        for i, obj in enumerate(rows + rows[:1]):
+            for pc in (acceptance.DRAW, acceptance.MEASURED):
+                hits.append([pc, 0, i, 144, 72])
+                font = (struct.pack('>16xf', 36.).hex() if pc == acceptance.DRAW
+                        else '93c18b5a919589b500')
+                samples.append([dict(data=font), dict(data=f'00000014{obj:08x}'),
+                                dict(data=self.CLEAR)])
+        return dict(hits=hits, memory_samples=samples)
+
+    def test_draws_behind_black_fade_are_not_a_pass(self):
+        raw = self.trace()
+        self.assertEqual(len(acceptance.validate(raw, 10)), 10)
+        self.assertEqual(len(acceptance.validate(self.trace(trial=True), 9)), 9)
+        for fade in (self.BLACK, self.CLEAR[:-2] + 'ff', self.CLEAR.replace('000c', '0001', 1), ''):
+            raw['memory_samples'][13][2]['data'] = fade
+            with self.assertRaises(ValueError):
+                acceptance.validate(raw, 10)
+
+    def test_require_complete_draws_and_text(self):
+        for count in (0, 13, 20):
+            raw = self.trace()
+            with self.assertRaises(ValueError):
+                acceptance.validate({k: v[:count] for k, v in raw.items()}, 10)
+        for i in (9, 11):
+            raw = self.trace()
+            raw['memory_samples'][i][0]['data'] = '00'
+            with self.assertRaises(ValueError):
+                acceptance.validate(raw, 10)
