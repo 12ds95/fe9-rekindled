@@ -29,6 +29,9 @@ COMBO_CONTEXT = PREPARE_COMBO + 0x1C
 PREPARE_COMBO_SITES = (0x801A43C8, 0x801A4474)  # Astra, Aether
 RESOLVE_COMBO, RESOLVE_COMBO_END = 0x817D2A44, 0x817D2B38
 COMMIT_COMBO, COMMIT_COMBO_END = 0x817D2B4C, 0x817D2BC8
+# Between the preparation menu and the common.m correction table.
+ASTRA_CHECK, ASTRA_USES, ASTRA_END = 0x8179A600, 0x8179A620, 0x8179A660
+ASTRA_MIN_USES = 2
 STRIKE_RETURN = 0x801A4610
 BATTLE_SCRIPT = 0x802EDEB8
 COMBO_STRIKE_MASK = 0x07  # Astra, Aether Sol, Aether Luna
@@ -93,7 +96,7 @@ def build(*, bird_hit=None, skill_help=None):
     def check_skill(sid, absent):
         c.addi(3, 31, 0x1BC)
         c.li(4, sid)
-        c.call(SKILL)
+        c.call(ASTRA_CHECK if sid == ASTRA else SKILL)
         c.andi(0, 3, 255)
         c.j(BEQ, absent)
 
@@ -757,4 +760,33 @@ def build(*, bird_hit=None, skill_help=None):
     c.jmp("mark")
     words.update(c.finish())
 
+    # Check the live BattleUnit before the Astra proc roll. The final use
+    # retains the ordinary damage and critical roll, with no Astra RNG draw.
+    c = PPC(ASTRA_CHECK, ASTRA_USES)
+    c.lbz(0, 31, 0x2C8)
+    c.cmp(0, ASTRA_MIN_USES)
+    c.j(BLT, 'ineligible')
+    c.tail(SKILL)
+    c.label('ineligible')
+    c.li(3, 0)
+    c.e(BLR)
+    words.update(c.finish())
+
+    # Enter after Laguz Strike has accounted for the attempt. Only natural
+    # Astra uses r26=1 with r27=-4,-3,-2,-1,0. Aether uses r26=4.
+    # Do not count global hit slots: each combo starts its own sequence.
+    from laguz_strike import NATIVE_USES
+    c = PPC(ASTRA_USES, ASTRA_END)
+    c.cmp(26, 1)
+    c.j(BNE, 'spend')
+    c.cmp(27, -3)
+    c.j(BEQ, 'discount')
+    c.cmp(27, -1)
+    c.j(BNE, 'spend')
+    c.label('discount')
+    flag(FLAG, 'spend')
+    c.e(BLR)
+    c.label('spend')
+    c.tail(NATIVE_USES)
+    words.update(c.finish())
     return words, hooks, preimages

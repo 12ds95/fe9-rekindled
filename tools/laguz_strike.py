@@ -70,7 +70,7 @@ def inventory_owner(c, fallback):
     c.addi(9, 9, -FIRST_ITEM_SLOT)
 
 
-def build(*, vortex=False, recruit_pid=None, royal_entry=False):
+def build(*, vortex=False, recruit_pid=None, royal_entry=False, use_weapon=NATIVE_USES):
     from shared_chapter_support import MAGIC as SUPPORT_MAGIC, SIZE as SUPPORT_SIZE, STATE as SUPPORT
 
     profiles = PROFILES if recruit_pid is None else (*PROFILES, KURTH)
@@ -136,7 +136,7 @@ def build(*, vortex=False, recruit_pid=None, royal_entry=False):
     c.lwz(3, 1, 8)
     c.leave(returns=False)
     c.label("attempt_native")
-    c.tail(NATIVE_USES)
+    c.tail(use_weapon)
 
     for site in COMMIT_SITES:
         orig = branch(site, NATIVE_COMMIT, True)

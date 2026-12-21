@@ -13,7 +13,7 @@ BLOSSOM_BOOK = 179  # IID_FRAC90
 BLOSSOM_HELP = bytes.fromhex("8ddd9098935f89c288c88a6c93be8b5a945c0a816591e58aed985890ac8166")
 BOON_NATIVE = bytes.fromhex("8e6795e9986f934993af94ba0a89f08f9c88d98fed8ff391d4")
 COMBO_END = "各击可必杀，耐久为0则停"
-ASTRA_HELP = "命中后发动率为技巧/2\n最多攻击5次，每次半伤\n" + COMBO_END
+ASTRA_HELP = '命中后技巧/2，需2点耐久\n最多5击，各击半伤可必杀\n1、3、5击各耗1点耐久'
 AETHER_HELP = "命中后发动率为技巧\n首击吸血，次击穿防3/4\n" + COMBO_END
 PARITY_HELP = "主动攻击指令\n双方无视地形和支援\n双方战斗技能无效"
 

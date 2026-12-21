@@ -279,7 +279,8 @@ def candidate(
                     help_entry=tactical_help.ITEM_HELP if knives else beorcguard_movement.HELP
                 ),
                 demi_base_gauge.build(),
-                laguz_strike.build(vortex=knives, recruit_pid=recruit_pid, royal_entry=knives),
+                laguz_strike.build(vortex=knives, recruit_pid=recruit_pid, royal_entry=knives,
+                                    use_weapon=mastery_balance.ASTRA_USES if knives else laguz_strike.NATIVE_USES),
                 parity_command.build(ire=knives),
                 terrain_mastery_guard.build(),
                 (flying, {}, {}),
@@ -410,7 +411,7 @@ def candidate(
                 import preparation_skills
                 extensions += (preparation_skills.build(),)
                 if recruitment:
-                    assert human_map.CODE_END <= preparation_skills.START < preparation_skills.END <= chinese_dialogue.START < chinese_dialogue.END <= recruitment_breath.MAP_ATLASES
+                    assert human_map.CODE_END <= preparation_skills.START < preparation_skills.END <= mastery_balance.ASTRA_CHECK < mastery_balance.ASTRA_END <= chinese_dialogue.START < chinese_dialogue.END <= recruitment_breath.MAP_ATLASES
 
                 assert support_replay.TABLE_END <= marcia_blink.START < marcia_blink.END <= TACTICAL_TABLE
                 extensions += ((battle_divider_words(), {}, {}), breath_batch(), marcia_blink.extension(), chinese_dialogue.extension(chinese_prompts.BASE if recruitment else chinese_prompts.NO_RECRUIT_BASE))
