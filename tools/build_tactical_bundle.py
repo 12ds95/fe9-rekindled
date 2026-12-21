@@ -220,6 +220,9 @@ def build():
     text += "[OnFrame_Enabled]\n" + "\n".join(enabled) + "\n"
     out = ROOT / "patches/tactical"
     out.mkdir(exist_ok=True)
+    from native_layout import check_text, check_zero_references
+    check_zero_references(rom)
+    check_text(text)
     (out / "GFEJ01.ini").write_text(text)
     from guest_full_battle_30 import GROUP as battle_divider_group, build as build_battle_divider
 

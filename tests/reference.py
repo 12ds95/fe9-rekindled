@@ -101,6 +101,8 @@ if __name__ == "__main__":
     text = reference()
     validate(text)
     profile = compose(text)
+    from native_layout import check_text
+    check_text(profile)
     definitions, enabled = groups(profile)
     old, active = groups(text)
     assert list(definitions) == [GROUP, *old] and enabled == [GROUP, *active]

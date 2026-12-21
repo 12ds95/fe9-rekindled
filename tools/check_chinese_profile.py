@@ -12,6 +12,8 @@ import marcia_blink
 
 def check_full_profile(text):
     definitions, enabled = groups(text)
+    from native_layout import check_layout
+    check_layout(definitions, enabled)
     assert enabled.count(prompts.NAME) == 1
     assert definitions[prompts.NAME] == prompts.full_rows()
     common = "$FE09 - Tactical and Laguz infrastructure"

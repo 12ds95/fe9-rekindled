@@ -206,4 +206,6 @@ def generate(text, *, full_preview=True, switch=None):
             "pack_exists": hex(full.PACK_EXISTS),
             "dbx_table": hex(hood.DBX_TABLE),
         }
+    from native_layout import check_text
+    check_text(result)
     return result, manifest

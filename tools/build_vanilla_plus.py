@@ -166,6 +166,9 @@ def generate():
                     hex(a): [hex(old), hex(new)] for a, (old, new) in sorted(hooks.items())},
                 chinese_messages=chinese_prompts.metadata(chinese_prompts.PLUS_BASE), gallery=list(extras_gallery.COUNTS),
                 support_pairs=len(extras.authored_pairs()), intel=sum(len(rows) for _, rows in intel.catalog()))
+    from native_layout import check_text, check_zero_references
+    check_zero_references(rom)
+    check_text(text)
     return text, meta
 
 

@@ -241,4 +241,6 @@ def generate(
             "fifo_marker": hex(battle_prewarm.BP_PACKET),
             "dolphin_option": "MetalFE09BattleReplayPrewarm",
         }
+    from native_layout import check_text
+    check_text(result)
     return result, manifest
