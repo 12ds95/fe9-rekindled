@@ -1,4 +1,4 @@
-"""Compile verified dev186 OnFrame operations for both offline installers.
+"""Compile verified dev187 OnFrame operations for both offline installers.
 Keep generated files local. They include changes derived from the supplied game.
 """
 from pathlib import Path
@@ -8,9 +8,9 @@ if not __debug__:
     raise RuntimeError('Use Python without -O or -OO for input validation')
 
 ROM = 'cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816'
-FULL = '6e8b947c389f52ec610ea1400a14ec5cddc980ddfd3cd5939d233f61bf74bd9b'
+FULL = 'fde0aedf59ff0470d0fd3e7381efe47a1dd2522a22f8ed5264c33efaae67acf5'
 
-PLUS = 'd4314a7308f29c3e45d39155e060d33aafae6cb453a40aa4d604d3aa3b528e53'
+PLUS = '16ca365e8e336ecf152de3eb0c602269434ad5acbe8ec2bb8fdf1d6e7b1d63fb'
 
 def compile_ops(source, profile, rom, output):
     sys.path.insert(0, str(source / 'tools'))
@@ -50,7 +50,7 @@ def compile_ops(source, profile, rom, output):
         types[op] += 1
         codes += struct.pack('>BII',op,(a-prev)&0xffffffff,v) + arg
         prev = a
-    assert sum(types.values()) == (296829 if digest == FULL else 34648) and types[3] == (350 if digest == FULL else 1002)
+    assert sum(types.values()) == (298920 if digest == FULL else 36727) and types[3] == (350 if digest == FULL else 1002)
     with output.open('xb') as out:
         out.write(gzip.compress(codes+b'\xff',mtime=0))
     print('direct / guarded / guards from GCZ:', types,output.stat().st_size)

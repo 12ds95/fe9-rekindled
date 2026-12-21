@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = 'dev184-plus.1'
+VERSION = 'dev187-plus.1'
 ENTRY, TABLE = 0x81700000, 0x81700100
 TRIAL = {0x801F3E68: 0x41820028, 0x801F3E98: 0x41820034, 0x801F3ED4: 0x41820034,
          0x801F3F10: 0x41820034, 0x801F3F4C: 0x41820034, 0x801F3F88: 0x41820034}
@@ -122,6 +122,8 @@ def generate():
     assert replay.TABLE_END <= marcia_blink.START < marcia_blink.END <= ENTRY
     import preparation_skills
     component('preparation_skills', *preparation_skills.build())
+    import trial_record
+    component("trial_record", *trial_record.build(plus=True))
     group(preparation_skills.GROUP, {preparation_skills.FLAG: 1})
     component('marcia_blink', *marcia_blink.extension())
     component('chinese_dialogue', *chinese_dialogue.extension(chinese_prompts.PLUS_BASE))
@@ -187,7 +189,7 @@ if __name__ == '__main__':
         parser.error('Use a new directory. Existing profiles are never overwritten.')
     os.environ['FE9_ROM'] = str(args.rom)
     text, meta = generate()
-    if meta["ini_sha256"] != "d4314a7308f29c3e45d39155e060d33aafae6cb453a40aa4d604d3aa3b528e53":
+    if meta["ini_sha256"] != "16ca365e8e336ecf152de3eb0c602269434ad5acbe8ec2bb8fdf1d6e7b1d63fb":
         raise ValueError("Unexpected Vanilla+ output")
     args.out.mkdir(parents=True)
     (args.out/'GFEJ01.ini').write_text(text, encoding='utf-8', newline='\n')

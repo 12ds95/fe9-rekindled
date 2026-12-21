@@ -411,7 +411,8 @@ def candidate(
 
                 import marcia_blink, support_replay, chinese_dialogue, chinese_prompts
                 import preparation_skills
-                extensions += (preparation_skills.build(),)
+                import trial_record
+                extensions += (preparation_skills.build(), trial_record.build())
                 if recruitment:
                     assert human_map.CODE_END <= preparation_skills.START < preparation_skills.END <= mastery_balance.ASTRA_CHECK < mastery_balance.ASTRA_END <= mastery_balance.ASTRA_FX < mastery_balance.ASTRA_FX_END <= chinese_dialogue.START < chinese_dialogue.END <= recruitment_breath.MAP_ATLASES
 

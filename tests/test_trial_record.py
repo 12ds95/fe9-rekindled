@@ -1,0 +1,239 @@
+"""Execute the shipped Trial Map PPC code against a two-sector CARD stub."""
+import json
+from pathlib import Path
+import re
+import struct
+import sys
+import unittest
+import zlib
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+from test_phase1 import Uc, UC_ARCH_PPC, UC_MODE_32, UC_MODE_BIG_ENDIAN, UC_HOOK_CODE, p, reg, rom, word
+import trial_record as record
+
+GAME, CMD, ARMY, STOCK = 0x8032E788, 0x802ED5D0, 0x802C8364, 0x8031E16C
+ROW, SALLY, MENU, BLOCK = 0x80365428, 0x80530000, 0x80531000, 0x80534000
+IKE, RESERVE, ITEMS = 0x80500000, 0x80501000, 0x80600000
+SYMS = json.loads((record.ROOT / 'image.json').read_text())['symbols']
+NATIVE = {int(addr, 16): key for key, addr in re.findall(
+    r'^(\w+) = (0x\w+);', (record.ROOT / 'record.ld').read_text(), re.M)}
+END = 0x80011000
+
+
+class TrialRecord(unittest.TestCase):
+    def setUp(self):
+        self.card = None
+        self.writes = []
+        self.fail = None
+        self.boot()
+
+    def boot(self, plus=False):
+        u = self.u = Uc(UC_ARCH_PPC, UC_MODE_32 | UC_MODE_BIG_ENDIAN)
+        u.mem_map(0x80000000, 0x01800000)
+        self.filename = b'FE9TRIAL-V5' if plus else b'FE9TRIAL-R5'
+        code, hooks, prev = record.build(plus)
+        for a in hooks:
+            self.assertEqual(rom.u32(a), prev[a])
+        for a, v in {**code, **hooks}.items():
+            word(u, a, v)
+        for a in NATIVE:
+            word(u, a, 0x4E800020)
+            u.hook_add(UC_HOOK_CODE, self.native, begin=a, end=a)
+        word(u, ROW, 0x8028A680)
+        for a in range(0x8028A680, 0x8028A6D4, 4):
+            word(u, a, rom.u32(a))
+        word(u, 0x8000569C, 1)
+        word(u, 0x80004F00, 1)
+        u.mem_write(0x80004F20, bytes([157]))
+        word(u, SALLY, 0x8028A384)
+        word(u, MENU + 24, SALLY)
+        word(u, ARMY, IKE)
+        word(u, ARMY + 4, RESERVE)
+        word(u, IKE + 0x184, RESERVE)
+        word(u, RESERVE + 0x180, IKE)
+        for i, unit in enumerate((IKE, RESERVE)):
+            word(u, unit + 0x190, ARMY)
+            word(u, unit + 0x188, unit + 0x300)
+            word(u, unit + 0x318, (i + 1) << 16)
+        word(u, IKE + 0x19C, 0x0102)
+        word(u, RESERVE + 0x1A0, 0x010000DC)
+        word(u, 0x80364BE4, ITEMS)
+        word(u, IKE + 0x1CC, ITEMS)
+        word(u, IKE + 0x1D0, 0x14800000)
+        word(u, IKE + 0x1BC, 1 << 16)
+        word(u, GAME + 0x9C, 0x58041B08)
+        self.source()
+
+    def source(self, serial=317):
+        u = self.u
+        u.mem_write(BLOCK + 64, struct.pack('>5I', 0x4645384A, 0x20050201,
+                    serial, 0x4000, zlib.crc32(bytes(0x3F90))))
+        u.mem_write(BLOCK + 0x62, b'\4\0\x5e\x0a')
+        self.call(SYMS['source'], 0, BLOCK + 0xB8)
+
+    def get(self, a):
+        return int.from_bytes(self.u.mem_read(a, 4), 'big')
+
+    def native(self, u, pc, size, _):
+        name = NATIVE[pc]
+        a, b, c, d = [u.reg_read(reg(i)) for i in range(3, 7)]
+        out = 0
+        if name == self.fail:
+            out = -5
+        elif name == 'memset':
+            u.mem_write(a, bytes([b]) * c)
+        elif name == 'memcpy':
+            u.mem_write(a, bytes(u.mem_read(b, c)))
+        elif name == 'alloc':
+            out = 0x80541001
+        elif name in ('question', 'start_menu'):
+            out = MENU
+        elif name == 'place_unit':
+            u.mem_write(a + 0x19E, bytes([b, c]))
+        elif name == 'sync_model':
+            x, y = u.mem_read(a + 0x19E, 2)
+            u.mem_write(a + 4, struct.pack('>ff', x + .5, y + .5))
+        elif name == 'probe':
+            word(u, c, 8192)
+        elif name in ('open_file', 'create_file'):
+            self.assertEqual(a, 0)
+            self.assertEqual(u.mem_read(b, 12), self.filename + b'\0')
+            if name == 'create_file':
+                self.assertEqual(c, 16384)
+                self.assertIsNone(self.card)
+                self.card = bytearray([255]) * c
+            if self.card is None:
+                out = -4
+            else:
+                u.mem_write(d if name == 'create_file' else c, struct.pack('>II', 0, 9))
+        elif name == 'status':
+            self.assertEqual(b, 9)
+            word(u, c + 32, len(self.card))
+        elif name in ('read_file', 'write_file'):
+            self.assertEqual(self.get(a + 4), 9)
+            self.assertEqual(b % 32, 0)
+            self.assertLessEqual(c + d, 16384)
+            if name == 'read_file':
+                u.mem_write(b, bytes(self.card[d:d+c]))
+            else:
+                self.assertEqual(c, 8192)
+                self.card[d:d+c] = u.mem_read(b, c)
+                self.writes.append(d)
+        u.reg_write(reg(3), out & 0xFFFFFFFF)
+
+    def call(self, addr, *args):
+        u = self.u
+        u.reg_write(reg(1), 0x81500000)
+        u.reg_write(p.UC_PPC_REG_LR, END)
+        for i, arg in enumerate(args, 3):
+            u.reg_write(reg(i), arg)
+        u.emu_start(addr, END, count=5000000)
+        self.assertEqual(u.reg_read(p.UC_PPC_REG_PC), END)
+        return u.reg_read(reg(3))
+
+    def enter(self, chapter=0x5E):
+        self.u.mem_write(GAME + 16, bytes([chapter]))
+        self.call(SYMS['begin'], SALLY)
+        self.call(SYMS['menu'], MENU, SALLY, 0)
+        return self.get(SYMS['notice'])
+
+    def reply(self, action, yes=True):
+        self.u.mem_write(CMD, bytes([0x81 if yes else 0x80]))
+        self.call(self.get(SYMS[action + '_script'] + (12 if action == 'save' else 4)), SALLY)
+        return self.get(SYMS['notice'])
+
+    def save(self, yes=True):
+        self.assertEqual(self.call(self.get(self.get(ROW) + 44), ROW, MENU, 0), 5)
+        self.assertEqual(self.get(SALLY + 4), SYMS['save_script'])
+        self.call(self.get(SYMS['save_script'] + 4), SALLY)
+        if self.get(SYMS["ctx"] + 16):
+            self.assertEqual(self.u.mem_read(MENU + 0x62, 2), b'\1\1')
+        return self.reply('save', yes)
+
+    def edit(self):
+        word(self.u, IKE + 0x1BC, 0)
+        word(self.u, STOCK, ITEMS + 156 * 72)
+        word(self.u, STOCK + 4, 1 << 24)
+        word(self.u, IKE + 0x1D0, 0x14000000)
+        word(self.u, IKE + 0x1A0, 0x810000DC)
+        word(self.u, RESERVE + 0x1A0, 0)
+        word(self.u, RESERVE + 0x19C, 0x0102)
+        word(self.u, GAME + 0x9C, 0x18041B38)
+
+    def test_closed_loop_and_cross_map(self):
+        self.assertEqual(self.enter(), 0)
+        self.assertEqual(self.get(self.get(ROW) + 80), rom.u32(0x8028A6D0))
+        self.assertEqual(self.save(False), 0)
+        self.assertIsNone(self.card)
+        self.edit()
+        self.assertEqual(self.save(), 1)
+        self.call(SYMS['finish'], SALLY)
+        self.assertEqual(self.get(ROW), 0x8028A680)
+        for i, chapter in enumerate([0x5E, 0x5B, 0x5E]):
+            self.boot()
+            word(self.u, GAME + 0x9C, 0x58041B09)
+            self.assertEqual(self.enter(chapter), 2)
+            self.assertEqual(self.reply('load'), 2)
+            self.assertEqual(self.get(ARMY), RESERVE if chapter == 0x5E else IKE)
+            if chapter == 0x5E:
+                self.assertEqual(self.u.mem_read(RESERVE + 4, 8), struct.pack('>ff', 1.5, 2.5))
+            self.assertEqual(self.get(STOCK), ITEMS + 156 * 72)
+            self.assertFalse(self.get(STOCK + 8))
+            self.assertFalse(self.get(IKE + 0x1BC))
+            self.assertEqual(self.get(IKE + 0x1D0), 0x14000000)
+            self.assertTrue(self.get(IKE + 0x1A0) >> 31)
+            self.assertEqual(self.get(GAME + 0x9C), 0x18041B39)
+            if i == 1:
+                self.assertEqual(self.save(), 1)
+        self.assertEqual(self.writes, [0, 8192])
+
+    def test_torn_write_foreign_skip_and_faults(self):
+        self.enter()
+        self.assertEqual(self.save(), 1)
+        self.edit()
+        self.assertEqual(self.save(), 1)
+        self.card[9000] ^= 1
+        self.boot()
+        self.assertEqual(self.enter(), 2)
+        self.assertEqual(self.reply('load'), 2)
+        self.assertEqual(self.get(IKE + 0x1BC), 1 << 16)
+        self.fail = 'write_file'
+        self.assertEqual(self.save(), 4)
+        self.boot()
+        self.assertEqual(self.enter(), 2)
+        self.assertEqual(self.reply('load', False), 0)
+        self.boot()
+        self.source(318)
+        self.assertEqual(self.enter(), 3)
+        self.assertEqual(self.save(False), 0)
+        self.card[700] ^= 1
+        self.boot()
+        self.assertEqual(self.enter(), 5)
+        self.assertEqual(self.save(), 5)
+        self.assertEqual(self.writes, [0, 8192])
+
+    def test_gates_edition_and_duplicate_book(self):
+        self.enter(26)
+        self.assertEqual(self.get(ROW), 0x8028A680)
+        self.boot()
+        word(self.u, 0x8000569C, 0)
+        self.enter()
+        self.assertEqual(self.get(ROW), 0x8028A680)
+        self.boot(True)
+        word(self.u, STOCK, ITEMS + 201 * 72)
+        self.assertEqual(self.enter(), 5)
+        self.assertEqual(self.save(), 5)
+        self.assertIsNone(self.card)
+        self.boot(True)
+        self.enter()
+        self.assertEqual(self.save(), 1)
+        self.edit()
+        word(self.u, STOCK + 8, self.get(STOCK))
+        word(self.u, STOCK + 12, 1 << 24)
+        self.assertEqual(self.save(), 5)
+        self.assertEqual(self.writes, [0])
+
+
+if __name__ == '__main__':
+    unittest.main()

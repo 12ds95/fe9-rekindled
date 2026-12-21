@@ -61,6 +61,13 @@ class SourceTests(unittest.TestCase):
         names = {p.stem for p in paths}
         self.assertEqual(len(paths), len(names))
         self.assertTrue({"build_tactical_bundle", "black_dragon_profile", "kurth_card_cv"} <= names)
+        # Nested runtime packages are staged by verify.py. Their optional
+        # source compilers are not imported during ordinary profile generation.
+        for init in (ROOT / "tools").glob("*/__init__.py"):
+            self.assertNotIn(init.parent.name, names)
+            names.add(init.parent.name)
+            paths.append(init)
+        self.assertIn("trial_record", names)
         available = names | sys.stdlib_module_names | {"numpy", "PIL", "unicorn"}
         for path in paths:
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))

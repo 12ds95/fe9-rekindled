@@ -9,8 +9,10 @@ import java.util.zip.*;
 final class Patch {
     static final String ROM="cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816";
     enum Edition {
-        PLUS("原版增强","plus.gz","d4314a7308f29c3e45d39155e060d33aafae6cb453a40aa4d604d3aa3b528e53",1352584,34648,1002),
-        FULL("完整改版","full.gz","6e8b947c389f52ec610ea1400a14ec5cddc980ddfd3cd5939d233f61bf74bd9b",11565923,296829,350),
+        PLUS("原版增强","plus.gz","16ca365e8e336ecf152de3eb0c602269434ad5acbe8ec2bb8fdf1d6e7b1d63fb",1433665,36727,1002),
+        FULL("完整改版","full.gz","fde0aedf59ff0470d0fd3e7381efe47a1dd2522a22f8ed5264c33efaae67acf5",11647472,298920,350),
+        OLD_186("完整改版 dev186",null,"6e8b947c389f52ec610ea1400a14ec5cddc980ddfd3cd5939d233f61bf74bd9b",11565923,296829,350),
+        OLD_PLUS_184("原版增强 dev184",null,"d4314a7308f29c3e45d39155e060d33aafae6cb453a40aa4d604d3aa3b528e53",1352584,34648,1002),
         OLD_185("完整改版 dev185",null,"aaad065370e79e7442c6bae379365451d237ec3e7e9f1439805d91fa58a5879f",11559605,296667,350),
         OLD_184("完整改版 dev184",null,"1d570f29e7b2896b85efbeda11fbb9308c4474332ace9239ad01fb7931fe8281",11558786,296646,350),
         OLD_183("完整改版 dev183",null,"4ffcca4cc24526d998b848035ee4ed26dc4532ab3b9b7ac6f82aa081fe3b0cd0",11558474,296638,350),
@@ -26,7 +28,7 @@ final class Patch {
         OLD_176("完整改版 dev176",null,"8dd300b49fb5b0c949b9793e3985d2adf70b87e7602af4fb016fbcd283b986bf",11493708,294989,345),
         LEGACY_FULL("完整改版 dev175",null,"158e60176f097c2beca2fafa42463629871a243e55535e4fee7016295af4c8a8",11491727,294941,321);
         // Read the old preferences and any interrupted install using their original hashes.
-        String key(){ return this==FULL ? "FULL_186" : this==PLUS ? "PLUS_184" : name(); }
+        String key(){ return this==FULL ? "FULL_187" : this==PLUS ? "PLUS_187" : name(); }
         static Edition stored(String key){
             if ("FULL".equals(key)) return LEGACY_FULL;
             if ("FULL_176".equals(key)) return OLD_176;
@@ -41,9 +43,11 @@ final class Patch {
             if ("FULL_183".equals(key)) return OLD_183;
             if ("FULL_185".equals(key)) return OLD_185;
             if ("FULL_184".equals(key)) return OLD_184;
-            if ("FULL_186".equals(key)) return FULL;
+            if ("FULL_186".equals(key)) return OLD_186;
+            if ("FULL_187".equals(key)) return FULL;
             if ("PLUS_181".equals(key)) return OLD_PLUS_181;
-            if ("PLUS_184".equals(key)) return PLUS;
+            if ("PLUS_184".equals(key)) return OLD_PLUS_184;
+            if ("PLUS_187".equals(key)) return PLUS;
             return valueOf(key);
         }
         final String title,asset,hash;

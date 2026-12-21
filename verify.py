@@ -27,6 +27,10 @@ def verify(path, output=None):
             for source in (ROOT / directory).iterdir():
                 if source.name == "chinese_dialogue.tsv" or (source.suffix in (".py", ".json") and source.name != "manifest.json"):
                     shutil.copyfile(source, target / source.name)
+        trial = scratch / "tools" / "trial_record"
+        trial.mkdir()
+        for name in ("__init__.py", "record.c", "labels.h", "record.ld", "compile.py", "image.json"):
+            shutil.copyfile(ROOT / "tools" / "trial_record" / name, trial / name)
         shutil.copyfile(ROOT / "VERSION", scratch / "VERSION")
         env = {**os.environ, "FE9_ROM": str(path)}
         subprocess.run(
