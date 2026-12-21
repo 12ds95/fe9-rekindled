@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = 'dev180-plus.1'
+VERSION = 'dev181-plus.1'
 ENTRY, TABLE = 0x81700000, 0x81700100
 TRIAL = {0x801F3E68: 0x41820028, 0x801F3E98: 0x41820034, 0x801F3ED4: 0x41820034,
          0x801F3F10: 0x41820034, 0x801F3F4C: 0x41820034, 0x801F3F88: 0x41820034}
@@ -120,6 +120,9 @@ def generate():
     group('Marcia blink', {marcia_blink.FLAG: 1})
     assert rom.u32(marcia_blink.FLAG) == 0
     assert replay.TABLE_END <= marcia_blink.START < marcia_blink.END <= ENTRY
+    import preparation_skills
+    component('preparation_skills', *preparation_skills.build())
+    group(preparation_skills.GROUP, {preparation_skills.FLAG: 1})
     component('marcia_blink', *marcia_blink.extension())
     component('chinese_dialogue', *chinese_dialogue.extension(chinese_prompts.PLUS_BASE))
     # These guards compare the loaded common.m bank, not executable words.
@@ -184,7 +187,7 @@ if __name__ == '__main__':
         parser.error('Use a new directory. Existing profiles are never overwritten.')
     os.environ['FE9_ROM'] = str(args.rom)
     text, meta = generate()
-    if meta["ini_sha256"] != "221bc9b3868e3b1f508b0ed1cfe492a76a8a5cc444cc1eb2eb460570a9769308":
+    if meta["ini_sha256"] != "0285fccb43ec61db6b84c30779a62d1df3c4541ad2342a6864374c3cd3e03860":
         raise ValueError("Unexpected Vanilla+ output")
     args.out.mkdir(parents=True)
     (args.out/'GFEJ01.ini').write_text(text, encoding='utf-8', newline='\n')

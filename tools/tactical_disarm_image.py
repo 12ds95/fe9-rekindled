@@ -407,8 +407,10 @@ def candidate(
                 from guest_breath_matrix_batch import tactical_extension as breath_batch
 
                 import marcia_blink, support_replay, chinese_dialogue, chinese_prompts
+                import preparation_skills
+                extensions += (preparation_skills.build(),)
                 if recruitment:
-                    assert human_map.CODE_END <= chinese_dialogue.START < chinese_dialogue.END <= recruitment_breath.MAP_ATLASES
+                    assert human_map.CODE_END <= preparation_skills.START < preparation_skills.END <= chinese_dialogue.START < chinese_dialogue.END <= recruitment_breath.MAP_ATLASES
 
                 assert support_replay.TABLE_END <= marcia_blink.START < marcia_blink.END <= TACTICAL_TABLE
                 extensions += ((battle_divider_words(), {}, {}), breath_batch(), marcia_blink.extension(), chinese_dialogue.extension(chinese_prompts.BASE if recruitment else chinese_prompts.NO_RECRUIT_BASE))

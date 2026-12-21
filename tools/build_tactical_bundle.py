@@ -205,6 +205,8 @@ def build():
     extras_gallery.add(definitions, enabled, rom)
     import marcia_blink
     marcia_blink.add(definitions, enabled, rom)
+    import preparation_skills
+    preparation_skills.add(definitions, enabled)
     import chinese_prompts
     chinese_prompts.add(definitions, enabled, base=chinese_prompts.NO_RECRUIT_BASE)
     writes = {}
@@ -318,6 +320,7 @@ def build():
                       "arena": [hex(marcia_blink.START), hex(marcia_blink.END)],
                       "flag": hex(marcia_blink.FLAG), "repair_dev178": True},
         chinese_messages=chinese_prompts.metadata(chinese_prompts.NO_RECRUIT_BASE),
+        preparation_skills={'flag': hex(preparation_skills.FLAG), 'default_enabled': True, 'bexp': False},
         extras_gallery={"counts": list(extras_gallery.COUNTS), "requires_clear": False, "writes_save": False},
         gba_trial_maps={
             "ids": ["C94", "C95", "C96"],

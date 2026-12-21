@@ -1,4 +1,4 @@
-"""Check dev180 output and run the PPC tests in verify.py's temporary directory."""
+"""Check dev181 output and run the PPC tests in verify.py's temporary directory."""
 
 import hashlib
 from pathlib import Path
@@ -11,10 +11,10 @@ sys.path[:0] = [str(ROOT / part) for part in ("tools", "patches", "rom", "tests"
 from build_playtest_bundle import groups
 from widescreen import GROUP, compose, onframe
 
-TACTICAL = "429564c45cad6ca4edb3a7b46206ec9fb0983b8b8fadfbad90ff454e7dbff159"
+TACTICAL = "f1ab440cae11cdc975e7a1438ecb17424210960ab137755447c045bc031e3ca2"
 CARD = "88dc4083e853e1a5db51d886d5f2fd3aab583207704fa1b9232c65f76e1f88b4"
-PROFILE = "593f65bce0e890f93787ff2654043e80e4ef2ce40d78a4a2052d056fd72dd885"
-FULL = "95fd2ceb62c90fc11dced951fbf2ccaa843a573365ed53d9db4e1d2bec1a6f10"
+PROFILE = "ed9df6915eee0dacd17c6217b706582a0ea85b83a46c79ff4c4354578be13d9c"
+FULL = "d4fdbfb0e4b74a554f5b0031ab79cc5b6a23018fd6ad5b3a08b1b6c4e92e29c8"
 WIDE = "b154165a26b424c00565f6b65152c817ad317eb7e7d90f083f2ee987f53064a3"
 
 
@@ -79,9 +79,9 @@ def reference():
 
 def validate(text):
     definitions, enabled = groups(text)
-    assert len(definitions) == 150 and len(set(enabled)) == len(enabled) == 77
+    assert len(definitions) == 152 and len(set(enabled)) == len(enabled) == 78
     assert all(definitions.values()) and "$FE09 - Black dragon recruitment ON" in enabled
-    assert sum(len(definitions[name]) for name in enabled) == 291883
+    assert sum(len(definitions[name]) for name in enabled) == 291961
     from check_chinese_profile import check_full_profile
     check_full_profile(text)
     base = onframe()
@@ -107,7 +107,7 @@ if __name__ == "__main__":
     old, active = groups(text)
     assert list(definitions) == [GROUP, *old] and enabled == [GROUP, *active]
     assert definitions.pop(GROUP) == onframe() and definitions == old
-    assert sum(len(definitions[n]) for n in active) + len(onframe()) == 291970
+    assert sum(len(definitions[n]) for n in active) + len(onframe()) == 292048
     check_digest(profile, FULL, "Full OnFrame")
     suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"))
     if not suite.countTestCases():
