@@ -6,7 +6,7 @@ from pathlib import Path
 from patch_ppc import branch
 
 ROOT = Path(__file__).resolve().parent
-START, END = 0x817C2800, 0x817C6000
+START, END = 0x817C2800, 0x817C5000
 HOOKS = {
     0x801E0174: (0x4BF97DB5, 'source'),
     0x8028A3E0: (0x80117E3C, 'begin'),

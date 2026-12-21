@@ -111,6 +111,75 @@ class FieldBalance(unittest.TestCase):
         self.deploy(f.OPENING[0])
         self.assertEqual(self.get(UNIT+0x1BC, 16), 0)
 
+    def test_trial_deployment(self):
+        import trial_balance as t
+        import ranged_swords as swords
+        calls = []
+        decoded = RAW+0x100
+
+        def create(cpu, pc, size, _):
+            self.assertEqual(cpu.reg_read(reg(3)), UNIT)
+            self.assertEqual(cpu.reg_read(reg(4)), decoded)
+            calls.append(self.get(decoded+10))
+            cpu.reg_write(p.UC_PPC_REG_PC, cpu.reg_read(p.UC_PPC_REG_LR))
+
+        word(self.u, t.SITE, self.hooks[t.SITE])
+        self.u.hook_add(UC_HOOK_CODE, create, begin=t.CREATE, end=t.CREATE)
+        word(self.u, 0x80364BE4, ITEM)
+        for ch, minimum, pid, job, pos, skill, old, new in t.ROWS:
+            self.put(f.GAME+16, ch)
+            self.put(PERSON+24, pid, 2)
+            self.put(JOB+56, job, 2)
+            self.u.mem_write(RAW+92, bytes(pos))
+            for diff, flag, army, switches, drop in (
+                    (0,8,1,1,0), (1,8,1,1,0), (2,8,1,1,0),
+                    (2,0,1,1,0), (2,8,0,1,0), (2,8,1,0,0), (2,8,1,1,64)):
+                self.put(f.GAME+0xA6, diff)
+                self.put(f.GAME+0x9F, flag)
+                word(self.u, swords.FLAG, switches)
+                word(self.u, f.ELITES, switches)
+                self.put(decoded+9, army)
+                level = 12 if ch == 91 else 15
+                self.put(decoded+10, level)
+                self.u.mem_write(UNIT+0x1BC, bytes(16))
+                weapon = ITEM + (max(old,1)-1)*72
+                word(self.u, UNIT+0x1CC, weapon)
+                self.put(UNIT+0x1D1, 128+drop)
+                if old:
+                    self.put(weapon+14, old, 2)
+                    self.put(ITEM+(new-1)*72+14, new, 2)
+                    self.put(ITEM+(new-1)*72+24, 18)
+                calls.clear()
+                self.call(t.SITE, t.SITE+4, (3, UNIT), (4, decoded), (30, RAW), (31, UNIT))
+                use = bool(flag and army and diff)
+                inc = t.LEVELS.get((ch, level), (0,0))[diff-1] if use else 0
+                self.assertEqual(calls, [level+inc])
+                match = use and diff >= minimum
+                learned = match and skill and (job < 90 or switches)
+                bits = sum(self.get(UNIT+0x1BC+i*4,4) << (32*i) for i in range(4))
+                self.assertEqual(bits, (1 << skill) if learned else 0)
+                changed = match and new and not drop and (new < 195 or switches)
+                self.assertEqual(self.get(UNIT+0x1CC,4), ITEM+(new-1)*72 if changed else weapon)
+                self.assertEqual(self.get(UNIT+0x1D1), 128+drop)
+                if changed:
+                    self.assertEqual(self.get(UNIT+0x1D0), 18)
+                self.assertEqual(self.u.mem_read(RAW+92,4), bytes(pos))
+
+    def test_trial_strike(self):
+        for ch, person, job, level, diff, expected in (
+                (92,322,98,16,2,60), (92,322,98,15,2,None), (92,322,98,16,1,None),
+                (92,326,98,16,2,None), (94,326,90,15,1,60), (94,326,91,15,2,60),
+                (94,326,90,15,0,None), (94,326,98,16,2,None), (31,322,98,16,2,None)):
+            self.put(f.GAME+16, ch)
+            self.put(f.GAME+0xA6, diff)
+            self.put(PERSON+24, person, 2)
+            self.put(JOB+56, job, 2)
+            self.put(UNIT+0x19A, level)
+            self.put(f.GAME+0x9F, 8)
+            self.assertEqual(self.rank(), expected)
+            self.put(f.GAME+0x9F, 0)
+            self.assertIsNone(self.rank())
+
     def test_tiers(self):
         self.put(JOB+0x38, f.TIGER, 2)
         for ch, diff, lv, expected in ((23, 2, 20, 0), (24, 1, 11, 0), (24, 1, 12, 60),

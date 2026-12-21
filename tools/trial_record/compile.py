@@ -24,7 +24,7 @@ def build():
                  if x.name in ['menu','source','begin','finish','ctx','edition','notice','save_script','load_script']}
             end=zero['sh_addr']+zero['sh_size']
             print(hex(code['sh_addr']),code['sh_size'],hex(end),{k:hex(v) for k,v in sym.items()})
-            assert code['sh_addr']==0x817c2800 and end<=0x817c6000
+            assert code['sh_addr']==0x817c2800 and end<=0x817c5000
             raw=code.data().hex()
             words={'symbols':sym,'end':end,'code':[raw[i:i+96] for i in range(0,len(raw),96)]}
             words['sources']={k:hashlib.sha256((HERE/k).read_bytes()).hexdigest()

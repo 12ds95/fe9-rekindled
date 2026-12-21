@@ -1,4 +1,4 @@
-"""Check dev187 output and run the PPC tests in verify.py's temporary directory."""
+"""Check dev188 output and run the PPC tests in verify.py's temporary directory."""
 
 import hashlib
 from pathlib import Path
@@ -11,10 +11,10 @@ sys.path[:0] = [str(ROOT / part) for part in ("tools", "patches", "rom", "tests"
 from build_playtest_bundle import groups
 from widescreen import GROUP, compose, onframe
 
-TACTICAL = "db3a9a2058807a60d78b831c28054d9543880b6a730ac872e1dc6a367286e325"
+TACTICAL = "c172d953c86fe4bcd9dad3955b3cc3419835058dcc308b7c2fb7135f68fa6885"
 CARD = "88dc4083e853e1a5db51d886d5f2fd3aab583207704fa1b9232c65f76e1f88b4"
-PROFILE = "762cb421bcb0d9001c57e976b0629e7df413c6e44f230acdc7b3838a69845cd2"
-FULL = "fde0aedf59ff0470d0fd3e7381efe47a1dd2522a22f8ed5264c33efaae67acf5"
+PROFILE = "108167bb44daad57443be6bd706dfaeacac2b1365dfaedd76bac0f5f39690f90"
+FULL = "4c2bd52a19efebd5bbfa231e8e199f67a0270411d46930f80c4e3e447a786833"
 WIDE = "b154165a26b424c00565f6b65152c817ad317eb7e7d90f083f2ee987f53064a3"
 
 
@@ -81,7 +81,7 @@ def validate(text):
     definitions, enabled = groups(text)
     assert len(definitions) == 158 and len(set(enabled)) == len(enabled) == 81
     assert all(definitions.values()) and "$FE09 - Black dragon recruitment ON" in enabled
-    assert sum(len(definitions[name]) for name in enabled) == 294735
+    assert sum(len(definitions[name]) for name in enabled) == 295035
     from check_chinese_profile import check_full_profile
     check_full_profile(text)
     base = onframe()
@@ -107,7 +107,7 @@ if __name__ == "__main__":
     old, active = groups(text)
     assert list(definitions) == [GROUP, *old] and enabled == [GROUP, *active]
     assert definitions.pop(GROUP) == onframe() and definitions == old
-    assert sum(len(definitions[n]) for n in active) + len(onframe()) == 294822
+    assert sum(len(definitions[n]) for n in active) + len(onframe()) == 295122
     check_digest(profile, FULL, "Full OnFrame")
     suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"))
     if not suite.countTestCases():

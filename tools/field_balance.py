@@ -56,6 +56,7 @@ def add(definitions, enabled):
 
 
 def build(labels):
+    import trial_balance
     from laguz_transform_lab import rom
     from laguz_human_counter import ITEM as HUMAN
     from black_dragon_breath_item import ITEM_ID
@@ -82,7 +83,7 @@ def build(labels):
             c.j(EQ, skip)
             (c.lhz if half else c.lbz)(8, 8, pos)
             c.cmp(8, value)
-            c.j(NE, skip)
+            c.j(NE, 'trial' if unit == 3 and half else skip)
         c.lwz(8, unit, 0x1BC)
         c.andi(8, 8, 64)
         c.j(NE, skip)
@@ -104,6 +105,8 @@ def build(labels):
         c.j(EQ, 'laguz')
     c.label('original')
     c.tail(labels['profile'])
+    c.label('trial')
+    c.tail(trial_balance.RANK)
     c.label('laguz')
     c.lbz(7, 3, 0x19A)
     c.lbz(6, 3, STATUS)
@@ -438,4 +441,9 @@ def build(labels):
         assert base + len(data) <= limit
         for i in range(0, len(data), 4):
             words[base+i] = int.from_bytes(data[i:i+4].ljust(4, b'\0'), 'big')
+    code, sites, native = trial_balance.build(labels['profile'])
+    assert not words.keys() & code.keys() and not hooks.keys() & sites.keys()
+    words.update(code)
+    hooks.update(sites)
+    pre.update(native)
     return words, hooks, pre

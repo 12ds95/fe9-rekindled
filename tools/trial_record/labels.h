@@ -1,6 +1,6 @@
 /* Encoded for the Chinese GFEJ01 game font. */
-/* 记录准备 */
-static const char label[] = "\x8b\x4c\x91\xed\x8f\x79\x94\xf5";
+/* 附加版面记录 */
+static const char label[] = "\x95\x8d\x89\xc1\x94\xc5\x96\xca\x8b\x4c\x91\xed";
 /* 记录完成 */
 static const char done_text[] = "\x8b\x4c\x91\xed\x8a\xae\x90\xac";
 /* 保存失败 */
