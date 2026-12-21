@@ -31,6 +31,7 @@ RESOLVE_COMBO, RESOLVE_COMBO_END = 0x817D2A44, 0x817D2B38
 COMMIT_COMBO, COMMIT_COMBO_END = 0x817D2B4C, 0x817D2BC8
 # Between the preparation menu and the common.m correction table.
 ASTRA_CHECK, ASTRA_USES, ASTRA_END = 0x8179A600, 0x8179A620, 0x8179A660
+ASTRA_FX, ASTRA_FX_END = 0x8179A660, 0x8179AA00
 ASTRA_MIN_USES = 2
 STRIKE_RETURN = 0x801A4610
 BATTLE_SCRIPT = 0x802EDEB8
@@ -789,4 +790,169 @@ def build(*, bird_hit=None, skill_help=None):
     c.label('spend')
     c.tail(NATIVE_USES)
     words.update(c.finish())
+    effects, sites, original = astra_presentation()
+    assert not (words.keys() & effects.keys() or sites.keys() & hooks.keys())
+    words.update(effects)
+    hooks.update(sites)
+    preimages.update(original)
     return words, hooks, preimages
+
+
+def astra_presentation():
+    """Keep the native strike and recovery clips. Skip unused contacts only."""
+    # Map 0x41 is the remaining contact count, 0x45 the motion selector.
+    # Full command +0x18 is the attack type, +0x1c the receiver result.
+    # Death replaces that result with 3. Save the real value in command
+    # padding before replacement. This travels with the 0x58-byte vector.
+    hooks, pre = {}, {}
+    c = PPC(ASTRA_FX, ASTRA_FX_END)
+
+    def patch(site, original, link=False):
+        assert rom.u32(site) == original, hex(site)
+        pre[site] = original
+        hooks[site] = branch(site, c.pc, link)
+
+    def enabled(off):
+        c.load_address(12, FLAG)
+        c.lwz(12, 12, 0)
+        c.cmp(12, 1)
+        c.j(BNE, off)
+
+    patch(0x80097928, branch(0x80097928, 0x80098608, True), True)
+    # Defensive fallback for clips with extra contacts or no seekable bank.
+    # The native 0x37 event decoder sets bit 27 only for Astra.
+    c.d(29, 28, 12, 0x0800)  # andis. r12,r28,0x800
+    c.j(BEQ, 'empty_native')
+    enabled('empty_native')
+    c.e(BLR)
+    c.label('empty_native')
+    c.tail(0x80098608)
+
+    patch(0x80097C94, 0x887F0041)
+    c.lbz(3, 31, 0x41)
+    c.cmp(3, 1)
+    c.j(BNE, 'map_done')
+    c.lbz(12, 31, 0x45)
+    c.cmp(12, 4)
+    c.j(BNE, 'map_done')
+    enabled('map_done')
+    c.mr(3, 30)
+    c.jmp('recover', link=True)
+    c.lbz(3, 31, 0x41)
+    c.label('map_done')
+    c.tail(0x80097C98)
+
+    patch(0x800CBFD0, 0x38000003)
+    c.lwz(12, 26, 0x18)
+    c.cmp(12, 8)
+    c.j(BNE, 'death')
+    enabled('death')
+    c.lwz(12, 26, 0x1C)
+    c.stb(12, 26, 0x16)
+    c.label('death')
+    c.li(0, 3)
+    c.tail(0x800CBFD4)
+
+    patch(0x800CF274, 0x801F021C)
+    # 0xffffe5f6 denotes an empty motion event, never another hit.
+    c.lwz(0, 31, 0x21C)
+    c.lwz(12, 31, 0x210)
+    c.cmp(12, 8)
+    c.j(BNE, 'sentinel_native')
+    enabled('sentinel_native')
+    c.tail(0x800CF3A4)
+    c.label('sentinel_native')
+    c.tail(0x800CF278)
+
+    patch(0x800CF2BC, 0x38800003)
+    c.li(4, 3)
+    c.lwz(12, 31, 0x210)
+    c.cmp(12, 8)
+    c.j(BNE, 'impact')
+    enabled('impact')
+    c.lwz(12, 31, 0x218)  # next command continues this very combo
+    c.cmp(12, 0)
+    c.j(BNE, 'result')
+    c.lwz(3, 31, 0x9C)
+    c.lwz(3, 3, 0xE0)
+    c.jmp('recover', link=True)
+    c.label('result')
+    c.lwz(0, 31, 0x21C)
+    c.cmp(0, 3)
+    c.j(BNE, 'live')
+    c.lwz(12, 31, 0x20C)
+    c.lwz(11, 31, 0x204)
+    c.cmpw(12, 11, unsigned=True)
+    c.j(BGT, 'impact')
+    c.cmp(12, 1)
+    c.j(BLT, 'impact')
+    c.d(7, 12, 12, 0x58)  # mulli
+    c.lwz(11, 31, 0x208)
+    c.add(12, 11, 12)
+    c.lbz(4, 12, 0x16 - 0x58)
+    c.jmp('impact')
+    c.label('live')
+    c.mr(4, 0)
+    c.label('impact')
+    # Native code uses r0 to derive the separate death argument in r6.
+    c.tail(0x800CF2C0)
+
+    # Follow the native event iterator at 800644bc. Seek to the fifth
+    # contact only once this combo has run out of actual strikes. The
+    # next update samples (time, time+speed], excluding the hit itself.
+    # This preserves each asset's own timings and final return movement.
+    c.label('recover')
+    for offset in (0x44, 0, 0):
+        c.cmp(3 if offset else 6, 0)
+        c.j(BEQ, 'done')
+        c.lwz(6, 3 if offset else 6, offset)
+    c.cmp(6, 0)
+    c.j(BEQ, 'done')
+    c.lhz(7, 6, 0)
+    c.cmp(7, 256)
+    c.j(BGT, 'done')
+    c.lwz(8, 6, 4)
+    c.cmp(8, 0)
+    c.j(BEQ, 'done')
+    c.li(9, 5)
+    c.label('frame')
+    c.cmp(7, 0)
+    c.j(BEQ, 'done')
+    c.addi(7, 7, -1)
+    c.lhz(10, 8, 0)
+    c.addi(8, 8, 2)
+    c.d(10, 0, 10, 0xFFFF)
+    c.j(BEQ, 'frame')
+    c.add(10, 6, 10)
+    c.lhz(11, 10, 2)
+    c.cmp(11, 4)
+    c.j(BGT, 'done')
+    c.mr(12, 10)
+    c.label('event')
+    c.cmp(11, 0)
+    c.j(BEQ, 'frame')
+    c.addi(11, 11, -1)
+    c.lhz(5, 12, 4)
+    c.addi(12, 12, 2)
+    c.cmp(5, 0)
+    c.j(BNE, 'event')
+    c.addi(9, 9, -1)
+    c.cmp(9, 0)
+    c.j(BNE, 'frame')
+    # Convert positive u16 frame number to IEEE binary32 using integers.
+    c.lhz(5, 10, 0)
+    c.cmp(5, 0)
+    c.j(BEQ, 'done')
+    c.x(26, 5, 7, 0)  # cntlzw r7,r5
+    c.addi(8, 7, -8)
+    c.x(24, 5, 5, 8)  # slw r5,r5,r8 (mantissa including leading 1)
+    c.d(8, 7, 7, 157)  # subfic r7,r7,127+31-1
+    c.slwi(7, 7, 23)
+    c.add(5, 5, 7)
+    c.lwz(6, 3, 0x58)
+    c.cmpw(5, 6, unsigned=True)
+    c.j(BLE, 'done')
+    c.stw(5, 3, 0x58)
+    c.label('done')
+    c.e(BLR)
+    return c.finish(), hooks, pre

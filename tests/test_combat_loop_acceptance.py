@@ -56,13 +56,20 @@ class CombatLoopTests(unittest.TestCase):
         lines = [
             'TIMELINE [(55,0,0),(9,0,-6),(81,0,0),(55,0,0),(9,0,-2),(80,0,0)]',
             'EVENT 1 0x80052eec 0 0 result=0 lr=0 00 EID_K_SP_SSTAR',
-            'EVENT 2 0x80112380 0 3 result=0 lr=0x800cf2d8 00 0000000100000000FFFFFFFA',
+            'EVENT 2 0x80112380 0 1 result=0 lr=0x800cf2d8 00 0000000100000000FFFFFFFA 0 0',
+            'EVENT 2 0x801128d0 0 0 result=0 lr=0',
             'EVENT 2 0x801946b0 0 0xfffffffa result=0 lr=0x800cf2ec',
-            'EVENT 3 0x80112380 0 3 result=0 lr=0x800cf2d8 00 0000000000000000FFFFFFFE',
+            'EVENT 3 0x80112380 0 0 result=0 lr=0x800cf2d8 00 0000000000000000FFFFFFFE 0 0',
             'EVENT 3 0x801946b0 0 0xfffffffe result=0 lr=0x800cf2ec',
         ]
         require_full_astra(lines, [True, False])
-        for invalid in (lines[1:], lines[:-1], lines[:1]+lines[2:], lines+lines[-2:],
+        lethal = [s.replace('(80,0,0)]', '(80,0,0),(11,0,0)]')
+                  .replace('0000000000000000FFFFFFFE 0 0', '0000000300000000FFFFFFFE 0 1') for s in lines]
+        require_full_astra(lethal, [True, False])
+        for invalid in (lethal + lines[-2:], lines[:3] + lines[4:],
+                        [s.replace('0x80112380 0 1', '0x80112380 0 3') for s in lines],
+                        [s.replace('FE 0 1', 'FE 0 0') for s in lethal],
+                        lines[1:], lines[:-1], lines[:1]+lines[2:], lines+lines[-2:],
                         [s.replace('00000001', '00000000') for s in lines],
                         [s.replace('800cf2d8', '800cf05c') for s in lines],
                         [s.replace('0xfffffffa', '0xfffffffe') for s in lines]):

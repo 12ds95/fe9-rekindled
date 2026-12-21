@@ -84,11 +84,6 @@ def validate(lines):
         check(any(owners), 'skill HUD never became active')
     for pc in ([0x801946B0] if full else [0x8017BA3C, 0x8017C9D4]):
         observed = at(pc)
-        if full and name == 'enemy2':
-            # require_full_astra independently verifies the zero callback,
-            # its exact call site, destination bar, arguments and timing.
-            check(observed and observed[-1][6] == 'lr=0x800cf32c', 'missing empty slot')
-            observed = observed[:-1]
         check([int(row[4], 16) for row in observed] == [delta & 0xffffffff for _, delta, _ in hits],
               f'HP sequence differs at {pc:#x}')
         if not full:
@@ -161,10 +156,43 @@ def validate(lines):
     frame, owner, opacity = ast.literal_eval(closed.split(' ', 2)[2][:-3])
     check(int(owner, 16) == opacity == 0, 'HUD or fade still visible')
     check(frames[-1] < initial < int(when) < entered < exited <= frame, 'next command did not complete')
+    # Every contact must be confirmed independently by the animation
+    # driver, the receiver, the effect constructor and the HP callbacks.
+    if marks:
+        receivers = at(0x80112380 if full else 0x80098998)
+        times = [r[1] for r in receivers]
+        check(len(times) == len(hits), 'wrong number of contacts')
+        combo = [t for t, (target, _, _) in zip(times, hits) if target != side]
+        offsets = [0, 7, 17, 26, 75] if full else [0, 12, 24, 54, 125]
+        check([int(t)-int(combo[0]) for t in combo] == offsets[:marks], 'Astra timing')
+        check([r[1] for r in at(0x801946B0 if full else 0x8017BA3C)] == times, 'HP frame')
+        if full:
+            check([r[1] for r in at(0x8005EC88) if int(r[4], 16) == 0] == times,
+                  'missing or extra motion contact')
+            swords = [int(r[1])+1 for r in at(0x80144E80)
+                      if int(r[1]) >= int(combo[0])-1 and 'SWORD_' in r[-1]]
+            check(swords == list(map(int, combo)), 'wrong sword swing count or timing')
+            damage = [r[1] for r in at(0x80144E80) if r[-1] == 'SFX_BTL_DAMAGE_SPECIAL2']
+            sparks = [(r[1], r[-1]) for r in at(0x80052EEC)
+                      if r[-1] in ('EID_K_ATTACK', 'EID_K_SP_ATTACK')]
+            check(sparks == [(t, 'EID_K_SP_ATTACK' if c else 'EID_K_ATTACK')
+                             for t, c in zip(times, critical)], 'wrong full impact')
+            death_fx = [int(r[1]) for r in at(0x80052EEC) if r[-1] == 'EID_K_DEATH']
+            check(len(death_fx) == int(finish[1-side][0][3] == 0) and
+                  all(t > int(times[-1]) for t in death_fx), 'death presentation')
+        else:
+            check(not at(0x80097920), 'map animation continued after final contact')
+            check([r[1] for r in at(0x80097C64)] == times, 'map motion count')
+            check([r[1] for r in at(0x80098608)] == times, 'map contact count')
+            damage = [r[1] for r in at(0x80144E50) if r[-1] == 'SFX_BMP_DAMAGE_SPECIAL2']
+        check(damage == combo, 'Astra sound count or timing')
     if full and marks:
         require_full_astra(lines, critical)
         clips = at(0x800CC030)
         expected = [(8 if target != side else 1, int(crit)) for target, _, crit in hits]
+        if finish[1-side][0][3] == 0:
+            expected[-1] = (8, 3)
+            check(clips[-1][6] == 'lr=0x800cbfe8', 'missing lethal clip')
         check([(int(r[8][:8], 16), int(r[8][8:], 16)) for r in clips] == expected,
               'wrong Swordmaster animation or critical flag')
         prepared = [r for r in at(0x800CBD80) if r[-1] == 'EID_SP_ATTACK']
@@ -204,8 +232,6 @@ def validate_astra_comparison(traces):
         check([int(f)-int(frames[0]) for f in frames] == expected_offsets,
               'native combo hit timing changed')
         if full:
-            sparks = [r[1] for r in at(0x80052EEC) if r[-1] == 'EID_K_SP_ATTACK']
-            check(sparks == [r[1] for r in at(0x80112380)], 'wrong full impact')
             sounds = [(r[1], r[-1]) for r in at(0x80144E80)
                       if r[1] in frames and r[-1].startswith('SFX_BTL_DAMAGE_')]
             check(sounds == [(f, 'SFX_BTL_DAMAGE_' + s) for f in frames

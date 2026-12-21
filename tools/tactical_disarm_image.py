@@ -413,7 +413,7 @@ def candidate(
                 import preparation_skills
                 extensions += (preparation_skills.build(),)
                 if recruitment:
-                    assert human_map.CODE_END <= preparation_skills.START < preparation_skills.END <= mastery_balance.ASTRA_CHECK < mastery_balance.ASTRA_END <= chinese_dialogue.START < chinese_dialogue.END <= recruitment_breath.MAP_ATLASES
+                    assert human_map.CODE_END <= preparation_skills.START < preparation_skills.END <= mastery_balance.ASTRA_CHECK < mastery_balance.ASTRA_END <= mastery_balance.ASTRA_FX < mastery_balance.ASTRA_FX_END <= chinese_dialogue.START < chinese_dialogue.END <= recruitment_breath.MAP_ATLASES
 
                 assert support_replay.TABLE_END <= marcia_blink.START < marcia_blink.END <= TACTICAL_TABLE
                 extensions += ((battle_divider_words(), {}, {}), breath_batch(), marcia_blink.extension(), chinese_dialogue.extension(chinese_prompts.BASE if recruitment else chinese_prompts.NO_RECRUIT_BASE))
@@ -462,10 +462,8 @@ def candidate(
                 reservation_base = min(
                     reservation_base, MAP_SHAPE_BASE, full_resources.MESH_EDITS, kurth_ending.BASE
                 )
-            # Reserve space for the eight portrait hooks in both Full render modes.
-            table_base = full_resources.RENDER_TABLE if recruitment_full else recruitment_breath.TABLE_BASE
-            if recruitment_full and battle_redraw:
-                table_base = human_map.DATA_END
+            # Keep the larger hook table below the motion data in both render modes.
+            table_base = human_map.DATA_END if recruitment_full else recruitment_breath.TABLE_BASE
     else:
         factory, reservation_base = build, BASE
     result = bootstrap(

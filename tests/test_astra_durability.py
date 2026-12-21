@@ -131,3 +131,67 @@ class AstraDurability(unittest.TestCase):
             self.u.reg_write(p.UC_PPC_REG_LR, 0x80005500)
             self.u.emu_start(entry, 0x80005500, count=50)
             self.assertEqual(self.u.mem_read(self.u.reg_read(reg(3)), len(raw)), raw)
+
+    def present(self, site, stop, **regs):
+        u = self.u
+        word(u, site, self.hooks[site])
+        for r, value in regs.items():
+            u.reg_write(reg(int(r[1:])), value)
+        u.reg_write(p.UC_PPC_REG_LR, site+4)
+        u.emu_start(site, stop, count=1200)
+        self.assertEqual(u.reg_read(p.UC_PPC_REG_PC), stop)
+
+    def test_empty_contact_is_not_an_extra_hit(self):
+        u, scene = self.u, 0x80500000
+        for enabled, astra in [(1, True), (0, True), (1, False)]:
+            word(u, m.FLAG, enabled)
+            skip = enabled and astra
+            self.present(0x80097928, 0x8009792C if skip else 0x80098608, r28=0x8000000 if astra else 0)
+            word(u, scene+0x210, 8 if astra else 1)
+            self.present(0x800CF274, 0x800CF3A4 if skip else 0x800CF278, r31=scene)
+
+    def test_death_flag_is_separate_from_contact_type(self):
+        u, scene, entry = self.u, 0x80500000, 0x80501000
+        for enabled, kind in [(1, 8), (0, 8), (1, 1)]:
+            word(u, m.FLAG, enabled)
+            for result in (0, 1):
+                word(u, entry+0x18, kind)
+                word(u, entry+0x1C, result)
+                word(u, scene+0x210, kind)
+                word(u, scene+0x218, 1)
+                word(u, scene+0x21C, result)
+                self.present(0x800CF2BC, 0x800CF2C0, r31=scene, r0=result)
+                expected = result if enabled and kind == 8 else 3
+                self.assertEqual(u.reg_read(reg(4)), expected)
+                self.present(0x800CBFD0, 0x800CBFD4, r26=entry)
+                self.assertEqual(u.reg_read(reg(0)), 3)
+                for offset, value in [(0x204, 3), (0x208, entry-0x58), (0x20C, 2), (0x21C, 3)]:
+                    word(u, scene+offset, value)
+                self.present(0x800CF2BC, 0x800CF2C0, r31=scene, r0=3)
+                self.assertEqual((u.reg_read(reg(4)), u.reg_read(reg(0))), (expected, 3))
+
+    def test_recover_only_on_last_actual_contact(self):
+        import struct
+        u, scene, motion, bank = self.u, 0x80500000, 0x80502000, 0x80503000
+        word(u, scene+0x9C, scene+0x400)
+        word(u, scene+0x4E0, motion)
+        word(u, motion+0x44, motion+0x80)
+        word(u, motion+0x80, motion+0x84)
+        word(u, motion+0x84, bank)
+        word(u, bank+4, bank+8)
+        u.mem_write(bank+8, struct.pack('>7H', 0xffff, 32, 40, 48, 56, 64, 72))
+        for i, frame in enumerate([36, 48, 51, 60, 90, 161]):
+            u.mem_write(bank+32+8*i, struct.pack('>HHHH', frame, 2, 20, int(i == 2)))
+        for enabled, last, count, now, target in [
+                (1, True, 7, 60, 161), (1, False, 7, 60, 60), (0, True, 7, 60, 60),
+                (1, True, 6, 60, 60), (1, True, 7, 162, 162)]:
+            word(u, m.FLAG, enabled)
+            u.mem_write(bank, struct.pack('>H', count))
+            u.mem_write(scene+0x41, bytes([1 if last else 2, 0, 0, 0, 4]))
+            word(u, scene+0x210, 8)
+            word(u, scene+0x218, int(not last))
+            word(u, scene+0x21C, 1)
+            for site in (0x80097C94, 0x800CF2BC):
+                u.mem_write(motion+0x58, struct.pack('>f', now))
+                self.present(site, site+4, r31=scene, r30=motion, r0=1)
+                self.assertEqual(u.mem_read(motion+0x58, 4), struct.pack('>f', target))

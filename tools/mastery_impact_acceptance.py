@@ -77,12 +77,7 @@ def log_receiver_events(lines, mode, case=None):
 
 
 def require_full_astra(lines, critical):
-    """Validate the native Swordmaster combo, never a generic result-3 hit.
-
-    800cf2b8..800cf2e8 passes literal 3 to the receiver. The actual
-    result and pending HP change are scene+21c and scene+224. Require
-    both reads at dispatch and the independent HP callback in that frame.
-    """
+    """Require per-hit receiver flags even when a lethal command stores 3."""
     import ast
 
     lines = list(lines)
@@ -105,7 +100,12 @@ def require_full_astra(lines, critical):
         expected.append((op, marked, delta, timeline[i+1][0] == 81))
         marked = False
     indices = [i for i, row in enumerate(expected) if row[1]]
-    if (marked or not 2 <= len(indices) <= 5 or
+    deaths = [(i, op) for i, (op, _, _) in enumerate(timeline) if op in (11, 23)]
+    if deaths:
+        last = max((i for i, (op, _, _) in enumerate(timeline) if op in (9, 21)), default=-1)
+        if not indices or deaths != [(last+2, expected[-1][0]+2)] or not expected[-1][1]:
+            raise ValueError('Unexpected death position or side')
+    if (marked or not 1 <= len(indices) <= 5 or (len(indices) == 1 and not deaths) or
             indices != list(range(indices[0], indices[-1]+1)) or
             len({expected[i][0] for i in indices}) != 1 or
             tuple(row[3] for row in expected) != critical):
@@ -124,33 +124,27 @@ def require_full_astra(lines, critical):
         return r
 
     previous = -1
-    for _, combo, delta, crit in expected:
+    for i, (_, combo, delta, crit) in enumerate(expected):
+        lethal = bool(deaths) and i == len(expected)-1
         row = take(FULL_RECEIVER)
         frame = int(row[1])
-        if frame <= previous or int(row[4], 16) != (3 if combo else int(crit)):
+        if frame <= previous or int(row[4], 16) != int(crit):
             raise ValueError('Unexpected receiver frame or parameter')
         previous = frame
         if combo:
             if (frame <= stars[0] or row[6] != 'lr=0x800cf2d8' or
                     len(row) < 9 or len(row[8]) != 24 or
-                    int(row[8][:8], 16) != int(crit) or
+                    int(row[8][:8], 16) != (3 if lethal else int(crit)) or
+                    len(row) < 11 or int(row[10], 16) != int(lethal) or
                     int(row[8][-8:], 16) != delta & 0xffffffff):
                 raise ValueError('Missing native Astra result, damage or call site')
-        elif crit:
+        if crit:
             if int(take(FULL_CRITICAL_EFFECT)[1]) != frame:
-                raise ValueError('Missing ordinary critical effect in the hit frame')
+                raise ValueError('Missing critical effect in the hit frame')
         update = take(hp)
         if (int(update[1]) != frame or int(update[4], 16) != delta & 0xffffffff or
                 (combo and update[6] != 'lr=0x800cf2ec')):
             raise ValueError('Astra HP callback mismatch')
-    # A surviving defender and a broken two-use blade leave one empty
-    # animation slot. 800cf318..328 explicitly passes r4=0, r5=0 to the
-    # opposite HP bar. It must have no receiver dispatch and no damage.
-    if len(indices) == 3 and not any(op in (11, 23) for op, _, _ in timeline):
-        idle = take(hp)
-        if (idle[6] != 'lr=0x800cf32c' or int(idle[4], 16) != 0 or
-                int(idle[8], 16) != 0 or int(idle[1]) <= previous or idle[3] == update[3]):
-            raise ValueError('Invalid empty animation slot')
     if next(trace, None) is not None:
         raise ValueError('Extra receiver or HP event')
 
