@@ -1,0 +1,246 @@
+"""Run the shipped field rules and weapon hooks in a PPC machine."""
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT/'tools'), str(ROOT/'tests')]
+from test_phase1 import machine, p, reg, word, UC_HOOK_CODE
+from build_playtest_bundle import groups
+import field_balance as f
+import laguz_strike as s
+from fe9_text import encode_map_help
+import tactical_help
+
+UNIT, PERSON, JOB, ARMY, RAW, ITEM = range(0x80501000, 0x80507000, 0x1000)
+ACTOR, TARGET = s.BATTLE, s.BATTLE + s.BATTLE_UNIT_SIZE
+END = 0x80005500
+
+
+class FieldBalance(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        text = (ROOT/'patches/tactical/GFEJ01.ini').read_text()
+        rows = groups(text)[0]['$FE09 - Tactical and Laguz infrastructure']
+        data = {int(line[:10], 16): int(line.split(':')[2], 16) for line in rows}
+        count = 0x817E3B78
+        table = (data[count-8] & 65535) << 16 | (data[count-4] & 65535)
+        cls.hooks = {data[a]: data[a+8] for a in range(table, table+12*(data[count] & 65535), 12)}
+        cls.payload = {a: v for a, v in data.items() if a >= 0x81000000}
+
+    def setUp(self):
+        u = self.u = machine()
+        for a, v in self.payload.items():
+            word(u, a, v)
+        for a in (*f.GROUPS.values(), s.FLAG):
+            word(u, a, 1)
+        for a, v in self.hooks.items():
+            if a in (s.MIGHT_SITE, 0x80104F60, 0x801A37B0, 0x801A380C, 0x800F9924,
+                     0x8001BCC8, 0x8001BE48, 0x8001CB08, 0x8003BEC0, 0x8003BD50):
+                word(u, a, v)
+        for a, v in ((0x188, PERSON), (0x18C, JOB), (0x190, ARMY)):
+            word(u, UNIT+a, v)
+        self.put(PERSON+0x18, 337, 2)
+        self.put(ARMY+8, 1)
+        self.put(UNIT+0x19A, 19)
+        self.put(UNIT+0x198, 22)
+        self.put(JOB+0x38, f.RED, 2)
+        self.put(f.GAME+0x10, 31)
+        self.put(f.GAME+0xA6, 2)
+        self.put(ACTOR+0x295, 0x50)
+        self.put(TARGET+0x198, 22)
+        self.put(TARGET+0x298, 55, 2)
+        self.put(TARGET+0x2C8, 26)
+        for off in (0x284, 0x28C):
+            word(u, TARGET+off, ITEM)
+            self.put(TARGET+off+4, 26)
+        word(u, TARGET+0x280, UNIT)
+        self.put(ITEM+14, 1, 2)
+        self.power = 11
+        self.rolls = []
+        def stub(cpu, pc, size, _):
+            if pc == 0x8000CE38:
+                self.rolls.append(cpu.reg_read(reg(3)))
+            cpu.reg_write(reg(3), {s.NATIVE_MIGHT: self.power, 0x8003A218: 21}.get(pc, 1))
+            cpu.reg_write(p.UC_PPC_REG_PC, cpu.reg_read(p.UC_PPC_REG_LR))
+        for pc in (0x80103538, 0x8003A218, 0x8000CE38, 0x80033358, s.NATIVE_MIGHT):
+            u.hook_add(UC_HOOK_CODE, stub, begin=pc, end=pc)
+
+    def put(self, addr, value, n=1):
+        self.u.mem_write(addr, value.to_bytes(n, 'big'))
+
+    def get(self, addr, n=1):
+        return int.from_bytes(self.u.mem_read(addr, n), 'big')
+
+    def call(self, start, stop, *args):
+        u = self.u
+        for index, val in args:
+            u.reg_write(reg(index), val)
+        u.reg_write(p.UC_PPC_REG_LR, END)
+        u.emu_start(start, stop, count=2000)
+        self.assertEqual(u.reg_read(p.UC_PPC_REG_PC), stop)
+        return u.reg_read(reg(3))
+
+    def rank(self):
+        ptr = self.call(f.VIEW, END, (3, UNIT))
+        return self.get(ptr) if ptr else None
+
+    def deploy(self, row):
+        ch, diff, job, sid, xy = row
+        self.put(f.GAME+0x10, ch)
+        self.put(f.GAME+0xA6, diff)
+        self.put(JOB+0x38, job, 2)
+        self.u.mem_write(RAW+0x5C, bytes(xy))
+        self.u.mem_write(UNIT+0x1BC, bytes(16))
+        self.put(UNIT+f.STATUS, 1)
+        self.assertEqual(self.call(0x80104F60, 0x80104F64, (30, RAW), (31, UNIT)), UNIT)
+
+    def test_opening(self):
+        self.assertEqual(len(f.OPENING), 22)
+        for row in f.OPENING:
+            self.deploy(row)
+            sid = row[3]
+            self.assertEqual(self.get(UNIT+f.STATUS), 1 if sid else 129)
+            skills = [self.get(UNIT+0x1BC+i*4, 4) for i in range(4)]
+            self.assertEqual(sum(v << (i*32) for i, v in enumerate(skills)), 1 << sid if sid else 0)
+            if row[2] == f.RED:
+                self.assertEqual(self.rank(), 60 if sid else 135)
+        self.deploy((31, 2, f.RED, 0, (31, 28, 32, 28)))
+        self.assertEqual(self.get(UNIT+0x1BC, 16), 0)
+        word(self.u, f.ELITES, 0)
+        self.deploy(f.OPENING[0])
+        self.assertEqual(self.get(UNIT+0x1BC, 16), 0)
+
+    def test_tiers(self):
+        self.put(JOB+0x38, f.TIGER, 2)
+        for ch, diff, lv, expected in ((23, 2, 20, 0), (24, 1, 11, 0), (24, 1, 12, 60),
+                                        (28, 2, 20, 60), (30, 2, 17, 60), (30, 2, 18, 135),
+                                        (31, 0, 20, 0), (31, 1, 20, 60), (31, 2, 20, 135)):
+            self.put(f.GAME+0x10, ch)
+            self.put(f.GAME+0xA6, diff)
+            self.put(UNIT+0x19A, lv)
+            self.assertEqual(self.rank(), expected)
+        for addr, old, new, n in ((ARMY+8, 1, 0, 1), (UNIT+0x1BC, 0, 64, 4),
+                                  (PERSON+0x18, 337, 336, 2), (f.STRIKE, 1, 0, 4)):
+            self.put(addr, new, n)
+            self.assertIsNone(self.rank())
+            self.put(addr, old, n)
+
+    def hit(self, counter=False):
+        self.call(0x801A37B0, 0x801A3864, (28, RAW), (27, RAW+32), (29, TARGET if counter else ACTOR),
+                  (30, TARGET), (31, ACTOR))
+
+    def might(self):
+        return self.call(s.MIGHT_SITE, s.MIGHT_SITE+4, (3, TARGET+0x284), (30, TARGET))
+
+    def settle(self):
+        self.call(0x800F9924, END, (3, TARGET), (0, 1))
+
+    def test_normal(self):
+        self.hit()
+        self.assertEqual(self.rolls, [21])
+        self.assertEqual(self.might(), 6)
+        self.assertEqual(self.get(TARGET+0x2C8), 26)
+        self.assertEqual(self.get(TARGET+0x298, 2), 50)
+        self.hit()
+        self.assertEqual(self.get(TARGET+0x298, 2), 50)
+        self.assertEqual(self.get(UNIT+f.STATUS), 0)
+        self.assertEqual(self.get(TARGET+0x292, 2), f.TAG | 22)
+        self.put(TARGET+0x198, 21)
+        self.assertEqual(self.might(), 11)
+        self.put(TARGET+0x198, 22)
+        self.put(TARGET+0x28A, 0, 2)
+        self.assertEqual(self.might(), 11)
+        self.put(TARGET+0x28A, f.TAG | 22, 2)
+        self.assertEqual(self.might(), 6)
+        from hunting_pursuit import CONTEXT, SETTLE
+        word(self.u, CONTEXT, TARGET)
+        self.call(f.PLAYER_SETTLE, SETTLE)
+        self.assertEqual(self.might(), 11)
+
+    def test_dragon(self):
+        self.power = 10
+        self.put(ITEM+14, 69, 2)
+        self.put(UNIT+f.STATUS, 129)
+        self.put(TARGET+f.STATUS, 129)
+        self.put(TARGET+0x294, 255)
+        self.assertEqual(self.might(), 16)
+        self.hit(True)
+        self.assertEqual(self.get(TARGET+0x298, 2), 49)
+        self.assertEqual(self.might(), 10)
+        self.settle()
+        self.assertEqual(self.might(), 10)
+        self.settle()
+        self.assertEqual(self.might(), 16)
+        self.assertEqual(self.get(TARGET+f.STATUS), 129)
+
+    def test_skip(self):
+        for item, hit in ((1, 0x52), (18, 80), (19, 80), (20, 81)):
+            self.put(ACTOR+0x295, hit)
+            self.put(ITEM+14, item, 2)
+            self.hit()
+        self.assertEqual(self.rolls, [])
+        self.assertEqual(self.get(TARGET+f.STATUS), 0)
+        word(self.u, f.SHATTER, 0)
+        self.call(0x801A380C, 0x801A3810, (29, ACTOR))
+        self.assertEqual(self.u.reg_read(reg(3)), ACTOR+0x8A0)
+
+    def test_item_identity(self):
+        self.hit()
+        dst = TARGET+0x1DC
+        self.call(0x8001BCC8, 0x8001BCCC, (31, dst), (4, TARGET+0x28C))
+        self.call(0x8003BEC0, 0x80101B1C, (30, TARGET))
+        self.assertEqual(self.get(TARGET+f.STATUS), 8)
+        self.call(0x8001CB08, 0x8001CB0C, (31, dst), (3, 0))
+        self.assertEqual(self.get(dst+6, 2), 0)
+        self.call(0x8003BD50, 0x8003BD54, (30, TARGET), (31, RAW))
+        self.assertEqual(self.get(dst+6, 2), f.TAG | 22)
+        self.call(0x8001BE48, 0x8001BE4C, (3, dst), (4, RAW))
+        self.assertEqual(self.get(dst+6, 2), 0)
+
+    def test_help(self):
+        self.put(RAW+0x18, 52)
+        for pc in (tactical_help.SKILL_HELP_FIRST, tactical_help.SKILL_HELP_SECOND):
+            self.assertEqual(self.call(pc, END, (3, RAW)), f.HELP)
+        raw = encode_map_help(f.DESCRIPTION) + b'\0'
+        self.assertEqual(bytes(self.u.mem_read(f.HELP, len(raw))), raw)
+
+    def test_forged_might_cap_and_effectiveness(self):
+        for power in (1, 2, 7, 10, 11, 12, 13, 16, 30):
+            self.power = power
+            self.put(TARGET+0x296, 1)
+            self.put(TARGET+0x298, 90, 2)
+            self.hit()
+            loss = min(power//2, 6)
+            self.assertEqual(self.get(TARGET+0x298, 2), 90-2*loss)
+            self.assertEqual(self.might(), power-loss)
+            word(self.u, f.SHATTER, 0)
+            self.assertEqual(self.might(), power)
+            word(self.u, f.SHATTER, 1)
+            self.settle()
+
+    def test_transformation_and_refresh(self):
+        self.power = 10
+        self.put(ITEM+14, 70, 2)
+        self.assertEqual(self.might(), 13)
+        self.hit()
+        self.assertEqual(self.might(), 7)
+        self.put(ITEM+14, 1, 2)
+        self.assertEqual(self.might(), 10)
+        self.put(ITEM+14, 70, 2)
+        self.assertEqual(self.might(), 7)
+        self.hit(True)
+        self.settle()
+        self.assertEqual(self.might(), 7)
+        self.settle()
+        self.assertEqual(self.might(), 13)
+
+    def test_excluded_deployments(self):
+        for ch, diff, job, sid, xy in f.OPENING:
+            for row in ((ch, 0, job, sid, xy), (ch, diff, job, sid, (*xy[:3], 255))):
+                self.deploy(row)
+                self.assertEqual(self.get(UNIT+0x1BC, 16), 0)
+                self.assertEqual(self.get(UNIT+f.STATUS), 1)
+        self.put(PERSON+0x18, 336, 2)
+        self.deploy(f.OPENING[0])
+        self.assertEqual(self.get(UNIT+0x1BC, 16), 0)

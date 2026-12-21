@@ -83,6 +83,7 @@ def activation(image, plus):
         floor = (high & 65535) << 16 | (low & 65535)
         limits = {(0x816B6000, 0x816DE000): 0x816E0000,
                   (0x816B6000, 0x81790000): 0x8179A000,
+                  (0x81695000, 0x816E9E00): 0x816EC000,
                   (0x81695000, 0x816E9F00): 0x816EC000}
         limit = limits.get((base, floor), 0)
         if not limit or items[0] != floor + 8 * (count & 65535) or items[1] != behavior[0]:

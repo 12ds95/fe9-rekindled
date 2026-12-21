@@ -70,8 +70,16 @@ def inventory_owner(c, fallback):
     c.addi(9, 9, -FIRST_ITEM_SLOT)
 
 
-def build(*, vortex=False, recruit_pid=None, royal_entry=False, use_weapon=NATIVE_USES):
+def build(*, field_rules=False, vortex=False, recruit_pid=None, royal_entry=False, use_weapon=NATIVE_USES):
     from shared_chapter_support import MAGIC as SUPPORT_MAGIC, SIZE as SUPPORT_SIZE, STATE as SUPPORT
+
+    import field_balance
+
+    def view():
+        if field_rules:
+            c.call(field_balance.VIEW)
+        else:
+            c.jmp('profile', link=True)
 
     profiles = PROFILES if recruit_pid is None else (*PROFILES, KURTH)
     c = PPC(ENTRY, WRITE_TAIL)
@@ -247,7 +255,7 @@ def build(*, vortex=False, recruit_pid=None, royal_entry=False, use_weapon=NATIV
         c.stw(3, 1, 12)
         flag(12, "might_done")
         c.lwz(3, 30, MAP_UNIT)
-        c.jmp("profile", link=True)
+        view()
         c.cmp(3, 0)
         c.j(EQ, "might_done")
         c.jmp("progress", link=True)
@@ -262,7 +270,7 @@ def build(*, vortex=False, recruit_pid=None, royal_entry=False, use_weapon=NATIV
     c.cmp(4, 0)
     c.j(EQ, "might_done")
     c.lwz(3, 30, MAP_UNIT)
-    c.jmp("profile", link=True)
+    view()
     c.cmp(3, 0)
     c.j(EQ, "might_done")
     c.jmp("progress", link=True)
@@ -270,9 +278,12 @@ def build(*, vortex=False, recruit_pid=None, royal_entry=False, use_weapon=NATIV
     c.lwz(3, 1, 12)
     c.add(3, 3, 6)
     c.stw(3, 1, 12)
-    c.label("might_done")
+    c.label('might_done')
     c.lwz(3, 1, 12)
-    c.leave()
+    if field_rules:
+        c.tail(field_balance.REDUCE)
+    else:
+        c.leave()
 
     # r3 -> pointer to WEXP and r4 -> read-only profile. Person identity
     # survives chapter/army transitions, whereas the native unit index shifts.
@@ -604,7 +615,7 @@ def build(*, vortex=False, recruit_pid=None, royal_entry=False, use_weapon=NATIV
     c.j(EQ, "status_restore")
     c.label("label_owner")
     c.lwz(3, 30, MAP_UNIT)
-    c.call(labels["profile"])
+    c.call(field_balance.VIEW if field_rules else labels["profile"])
     c.cmp(3, 0)
     c.j(EQ, "status_restore")
     c.stw(3, 1, 8)
@@ -639,7 +650,7 @@ def build(*, vortex=False, recruit_pid=None, royal_entry=False, use_weapon=NATIV
         c.e(rom.u32(0x8008161C))
 
     def owner_bonus(done):
-        c.call(labels["profile"])
+        c.call(field_balance.VIEW if field_rules else labels["profile"])
         c.cmp(3, 0)
         c.j(EQ, done)
         c.call(labels["progress"])
@@ -760,4 +771,10 @@ def build(*, vortex=False, recruit_pid=None, royal_entry=False, use_weapon=NATIV
     label_words = status_label.build()
     assert not words.keys() & label_words.keys()
     words.update(label_words)
+    if field_rules:
+        code, sites, native = field_balance.build(labels)
+        assert not words.keys() & code.keys() and not hooks.keys() & sites.keys()
+        words.update(code)
+        hooks.update(sites)
+        preimages.update(native)
     return words, hooks, preimages

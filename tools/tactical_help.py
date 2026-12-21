@@ -22,6 +22,7 @@ def build():
     import beorcguard_movement
     import dragon_breath_range
     import dragon_mastery
+    import field_balance
     import general_skill_books
     import laguz_masteries
     import mastery_balance
@@ -44,7 +45,7 @@ def build():
             code.lwz(12, 12, 0)
             code.cmp(12, 1)
             code.j(BNE, skip)
-            code.load_address(3, store(raw))
+            code.load_address(3, raw if isinstance(raw, int) else store(raw))
             code.e(BLR)
             code.label(skip)
 
@@ -79,6 +80,7 @@ def build():
         skill,
         11,
         (
+            (52, field_balance.SHATTER, field_balance.HELP),
             (mastery_balance.ASTRA, mastery_balance.FLAG, encode_map_help(ASTRA_HELP)),
             (mastery_balance.AETHER, mastery_balance.FLAG, encode_map_help(AETHER_HELP)),
             (

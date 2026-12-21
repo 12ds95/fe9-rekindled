@@ -154,7 +154,7 @@ def combat_action(c, context, fallback="native"):
     c.label("combat")
 
 
-def build(*, canto_check=ELIGIBLE, focus=FOCUS, ai_resume=AI_RESUME):
+def build(*, settle=SETTLE, canto_check=ELIGIBLE, focus=FOCUS, ai_resume=AI_RESUME):
     originals = {
         0x800269EC: branch(0x800269EC, NATIVE_INIT, True),
         0x80027018: branch(0x80027018, NATIVE_INIT, True),
@@ -464,7 +464,7 @@ def build(*, canto_check=ELIGIBLE, focus=FOCUS, ai_resume=AI_RESUME):
     c.label("native")
     lw(c, 3, 1, 8)
     epilogue(c)
-    tail(c, SETTLE)
+    tail(c, settle)
     words.update(c.finish())
 
     # Keep attack coverage until Wait is confirmed. The zero-budget menu

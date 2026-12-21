@@ -5,7 +5,7 @@ B="$ANDROID_HOME/build-tools/34.0.0"
 J="$ANDROID_HOME/platforms/android-34/android.jar"
 cd "$(dirname "$0")"
 mkdir -p "$WORK"
-APK="$WORK/FE9-Rekindled-0.2-dev182.apk"
+APK="$WORK/FE9-Rekindled-0.2-dev183.apk"
 test ! -e "$APK"
 tmp=$(mktemp -d "$WORK/build.XXXXXX")
 mkdir "$tmp/classes" "$tmp/assets" "$tmp/check"

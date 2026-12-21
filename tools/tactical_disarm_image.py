@@ -218,6 +218,7 @@ def candidate(
         import parity_command
         import ranged_knives
         import ranged_swords
+        import field_balance
         import tactical_help
         import terrain_mastery_guard
 
@@ -271,6 +272,7 @@ def candidate(
                     dbx_table=hood_dbx_table if recruitment_full else None,
                 ),
                 hunting_pursuit.build(
+                    settle=field_balance.PLAYER_SETTLE if knives else hunting_pursuit.SETTLE,
                     canto_check=exhausted_canto.CANTO_CHECK if knives else hunting_pursuit.ELIGIBLE,
                     focus=TACTICAL_FOCUS if knives else hunting_pursuit.FOCUS,
                     ai_resume=TACTICAL_AI_RESUME if knives else hunting_pursuit.AI_RESUME,
@@ -279,7 +281,7 @@ def candidate(
                     help_entry=tactical_help.ITEM_HELP if knives else beorcguard_movement.HELP
                 ),
                 demi_base_gauge.build(),
-                laguz_strike.build(vortex=knives, recruit_pid=recruit_pid, royal_entry=knives,
+                laguz_strike.build(field_rules=knives, vortex=knives, recruit_pid=recruit_pid, royal_entry=knives,
                                     use_weapon=mastery_balance.ASTRA_USES if knives else laguz_strike.NATIVE_USES),
                 parity_command.build(ire=knives),
                 terrain_mastery_guard.build(),
@@ -462,6 +464,8 @@ def candidate(
                 )
             # Reserve space for the eight portrait hooks in both Full render modes.
             table_base = full_resources.RENDER_TABLE if recruitment_full else recruitment_breath.TABLE_BASE
+            if recruitment_full and battle_redraw:
+                table_base = human_map.DATA_END
     else:
         factory, reservation_base = build, BASE
     result = bootstrap(

@@ -15,7 +15,8 @@ from ranged_sword_effects import OPEN_SITE
 from rom_patch import Gcz
 
 
-ARENA_BASE, DATA_END = 0x816E1000, RENDER_TABLE
+# The optional combined redraw/prewarm image needs extra hook rows.
+ARENA_BASE, DATA_END = 0x816E1000, RENDER_TABLE - 0x100
 OPEN, PACK, CODE_END = 0x8179A000, 0x8179A100, 0x8179A240
 MODEL = "AID_KLTNAGE_N"
 PATH = f"{KURTHNAGA}/pack.cmp"
