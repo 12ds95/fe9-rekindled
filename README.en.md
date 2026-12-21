@@ -6,6 +6,10 @@ An unofficial mod for *Fire Emblem: Path of Radiance* on Dolphin. It brings wide
 
 **[Download the Windows x64 and Android preview 0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)**
 
+**Source build dev185** fixes Shatter in the full edition. Traded weapons recover on time, and the forecast applies the penalty only to the affected weapon, even when two weapons share a name. Restart the game and load a regular save after updating.
+
+With two weapon uses left in the full mod, Astra can show two extra impact effects on the map. Only three strikes deal damage.
+
 **Source build dev184** fixes the black screen when leaving Skills in battle preparations. This applies to both editions in campaign chapters and Trial Maps. Restart the game and load a regular save after updating.
 
 **Source build dev183** updates Corrosion in Full. On hit, it has a Skill% chance to reduce the equipped weapon’s Might by half, rounded down, up to 6 points. This affects counters immediately and lasts through the target’s next action. It works on natural weapons. Hard and Maniac add enemy Strike tiers from Chapter 23 and a few elite skills in Chapter 28 and the finale. On Maniac, only the central B-rank red dragon gets Ire. Cold boot and load a regular save from before enemy deployment.
@@ -70,7 +74,7 @@ python3 -m venv .venv
 
 For PowerShell, create the environment with `py -3.11 -m venv .venv` and use `.venv\Scripts\python.exe` for the next two commands. The verified environment is macOS with Python 3.11.
 
-The Full verifier reads the image, recreates the dev184 reference in temporary storage and builds Kurthnaga’s ending card from FE09 portrait layers. It writes a new `GFEJ01.ini` only after all checks pass and refuses to overwrite an existing file. Omit `--output GFEJ01.ini` to verify only.
+The Full verifier reads the image, recreates the dev185 reference in temporary storage and builds Kurthnaga’s ending card from FE09 portrait layers. It writes a new `GFEJ01.ini` only after all checks pass and refuses to overwrite an existing file. Omit `--output GFEJ01.ini` to verify only.
 
 Place the file in `GameSettings` in a separate Dolphin user directory. Cold boot the same unmodified GCZ and load a copy of an in-game save. The first OnFrame group applies all 87 base widescreen edits at runtime. The disc image stays unchanged. Keep other images with the same game ID in separate profiles. Generated files contain data from your game and should stay out of Git.
 

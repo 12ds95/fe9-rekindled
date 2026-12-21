@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.fe9rekindled.installer" android:versionCode="18401" android:versionName="0.2-dev184">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.fe9rekindled.installer" android:versionCode="18501" android:versionName="0.2-dev185">
  <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34"/>
  <queries><package android:name="org.dolphinemu.dolphinemu"/></queries>
  <application android:label="苍炎再燃助手" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:icon="@drawable/icon">

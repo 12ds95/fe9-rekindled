@@ -1,4 +1,4 @@
-"""Compile verified dev184 OnFrame operations for both offline installers.
+"""Compile verified dev185 OnFrame operations for both offline installers.
 Keep generated files local. They include changes derived from the supplied game.
 """
 from pathlib import Path
@@ -8,7 +8,7 @@ if not __debug__:
     raise RuntimeError('Use Python without -O or -OO for input validation')
 
 ROM = 'cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816'
-FULL = '1d570f29e7b2896b85efbeda11fbb9308c4474332ace9239ad01fb7931fe8281'
+FULL = 'aaad065370e79e7442c6bae379365451d237ec3e7e9f1439805d91fa58a5879f'
 
 PLUS = 'd4314a7308f29c3e45d39155e060d33aafae6cb453a40aa4d604d3aa3b528e53'
 
@@ -50,7 +50,7 @@ def compile_ops(source, profile, rom, output):
         types[op] += 1
         codes += struct.pack('>BII',op,(a-prev)&0xffffffff,v) + arg
         prev = a
-    assert sum(types.values()) == (296646 if digest == FULL else 34648) and types[3] == (350 if digest == FULL else 1002)
+    assert sum(types.values()) == (296667 if digest == FULL else 34648) and types[3] == (350 if digest == FULL else 1002)
     with output.open('xb') as out:
         out.write(gzip.compress(codes+b'\xff',mtime=0))
     print('direct / guarded / guards from GCZ:', types,output.stat().st_size)

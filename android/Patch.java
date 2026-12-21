@@ -10,7 +10,8 @@ final class Patch {
     static final String ROM="cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816";
     enum Edition {
         PLUS("原版增强","plus.gz","d4314a7308f29c3e45d39155e060d33aafae6cb453a40aa4d604d3aa3b528e53",1352584,34648,1002),
-        FULL("完整改版","full.gz","1d570f29e7b2896b85efbeda11fbb9308c4474332ace9239ad01fb7931fe8281",11558786,296646,350),
+        FULL("完整改版","full.gz","aaad065370e79e7442c6bae379365451d237ec3e7e9f1439805d91fa58a5879f",11559605,296667,350),
+        OLD_184("完整改版 dev184",null,"1d570f29e7b2896b85efbeda11fbb9308c4474332ace9239ad01fb7931fe8281",11558786,296646,350),
         OLD_183("完整改版 dev183",null,"4ffcca4cc24526d998b848035ee4ed26dc4532ab3b9b7ac6f82aa081fe3b0cd0",11558474,296638,350),
         OLD_PLUS_181("原版增强 dev181",null,"0285fccb43ec61db6b84c30779a62d1df3c4541ad2342a6864374c3cd3e03860",1352272,34640,1002),
         OLD_181("完整改版 dev181",null,"d4fdbfb0e4b74a554f5b0031ab79cc5b6a23018fd6ad5b3a08b1b6c4e92e29c8",11536826,296089,347),
@@ -24,7 +25,7 @@ final class Patch {
         OLD_176("完整改版 dev176",null,"8dd300b49fb5b0c949b9793e3985d2adf70b87e7602af4fb016fbcd283b986bf",11493708,294989,345),
         LEGACY_FULL("完整改版 dev175",null,"158e60176f097c2beca2fafa42463629871a243e55535e4fee7016295af4c8a8",11491727,294941,321);
         // Read the old preferences and any interrupted install using their original hashes.
-        String key(){ return this==FULL ? "FULL_184" : this==PLUS ? "PLUS_184" : name(); }
+        String key(){ return this==FULL ? "FULL_185" : this==PLUS ? "PLUS_184" : name(); }
         static Edition stored(String key){
             if ("FULL".equals(key)) return LEGACY_FULL;
             if ("FULL_176".equals(key)) return OLD_176;
@@ -37,7 +38,8 @@ final class Patch {
             if ("FULL_181".equals(key)) return OLD_181;
             if ("FULL_182".equals(key)) return OLD_182;
             if ("FULL_183".equals(key)) return OLD_183;
-            if ("FULL_184".equals(key)) return FULL;
+            if ("FULL_184".equals(key)) return OLD_184;
+            if ("FULL_185".equals(key)) return FULL;
             if ("PLUS_181".equals(key)) return OLD_PLUS_181;
             if ("PLUS_184".equals(key)) return PLUS;
             return valueOf(key);

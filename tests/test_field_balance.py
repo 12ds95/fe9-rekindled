@@ -77,7 +77,7 @@ class FieldBalance(unittest.TestCase):
         for index, val in args:
             u.reg_write(reg(index), val)
         u.reg_write(p.UC_PPC_REG_LR, END)
-        u.emu_start(start, stop, count=2000)
+        u.emu_start(start, stop, count=6000)
         self.assertEqual(u.reg_read(p.UC_PPC_REG_PC), stop)
         return u.reg_read(reg(3))
 
@@ -158,6 +158,21 @@ class FieldBalance(unittest.TestCase):
         self.call(f.PLAYER_SETTLE, SETTLE)
         self.assertEqual(self.might(), 11)
 
+    def test_forecast_reads_existing_tag_without_allocating_a_slot(self):
+        self.power = 5
+        self.hit()
+        self.assertEqual(self.might(), 3)
+        # Native selection uses 0xff until attack confirmation.
+        self.put(TARGET + 0x294, 0xFF)
+        self.assertEqual(self.might(), 3)
+        self.put(TARGET + 0x28A, 0, 2)
+        self.assertEqual(self.might(), 5)
+        self.put(TARGET + 0x28A, f.TAG | 23, 2)
+        self.assertEqual(self.might(), 5)
+        self.hit()
+        self.assertEqual(self.rolls, [21])
+        self.assertEqual(self.get(TARGET + 0x28A, 2), f.TAG | 23)
+
     def test_dragon(self):
         self.power = 10
         self.put(ITEM+14, 69, 2)
@@ -197,6 +212,84 @@ class FieldBalance(unittest.TestCase):
         self.assertEqual(self.get(dst+6, 2), f.TAG | 22)
         self.call(0x8001BE48, 0x8001BE4C, (3, dst), (4, RAW))
         self.assertEqual(self.get(dst+6, 2), 0)
+
+    def exchange(self, transfer, second_proc):
+        target = TARGET
+        owner = s.UNIT_POOL + 21 * s.UNIT_STRIDE
+        other = owner + s.UNIT_STRIDE
+        self.put(owner + 0x198, 22)
+        self.put(other + 0x198, 23)
+
+        def copy(dst, src):
+            self.call(0x8001BCA8, END, (3, dst), (4, src))
+            self.assertEqual(self.get(dst, 6), self.get(src, 6))
+
+        def move(dst, src):
+            copy(dst, src)
+            self.call(0x8001CAF0, END, (3, src))
+            self.assertEqual(self.get(src, 8), 0)
+
+        def equip(src):
+            for battle in (target + 0x284, target + 0x28C):
+                copy(battle, src)
+
+        def sync_status(dst, src):
+            self.put(dst + f.STATUS, self.get(src + f.STATUS))
+
+        first, second = owner + 0x1CC, owner + 0x1D4
+        copy(first, target + 0x284)
+        copy(second, first)
+        self.hit()
+        copy(first, target + 0x28C)
+        sync_status(owner, target)
+        self.assertEqual(self.might(), 6)
+        self.assertEqual(self.get(first + 6, 2), f.TAG | 22)
+        if transfer:
+            move(other + 0x1CC, first)
+        equip(second)
+        self.assertEqual(self.might(), 11)
+        self.call(0x800F9924, END, (3, owner), (0, 1))
+        self.assertEqual(self.get(owner + f.STATUS), 0)
+        if transfer:
+            self.assertEqual(self.get(other + 0x1D2, 2), 0)
+            move(first, other + 0x1CC)
+        sync_status(target, owner)
+        equip(first)
+        self.assertEqual(self.might(), 11)
+        equip(second)
+        if second_proc:
+            self.hit()
+            copy(second, target + 0x28C)
+            sync_status(owner, target)
+            self.assertEqual(self.might(), 6)
+        equip(first)
+        self.assertEqual(self.might(), 11)
+        return self.get(first + 6, 2), self.might()
+
+    def test_expiry_after_trade_and_new_proc(self):
+        self.assertEqual(self.exchange(True, True), (0, 11))
+
+    def test_expiry_only_touches_owner_weapons_and_convoy(self):
+        owner = s.UNIT_POOL + 21 * s.UNIT_STRIDE
+        self.put(owner + 0x198, 22)
+        self.put(owner + f.STATUS, f.DELAY | f.HIGH | 3)
+        locations = [s.UNIT_POOL + 0x1D2, s.ARMY - s.UNIT_STRIDE + 0x1EA,
+                     0x8031E172, 0x8031E172 + 199 * 8]
+        controls = {owner + 0x1D2: f.TAG | 23, owner + 0x1DA: 0xA316,
+                    owner + 0x1F2: f.TAG | 22, 0x8031E17A: f.TAG | 23,
+                    0x8031E172 + 200 * 8: f.TAG | 22}
+        for slot in locations:
+            self.put(slot - 2, 0x1780, 2)
+            self.put(slot, f.TAG | 22, 2)
+        for slot, val in controls.items():
+            self.put(slot, val, 2)
+        for status, tag in ((f.HIGH | 3, f.TAG | 22), (f.HIGH | 1, 0)):
+            self.call(0x800F9924, END, (3, owner), (0, 1))
+            self.assertEqual(self.get(owner + f.STATUS), status)
+            for slot in locations:
+                self.assertEqual(self.get(slot - 2, 4), 0x17800000 | tag)
+            for slot, val in controls.items():
+                self.assertEqual(self.get(slot, 2), val)
 
     def test_help(self):
         self.put(RAW+0x18, 52)

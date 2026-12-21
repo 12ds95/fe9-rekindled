@@ -187,9 +187,14 @@ def build(labels):
         c.cmp(8, item)
         c.j(EQ, 'natural')
     c.lbz(8, 4, 0x294)
+    # The forecast copies the equipped weapon before assigning its slot.
+    # Read an existing tag there, but only real slots can receive a new one.
+    c.cmp(8, 0xFF)
+    c.j(EQ, 'check_tag')
     c.cmp(8, 4)
     c.j(GE, 'matched')
     c.li(5, 2)
+    c.label('check_tag')
     c.andi(9, 9, SLOTS)
     c.j(EQ, 'matched')
     c.lbz(8, 4, 0x198)
@@ -312,15 +317,33 @@ def build(labels):
     c.label('expire')
     c.andi(0, 7, SLOTS | NATURAL)
     c.j(EQ, 'done')
+    # The original weapon can be in any other unit's inventory or the
+    # convoy when this action ends. Clear only this owner's exact tag.
+    # Keep tags during the counterattack delay and while merely trading.
+    c.andi(0, 7, SLOTS)
     c.andi(7, 7, HIGH | 1)
+    c.cmp(0, 0)
+    c.j(EQ, 'settle')
     owner(5)
     c.li(9, 0)
-    for offset in slots:
-        c.lhz(0, 5, offset)
-        c.cmpw(0, 8)
-        c.j(NE, f'next_{offset}')
-        c.d(44, 9, 5, offset)
-        c.label(f'next_{offset}')
+    from laguz_strike import UNIT_POOL, UNIT_STRIDE, ARMY
+    assert UNIT_POOL + 159 * UNIT_STRIDE == ARMY
+    for name, start, count, stride, offsets in (
+        ('units', UNIT_POOL, 159, UNIT_STRIDE, slots),
+        ('convoy', 0x8031E16C, 200, 8, (6,)),
+    ):
+        c.load_address(10, start)
+        c.li(11, count)
+        c.label(name)
+        for offset in offsets:
+            c.lhz(0, 10, offset)
+            c.cmpw(0, 8)
+            c.j(NE, f'next_{offset}')
+            c.d(44, 9, 10, offset)
+            c.label(f'next_{offset}')
+        c.addi(10, 10, stride)
+        c.d(13, 11, 11, -1)
+        c.j(NE, name)
     c.label('settle')
     c.stb(7, 5, STATUS)
     c.label('done')
