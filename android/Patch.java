@@ -9,12 +9,14 @@ import java.util.zip.*;
 final class Patch {
     static final String ROM="cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816";
     enum Edition {
-        PLUS("原版增强","plus.gz","0168df17627a5b1a05d7f52df5852fb4fcb9a6993fa64c6bb29bfc942500fab0",1433977,36735,1002),
-        FULL("完整改版","full.gz","b1f1a7b57426696ec2b1fb36430dda97f7d09bc2e7c14c6e1d1b3af7fa2a989c",11659679,299233,350),
+        PLUS("原版增强","plus.gz","77c972a7a2be130ab6564ddcdc23150debff4f51fcc8ec062f402875012b93cd",5734330,146998,1061),
+        FULL("完整改版","full.gz","9b67eac980a985236b39f4ff027740a839b758284f0135290d17a005e91411a3",15960259,409502,409),
         OLD_186("完整改版 dev186",null,"6e8b947c389f52ec610ea1400a14ec5cddc980ddfd3cd5939d233f61bf74bd9b",11565923,296829,350),
         OLD_PLUS_184("原版增强 dev184",null,"d4314a7308f29c3e45d39155e060d33aafae6cb453a40aa4d604d3aa3b528e53",1352584,34648,1002),
         OLD_187("完整改版 dev187",null,"fde0aedf59ff0470d0fd3e7381efe47a1dd2522a22f8ed5264c33efaae67acf5",11647472,298920,350),
         OLD_PLUS_187("原版增强 dev187",null,"16ca365e8e336ecf152de3eb0c602269434ad5acbe8ec2bb8fdf1d6e7b1d63fb",1433665,36727,1002),
+        OLD_189("完整改版 dev189",null,"b1f1a7b57426696ec2b1fb36430dda97f7d09bc2e7c14c6e1d1b3af7fa2a989c",11659679,299233,350),
+        OLD_PLUS_189("原版增强 dev189",null,"0168df17627a5b1a05d7f52df5852fb4fcb9a6993fa64c6bb29bfc942500fab0",1433977,36735,1002),
         OLD_PLUS_188("原版增强 dev188",null,"a030b6d406db46a530d1835d3fc5e9a991480fdba70ceff5f98a5524e5b2b05b",1433977,36735,1002),
         OLD_188("完整改版 dev188",null,"4c2bd52a19efebd5bbfa231e8e199f67a0270411d46930f80c4e3e447a786833",11659289,299223,350),
         OLD_185("完整改版 dev185",null,"aaad065370e79e7442c6bae379365451d237ec3e7e9f1439805d91fa58a5879f",11559605,296667,350),
@@ -32,7 +34,7 @@ final class Patch {
         OLD_176("完整改版 dev176",null,"8dd300b49fb5b0c949b9793e3985d2adf70b87e7602af4fb016fbcd283b986bf",11493708,294989,345),
         LEGACY_FULL("完整改版 dev175",null,"158e60176f097c2beca2fafa42463629871a243e55535e4fee7016295af4c8a8",11491727,294941,321);
         // Read the old preferences and any interrupted install using their original hashes.
-        String key(){ return this==FULL ? "FULL_189" : this==PLUS ? "PLUS_189" : name(); }
+        String key(){ return this==FULL ? "FULL_189_CN1" : this==PLUS ? "PLUS_189_CN1" : name(); }
         static Edition stored(String key){
             if ("FULL".equals(key)) return LEGACY_FULL;
             if ("FULL_176".equals(key)) return OLD_176;
@@ -49,13 +51,15 @@ final class Patch {
             if ("FULL_184".equals(key)) return OLD_184;
             if ("FULL_186".equals(key)) return OLD_186;
             if ("FULL_187".equals(key)) return OLD_187;
+            if ("FULL_189".equals(key)) return OLD_189;
             if ("FULL_188".equals(key)) return OLD_188;
-            if ("FULL_189".equals(key)) return FULL;
+            if ("FULL_189_CN1".equals(key)) return FULL;
             if ("PLUS_181".equals(key)) return OLD_PLUS_181;
             if ("PLUS_184".equals(key)) return OLD_PLUS_184;
             if ("PLUS_187".equals(key)) return OLD_PLUS_187;
+            if ("PLUS_189".equals(key)) return OLD_PLUS_189;
             if ("PLUS_188".equals(key)) return OLD_PLUS_188;
-            if ("PLUS_189".equals(key)) return PLUS;
+            if ("PLUS_189_CN1".equals(key)) return PLUS;
             return valueOf(key);
         }
         final String title,asset,hash;

@@ -26,6 +26,7 @@ def check_full_profile(text):
         rows = definitions[common] + definitions[mode]
         image = {int(s[:10], 16): int(s.split(":")[2], 16) for s in rows}
         assert len(image) == len(rows)
+        base = (image[0x800039F4] & 65535) << 16 | (image[0x800039F8] & 65535)
         crc = checksum(image.get(a, a ^ TAG_XOR) for a in range(base, END, 4))
         assert image[0x80004EE4] == 0x3CE00000 | (crc >> 16)
         assert image[0x80004EE8] == 0x60E70000 | (crc & 65535)

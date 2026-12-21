@@ -19,6 +19,7 @@ PRESETS = {
 }
 ENABLED, DISABLED = 'OnFrame_Enabled', 'OnFrame_Disabled'
 HEADER = re.compile(r'(?m)^[ \t]*\[([^\]\r\n]+)\][ \t]*(?:[#;][^\r\n]*)?(?:\r?\n|\Z)')
+HD_KEYS = '$FE09 - Original UI keys for HD'
 INHERIT = '跟随全局'
 
 
@@ -83,7 +84,28 @@ class Profile:
                 if not block.endswith('\n'):
                     block += self.nl
                 block += f'{key} = {value}' + self.nl
-        return self.replace({name: block})
+        result = self.replace({name: block})
+        if 'HiresTextures' in values:
+            return Profile(result).sync_keys()
+        return result
+
+    def sync_keys(self):
+        # A translated TPL hashes differently. Keep original keys for 4x PNGs.
+        if HD_KEYS not in self.names('OnFrame') or not self.names(ENABLED):
+            return self.data
+        self.check_switches()
+        hd = self.get('Video_Settings', 'HiresTextures').casefold() in ('true', '1')
+        changes = {}
+        for section in (ENABLED, DISABLED):
+            block = self.section(section, full=True)
+            if HD_KEYS in self.names(section):
+                if hd and section == ENABLED:
+                    continue
+                changes[section] = ''.join(line for line in block.splitlines(True)
+                                           if line.strip() != HD_KEYS)
+            elif hd and section == ENABLED:
+                changes[section] = block.rstrip('\r\n') + self.nl + HD_KEYS + self.nl
+        return self.replace(changes)
 
     def names(self, section):
         return re.findall(r'(?m)^[ \t]*(\$[^\r\n]+)', self.section(section))
@@ -109,7 +131,8 @@ class Profile:
         if (self.section('OnFrame').replace('\r\n', '\n') !=
                 saved.section('OnFrame').replace('\r\n', '\n')):
             raise ValueError('上次记录的补丁定义与当前版本不同，无法恢复。')
-        return self.replace({name: saved.section(name, full=True) for name in (ENABLED, DISABLED)})
+        restored = self.replace({name: saved.section(name, full=True) for name in (ENABLED, DISABLED)})
+        return Profile(restored).sync_keys()
 
     def summary(self):
         def flag(section, key, yes='开', no='关'):

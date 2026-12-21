@@ -22,7 +22,9 @@ class Check {
         if (Patch.Edition.stored("PLUS_184")!=Patch.Edition.OLD_PLUS_184) throw new AssertionError("dev184 Plus preference");
         if (Patch.Edition.stored("FULL_187")!=Patch.Edition.OLD_187) throw new AssertionError("dev187 Full preference");
         if (Patch.Edition.stored("PLUS_187")!=Patch.Edition.OLD_PLUS_187) throw new AssertionError("dev187 Plus preference");
+        if (Patch.Edition.stored("FULL_189")!=Patch.Edition.OLD_189) throw new AssertionError("dev189 full preference");
         if (Patch.Edition.stored("FULL_188")!=Patch.Edition.OLD_188) throw new AssertionError("dev188 Full preference");
+        if (Patch.Edition.stored("PLUS_189")!=Patch.Edition.OLD_PLUS_189) throw new AssertionError("dev189 plus preference");
         if (Patch.Edition.stored("PLUS_188")!=Patch.Edition.OLD_PLUS_188) throw new AssertionError("dev188 Plus preference");
         if (Patch.Edition.stored("FULL_185")!=Patch.Edition.OLD_185) throw new AssertionError("dev185 Full preference");
         if (Patch.Edition.stored("FULL_184")!=Patch.Edition.OLD_184) throw new AssertionError("dev184 Full preference");

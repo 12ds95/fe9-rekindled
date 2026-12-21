@@ -10,9 +10,10 @@ SOURCE=$(cd .. && pwd)
 mkdir -p "$(dirname "$WORK")"
 mkdir "$WORK"
 mkdir "$WORK/ops"
-python3 -IB "$SOURCE/verify.py" --rom "$ROM" --output "$WORK/full.ini"
+python3 -IB "$SOURCE/verify.py" --rom "$ROM" --output "$WORK/base-full.ini"
 python3 -IB build_vanilla_plus.py --rom "$ROM" --out "$WORK/vanilla"
-cp "$WORK/vanilla/GFEJ01.ini" "$WORK/plus.ini"
+FE9_ROM="$ROM" python3 -IB native_ui.py "$WORK/base-full.ini" "$WORK/full.ini"
+FE9_ROM="$ROM" python3 -IB native_ui.py "$WORK/vanilla/GFEJ01.ini" "$WORK/plus.ini"
 for ed in plus full; do
     python3 -IB ../android/compile_patch.py "$SOURCE" "$WORK/$ed.ini" "$ROM" "$WORK/ops/$ed.gz"
 done

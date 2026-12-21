@@ -13,6 +13,14 @@ export WORK="$PWD/build/installers"
 sh tools/build_installer_recipes.sh
 ~~~
 
+### dev189-cn1 原生中文界面
+
+两档最终配置都包含 132 项原生界面纹理汉化与 14 个物品通知片段。使用下方说明中的 plus.ini 或 full.ini。单独运行 verify.py 生成的 base-full.ini 和 vanilla 目录中的配置是中间文件，尚未应用 tools/native_ui.py。安装后冷启动并从普通存档继续，旧即时档会还原旧代码。安装助手仍可识别 dev189 的旧配置。
+
+正常安装无需自定义纹理。已有配套中文高清材质的用户如需使用原始纹理键，开启高清纹理时还需启用 OnFrame 组「FE09 - Original UI keys for HD」，关闭高清时同步取消该组。切换后重新启动游戏。安装包不含高清贴图。
+
+The two final profiles include native Chinese UI labels and item messages. Use the final output of build_installer_recipes.sh and cold boot with an ordinary save. No external textures are required. Enable the “Original UI keys for HD” group only with matching Chinese HD textures.
+
 只需配置时直接使用生成的 plus.ini 或 full.ini，选一个重命名为 GFEJ01.ini。两份配置各自包含基础宽屏。不要合并两个文件。
 
 For the Windows x64 self-contained executable, run the core checks and publish with the .NET 10 SDK. The output goes to $WORK/windows. A successful cross-build does not validate Windows UI or Dolphin behavior.

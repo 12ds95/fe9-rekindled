@@ -15,6 +15,9 @@ MODES = tuple('$FE09 - Black dragon recruitment ' + state for state in ('OFF', '
 PLUS = ('$FE09 Plus - payload', '$FE09 Plus - tables', '$FE09 Plus - stage')
 BLINK = ('$FE09 - Marcia blink ON', '$FE09 - Marcia blink OFF')
 END = 0x817E6440
+UI_SIZE = 0x70000
+HD = '$FE09 - Original UI keys for HD'
+UI_SITES = {0x8006E0A4, 0x8006E1B4}
 CACHE = (0x816B6000, 0x816C4000)
 TAG = 0x4C475A31
 ROW = re.compile(r'0x([A-Fa-f0-9]{8}):dword:(0x[A-Fa-f0-9]{8})(?::(0x[A-Fa-f0-9]{8}))?')
@@ -47,6 +50,14 @@ def native(owner, address, value, guard):
         raise ValueError(f'{owner}: unapproved native write at {address:#010x}')
 
 
+def ui_write(addr, value, guard, plus, restore=False):
+    base = (0x816C4000 if plus else 0x81695000) - UI_SIZE
+    hook = 0x48000001 | (base - addr)
+    expected = (0x38030001, hook) if restore else (hook, 0x38030001)
+    if addr not in UI_SITES or (value, guard) != expected:
+        raise ValueError(f'Invalid TPL loader instruction or guard at {addr:#010x}')
+
+
 def table(image, pc, plus=False):
     """Decode lis/ori/li from the actual stage, not the generator's input."""
     hi, lo, count = (image[pc + offset] for offset in (0, 4, 8))
@@ -60,11 +71,17 @@ def table(image, pc, plus=False):
 def activation(image, plus):
     hi, lo = image[0x800039F4], image[0x800039F8]
     base = (hi & 65535) << 16 | (lo & 65535)
-    if (hi >> 16, lo >> 16) != (0x3C80, 0x6084) or base not in (
+    original = base
+    if base == (0x816C4000 if plus else 0x81695000) - UI_SIZE:
+        if plus:
+            original = 0x816C4000
+        else:
+            original = 0x81695000 if image[0x817E3B04] & 65535 in (0x9E00, 0x9F00) else 0x816B6000
+    if (hi >> 16, lo >> 16) != (0x3C80, 0x6084) or original not in (
             (0x816C4000,) if plus else (0x816B6000, 0x81695000)):
         raise ValueError(f'Unknown arena reservation {base:#010x}')
     for addr in image:
-        if addr >= 0x81000000 and (not base <= addr < END - 4 or CACHE[0] <= addr < CACHE[1]):
+        if addr >= 0x81000000 and (not base <= addr < END - 4 or (not plus and CACHE[0] <= addr < CACHE[1])):
             raise ValueError(f'Outside payload or inside writable map cache at {addr:#010x}')
     if plus:
         check = table(image, 0x81700000, True)
@@ -85,7 +102,7 @@ def activation(image, plus):
                   (0x816B6000, 0x81790000): 0x8179A000,
                   (0x81695000, 0x816E9E00): 0x816EC000,
                   (0x81695000, 0x816E9F00): 0x816EC000}
-        limit = limits.get((base, floor), 0)
+        limit = limits.get((original, floor), 0)
         if not limit or items[0] != floor + 8 * (count & 65535) or items[1] != behavior[0]:
             raise ValueError('Invalid Tactical hook table boundaries')
         tables = [('@items', items), ('@behavior', behavior)]
@@ -96,15 +113,20 @@ def activation(image, plus):
         for row in range(start, end, 12):
             dest, old, new = image[row], image[row+4], image[row+8]
             native(owner, dest, new, old)
+            if dest in UI_SITES:
+                ui_write(dest, new, old, plus)
             if dest in seen:
                 raise ValueError(f'{owner}: duplicate hook at {dest:#010x}')
             seen.add(dest)
+    if seen & UI_SITES != (UI_SITES if original != base else set()):
+        raise ValueError('Inconsistent TPL hooks and arena reservation')
     return len(seen)
 
 
 def check_layout(definitions, enabled):
     """Inspect every group, then combine common and each mutually exclusive image."""
     images, live = {}, {}
+    restores = []
     for name, rows in definitions.items():
         owner = re.sub(r'^\$FE09 [0-9.]+-dev\d+ - Runtime dispatcher$', '$FE09 - Runtime dispatcher', name)
         image = {}
@@ -117,6 +139,9 @@ def check_layout(definitions, enabled):
                 raise ValueError(f'{name}: unaligned write at {addr:#010x}')
             if addr < 0x81000000:
                 native(owner, addr, value, guard)
+                if owner == HD:
+                    ui_write(addr, value, guard, COMMON not in definitions, restore=True)
+                    restores.append(addr)
                 if name in enabled and live.setdefault(addr, name) != name:
                     raise ValueError(f'{name} overlaps {live[addr]} at {addr:#010x}')
             elif guard != addr ^ TAG or name not in (COMMON, *MODES, *PLUS):
@@ -127,6 +152,9 @@ def check_layout(definitions, enabled):
                 image[addr] = value
         if image:
             images[name] = image
+
+    if HD in definitions and sorted(restores) != sorted(UI_SITES):
+        raise ValueError('Incomplete or duplicate HD restore group')
 
     def verify(names, plus=False):
         merged = {}

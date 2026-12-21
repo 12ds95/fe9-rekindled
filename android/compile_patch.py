@@ -8,9 +8,9 @@ if not __debug__:
     raise RuntimeError('Use Python without -O or -OO for input validation')
 
 ROM = 'cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816'
-FULL = 'b1f1a7b57426696ec2b1fb36430dda97f7d09bc2e7c14c6e1d1b3af7fa2a989c'
+FULL = '9b67eac980a985236b39f4ff027740a839b758284f0135290d17a005e91411a3'
 
-PLUS = '0168df17627a5b1a05d7f52df5852fb4fcb9a6993fa64c6bb29bfc942500fab0'
+PLUS = '77c972a7a2be130ab6564ddcdc23150debff4f51fcc8ec062f402875012b93cd'
 
 def compile_ops(source, profile, rom, output):
     sys.path.insert(0, str(source / 'tools'))
@@ -50,7 +50,7 @@ def compile_ops(source, profile, rom, output):
         types[op] += 1
         codes += struct.pack('>BII',op,(a-prev)&0xffffffff,v) + arg
         prev = a
-    assert sum(types.values()) == (299233 if digest == FULL else 36735) and types[3] == (350 if digest == FULL else 1002)
+    assert sum(types.values()) == (409502 if digest == FULL else 146998) and types[3] == (409 if digest == FULL else 1061)
     with output.open('xb') as out:
         out.write(gzip.compress(codes+b'\xff',mtime=0))
     print('direct / guarded / guards from GCZ:', types,output.stat().st_size)
