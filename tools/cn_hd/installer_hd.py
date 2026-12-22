@@ -261,10 +261,10 @@ def build(ini, out):
     if (
         not __debug__
         or hashlib.sha256(ini.read_bytes()).hexdigest()
-        != "9b67eac980a985236b39f4ff027740a839b758284f0135290d17a005e91411a3"
+        != "972794871f02b598afe3a4d1914341c106d2be27aef03ddafec6d3a92978ba23"
     ):
         raise ValueError(
-            "Expected dev189-cn1 Full. Revalidate the texture map on profile changes."
+            "Expected dev190 Full. Revalidate the texture map on profile changes."
         )
     gx.open_disc(Path(os.environ["FE9_ROM"]))
     try:

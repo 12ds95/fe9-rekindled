@@ -31,6 +31,7 @@ class TrialRecord(unittest.TestCase):
     def boot(self, plus=False):
         u = self.u = Uc(UC_ARCH_PPC, UC_MODE_32 | UC_MODE_BIG_ENDIAN)
         u.mem_map(0x80000000, 0x01800000)
+        self.changes = []
         self.filename = b'FE9TRIAL-V5' if plus else b'FE9TRIAL-R5'
         code, hooks, prev = record.build(plus)
         for a in hooks:
@@ -89,6 +90,11 @@ class TrialRecord(unittest.TestCase):
             out = 0x80541001
         elif name in ('question', 'start_menu'):
             out = MENU
+        elif name == 'change_form':
+            self.changes.append((a, (self.get(a + 0x1EC) - ITEMS) // 72 + 1))
+            word(u, a + 0x1BC, self.get(a + 0x1BC) ^ 0x200)
+        elif name == 'refresh_band':
+            pass
         elif name == 'place_unit':
             u.mem_write(a + 0x19E, bytes([b, c]))
         elif name == 'sync_model':
@@ -165,6 +171,46 @@ class TrialRecord(unittest.TestCase):
         word(self.u, RESERVE + 0x1A0, 0)
         word(self.u, RESERVE + 0x19C, 0x0102)
         word(self.u, GAME + 0x9C, 0x18041B38)
+
+    def test_exchange_with_reserve_band_and_knight_ring(self):
+        for plus in (False, True):
+            for band in (185, 186):
+                with self.subTest(plus=plus, band=band):
+                    self.card = None
+                    def setup():
+                        self.boot(plus)
+                        for actor in (IKE, RESERVE):
+                            word(self.u, actor + 0x18C, actor + 0x380)
+                            word(self.u, actor + 0x38C, 1)
+                            word(self.u, actor + 0x1BC, 0x100)
+                        word(self.u, RESERVE + 0x1BC, 0x300)
+                        gear(IKE, 71)
+                        gear(RESERVE, band)
+
+                    def gear(actor, iid):
+                        word(self.u, actor + 0x1EC, ITEMS + (iid - 1) * 72)
+                        word(self.u, actor + 0x1F0, 0x01800000)
+
+                    setup()
+                    self.assertEqual(self.enter(91), 0)
+                    gear(IKE, band)
+                    gear(RESERVE, 71)
+                    self.assertEqual(self.save(), 5)  # missing form change
+                    self.assertIsNone(self.card)
+                    word(self.u, IKE + 0x1BC, 0x300)
+                    word(self.u, RESERVE + 0x1BC, 0x100)
+                    self.assertEqual(self.save(), 1)
+                    setup()
+                    self.assertEqual(self.enter(91), 2)
+                    self.assertEqual(self.reply('load'), 2)
+                    self.assertEqual(self.changes, [(IKE, band), (RESERVE, 71)])
+                    self.assertEqual(self.get(IKE + 0x1BC), 0x300)
+                    self.assertEqual(self.get(RESERVE + 0x1BC), 0x100)
+                    self.assertEqual(self.save(), 1)
+                    word(self.u, RESERVE + 0x1BC, 0x300)
+                    self.assertEqual(self.save(), 5)  # Knight Ring cannot cause a shift
+                    word(self.u, RESERVE + 0x1BC, 0x104)
+                    self.assertEqual(self.save(), 5)  # another fixed skill
 
     def test_closed_loop_and_cross_map(self):
         self.assertEqual(self.enter(), 0)

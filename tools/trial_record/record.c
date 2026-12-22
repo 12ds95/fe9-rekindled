@@ -22,6 +22,7 @@ typedef void *ptr;
 #define MEMCARD ((ptr)0x8031ecc0)
 extern ptr alloc(u32), memcpy(ptr, const void *, u32), memset(ptr, int, u32);
 extern void release(ptr), rebuild(ptr), place_unit(ptr, int, int), sync_model(ptr);
+extern void change_form(ptr), refresh_band(ptr);
 extern u32 sally_init(ptr), sally_end(ptr), reader(ptr, ptr);
 extern ptr question(const char *), start_menu(ptr, ptr, int);
 extern int probe(int, ptr, ptr), mount(int, ptr, int, int), result(int), unmount(int);
@@ -76,6 +77,7 @@ typedef struct {
     u32 *original;
     char filename[20];
     u32 assets, fixed;
+    u8 forms[COUNT];
 } Context;
 Context ctx;
 #define S ctx
@@ -192,10 +194,18 @@ static int transfer(Team *t, int op) {
         } else if (op == VALIDATE) {
             if (m->pid != person(u))
                 return 0;
-        } else
-            memcpy(u + 0x1bc, m->skills, 16);
+        }
         if (!gear(m->gear, u + 0x1cc, 8, op))
             return 0;
+        if (op == APPLY) {
+            /* The equipped accessory must be in place before the native
+               job swap. It reads the old class skills and updates the gauge. */
+            if ((U32(u + 0x1bc) ^ (m->skills[2] << 8)) & 0x200)
+                change_form(u);
+            else if (U32(u + 0x1bc) & 0x100)
+                refresh_band(u);
+            memcpy(u + 0x1bc, m->skills, 16);
+        }
     }
     return gear(t->stock, (ptr)0x8031e16c, 200, op);
 }
@@ -236,8 +246,27 @@ static int consistent(Team *t, int initial) {
         Member *m = t->member + i;
         for (int k = 0; k < 8; k++)
             assets += value(m->gear[k]);
+        /* SID 9 belongs to the shifted job. Compare it to the clear's
+           form unless an equipped Demi Band / Laguz Band explains the
+           transition. All other skill bits still follow normal accounting. */
+        int band = 0;
+        for (int k = 4; k < 8; k++) {
+            Item item = m->gear[k];
+            if ((item.flags & 128) && (item.iid == 185 || item.iid == 186))
+                band = 1;
+        }
+        int shifted = (m->skills[2] >> 1) & 1;
+        int form = shifted | (band << 1);
+        if (initial)
+            S.forms[i] = form;
+        else if (form != S.forms[i]) {
+            ptr u = S.actors[i];
+            if ((form ^ S.forms[i]) != 3 || shifted != band ||
+                !(U32(u + 0x1bc) & 0x100) || !P(P(u + 0x18c) + 12))
+                return 0;
+        }
         for (u32 sid = 0; sid < 128; sid++) {
-            if (!(m->skills[(sid >> 3) ^ 3] & (1 << (sid & 7))))
+            if (sid == 9 || !(m->skills[(sid >> 3) ^ 3] & (1 << (sid & 7))))
                 continue;
             u8 iid = sid < (edition == 2 ? 101 : 97) ? U8(0x80004f10 + sid) : 0;
             if (sid == 73 && edition == 2 && U32(0x80004fdc) == 1)

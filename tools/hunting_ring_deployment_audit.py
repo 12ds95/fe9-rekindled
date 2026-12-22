@@ -8,7 +8,7 @@ from fe9_charm_distribution_audit import deployment_fields
 from laguz_transform_lab import rom
 
 
-def inspect(chapters=(10, 11, 19, 24, 25, 26)):
+def inspect(chapters=(10, 11, 19, 24, 25, 26), *, include_common=False):
     disc = Gcz(rom.WIDE)
     result = []
     try:
@@ -16,7 +16,7 @@ def inspect(chapters=(10, 11, 19, 24, 25, 26)):
             if filename not in {f"zmap/bmap{i}/dispos.cmp" for i in chapters}:
                 continue
             for member, b in unpack(disc.read(off, size)).items():
-                if member not in ("dispos_n.bin", "dispos_h.bin", "dispos_m.bin"):
+                if not (include_common and member == "dispos_c.bin") and member not in ("dispos_n.bin", "dispos_h.bin", "dispos_m.bin"):
                     continue
                 total, extent, relocs, nsec = struct.unpack_from(">4I", b)
                 assert total == len(b)

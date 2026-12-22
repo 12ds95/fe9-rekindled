@@ -28,3 +28,5 @@ write_file = 0x8021737c;
 status = 0x802177b8;
 place_unit = 0x8003745c;
 sync_model = 0x8004ff4c;
+change_form = 0x8003b140;
+refresh_band = 0x8009023c;

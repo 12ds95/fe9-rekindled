@@ -117,7 +117,7 @@ internal sealed class Installer : Form
     }
     Installer()
     {
-        Text="苍炎再燃  ·  FE9 Rekindled  0.2-dev189-hd1";
+        Text="苍炎再燃  ·  FE9 Rekindled  0.2-dev190";
         Font=new Font("Microsoft YaHei UI",10);
         AutoScaleMode=AutoScaleMode.Dpi;
         StartPosition=FormStartPosition.CenterScreen;

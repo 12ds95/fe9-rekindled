@@ -29,7 +29,7 @@ python3 -IB verify.py --rom "$ROM"
 FE9_ROM="$ROM" PYTHONPATH="tools:rom:patches" python3 -B -m unittest discover -s benchmarks
 ~~~
 
-`verify.py` 重建的宽屏配置是中间产物。通过安装助手构建脚本加入原生汉化后，dev189-cn1 完整改版有 161 组定义、83 个启用组、405,393 条启用写入，原版增强为 26、25、146,996。完整改版使用 FE09 战绩卡。
+`verify.py` 重建的宽屏配置是中间产物。通过安装助手构建脚本加入原生汉化后，dev190 完整改版有 161 组定义、83 个启用组、405,495 条启用写入，原版增强为 26、25、147,084。完整改版使用 FE09 战绩卡。
 
 复核[第六图的十回合实战](docs/trial-six-run-dev189.md)需要玩家阶段开始时的逐回合单位快照。运行 `benchmarks/trial_wave_acceptance.py` 时按回合顺序传入快照文件，沿用上面的环境变量。战术模型另需本地队伍、地形和配装数据。仓库只提供测试代码和汇总结果，存档及原始快照留在本机。
 

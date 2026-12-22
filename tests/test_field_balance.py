@@ -64,7 +64,9 @@ class FieldBalance(unittest.TestCase):
             cpu.reg_write(reg(3), {s.NATIVE_MIGHT: self.power, 0x8003A218: 21}.get(pc, 1))
             cpu.reg_write(p.UC_PPC_REG_PC, cpu.reg_read(p.UC_PPC_REG_LR))
         for pc in (0x80103538, 0x8003A218, 0x8000CE38, 0x80033358, s.NATIVE_MIGHT):
-            u.hook_add(UC_HOOK_CODE, stub, begin=pc, end=pc)
+            hook = u.hook_add(UC_HOOK_CODE, stub, begin=pc, end=pc)
+            if pc == 0x80103538:
+                self.skill_stub = hook
 
     def put(self, addr, value, n=1):
         self.u.mem_write(addr, value.to_bytes(n, 'big'))
@@ -111,7 +113,101 @@ class FieldBalance(unittest.TestCase):
         self.deploy(f.OPENING[0])
         self.assertEqual(self.get(UNIT+0x1BC, 16), 0)
 
+    def test_campaign_weapon_use(self):
+        """Replay the two issue hooks and native WEXP loop on actual Dispos rows."""
+        self.u.hook_del(self.skill_stub)
+        import ranged_sword_distribution as policy
+        import ranged_swords as swords
+        import ranged_knives as knives
+        from collections import Counter
+        from fe9_boss_audit import DIFFICULTIES
+        disc = policy.Gcz(policy.rom.WIDE)
+        try:
+            paths = {n: (o, s) for n, o, s in policy.files(disc)}
+            data = disc.read(*paths['FE8Data.bin'])
+        finally:
+            disc.f.close()
+        sections, ref, _ = policy.metadata(data)
+        ids = {ref(sections['ItemData'] + 4 + 96*i): i+1 for i in range(189)}
+        chapters = [n.split('/')[1][4:] for n in paths
+                    if n.startswith('zmap/bmap') and n.endswith('/dispos.cmp')]
+        groups = policy.inspect(chapters, include_common=True)['groups']
+        # Common event rows have no difficulty suffix. Replay them with
+        # each actual issue mask, without changing the distribution planner.
+        cases = [(g, mode) for g in groups for mode in DIFFICULTIES
+                 if g['member'][7] in ('c', mode)]
+        self.assertEqual(len(chapters), 44)
+        self.assertEqual(sum(g['member'][7] == 'c' for g in groups), 389)
+        people, jobs = policy.native_profiles()
+        ranks = dict(E=1, D=31, C=71, B=121, A=181, S=251)
+        counts = Counter()
+        for flag in (swords.FLAG, knives.FLAG):
+            word(self.u, flag, 1)
+        word(self.u, 0x80364BE4, ITEM)
+        for iid in range(1, 202):
+            base = ITEM + 72*(iid-1)
+            self.put(base+14, iid, 2)
+            source = swords.SWORDS[iid-195].original_id if 195 <= iid <= 197 else iid
+            if source in (1, 4, 5, 59, 60, 61, 199, 200, 201):
+                knife = source >= 59
+                self.put(base+18, 8 if knife else 0)
+                if not knife:
+                    self.put(base+22, ranks[ref(sections['ItemData']+4+96*(source-1)+20)])
+                self.put(base+24, 20)
+                self.put(base+30, 2 if iid >= 195 else 1)
+                self.put(base+63, 1)
+        for group, mode in cases:
+            ch = int(group['file'].split('/')[1][4:].split('_')[0])
+            self.put(f.GAME+16, ch)
+            self.put(f.GAME+0xA6, DIFFICULTIES.index(mode))
+            for row in group['units']:
+                if row['faction'] != 1 or row['pid'] not in people:
+                    continue
+                pid, default, personal = people[row['pid']]
+                job, base, intrinsic = jobs[row['job'] or default]
+                skills = set(row['skills']) | personal | intrinsic
+                if 'SID_EQUIPKNIFE' not in skills and not any(
+                        s.source in row['items'][:4] for s in swords.SWORDS):
+                    continue
+                self.u.mem_write(UNIT+0x1BC, bytes(88))
+                self.put(PERSON+24, pid, 2)
+                self.put(JOB+56, job, 2)
+                rank = ranks.get((base or '-')[0], 0)
+                self.put(JOB+44, rank)
+                self.put(UNIT+0x20C, rank or int('SID_EQSW' in skills))
+                for sid, name in [(2,'HIGHER'), (6,'BOSS'), (34,'EQUIPKNIFE'), (36,'EQSW'), (92,'IMMORTAL')]:
+                    if 'SID_'+name in skills:
+                        a = UNIT+0x1BC+4*(sid//32)
+                        self.put(a, self.get(a,4) | 1 << (sid%32), 4)
+                self.u.mem_write(RAW+8, bytes([row['deployment_flags'], 1, row['level'],
+                                               *row['spawn_xy'], *row['destination_xy']]))
+                for i, item in enumerate(row['items']):
+                    if item:
+                        addr = UNIT+0x1CC+i*8
+                        word(self.u, addr, ITEM+72*(ids[item]-1))
+                        self.put(addr+5, 64 if i in row['native_drop_slots'] else 0)
+                args = (28, UNIT), (29, RAW)
+                self.call(swords.DEPLOY, END, *args)
+                self.call(knives.DEPLOY, knives.NATIVE_SETUP, *args)
+                issued = [self.get(UNIT+0x1CC+i*8,4) for i in range(4)]
+                for item in issued:
+                    if not item or self.get(item+14,2) < 195:
+                        continue
+                    iid = self.get(item+14,2)
+                    counts[group['member'][7] == 'c', iid] += 1
+                    if iid <= 197:
+                        self.assertTrue(row['deployment_flags'] & 1)
+                        self.call(0x8003E20C, 0x8003E348, *args)
+                    self.assertEqual(self.call(knives.NATIVE_USABLE, END,
+                                               (3, UNIT), (4, item)), 1, (group['group'], row, iid))
+        self.assertEqual(counts, {
+            (False, 195): 14, (False, 196): 51, (False, 197): 15,
+            (False, 199): 8, (False, 200): 10, (False, 201): 9,
+            (True, 195): 3, (True, 196): 1,
+        })
+
     def test_trial_deployment(self):
+        self.u.hook_del(self.skill_stub)
         import trial_balance as t
         import ranged_swords as swords
         calls = []
@@ -131,9 +227,10 @@ class FieldBalance(unittest.TestCase):
             self.put(PERSON+24, pid, 2)
             self.put(JOB+56, job, 2)
             self.u.mem_write(RAW+92, bytes(pos))
-            for diff, flag, army, switches, drop in (
-                    (0,8,1,1,0), (1,8,1,1,0), (2,8,1,1,0),
-                    (2,0,1,1,0), (2,8,0,1,0), (2,8,1,0,0), (2,8,1,1,64)):
+            for diff, flag, army, switches, drop, rank in (
+                    (0,8,1,1,0,71), (1,8,1,1,0,71), (2,8,1,1,0,71),
+                    (2,0,1,1,0,71), (2,8,0,1,0,71), (2,8,1,0,0,71), (2,8,1,1,64,71),
+                    (2,8,1,1,0,0), (2,8,1,1,0,251), (2,8,1,1,0,1)):
                 self.put(f.GAME+0xA6, diff)
                 self.put(f.GAME+0x9F, flag)
                 word(self.u, swords.FLAG, switches)
@@ -145,10 +242,18 @@ class FieldBalance(unittest.TestCase):
                 weapon = ITEM + (max(old,1)-1)*72
                 word(self.u, UNIT+0x1CC, weapon)
                 self.put(UNIT+0x1D1, 128+drop)
+                ranks = bytearray(range(71, 79))
                 if old:
+                    kind = {4:0, 5:0, 23:1, 36:2}[old]
+                    need = 31 if new == 196 else 181
+                    ranks[kind] = rank
+                    self.put(weapon+18, kind)
+                    self.put(ITEM+(new-1)*72+18, kind)
+                    self.put(ITEM+(new-1)*72+22, need)
                     self.put(weapon+14, old, 2)
                     self.put(ITEM+(new-1)*72+14, new, 2)
                     self.put(ITEM+(new-1)*72+24, 18)
+                self.u.mem_write(UNIT+0x20C, bytes(ranks))
                 calls.clear()
                 self.call(t.SITE, t.SITE+4, (3, UNIT), (4, decoded), (30, RAW), (31, UNIT))
                 use = bool(flag and army and diff)
@@ -160,11 +265,19 @@ class FieldBalance(unittest.TestCase):
                 learned = match and skill and (job < 90 or switches)
                 bits = sum(self.get(UNIT+0x1BC+i*4,4) << (32*i) for i in range(4))
                 self.assertEqual(bits, (1 << skill) if learned else 0)
-                changed = match and new and not drop and (new < 195 or switches)
+                changed = match and new and rank and not drop and (new < 195 or switches)
+                if changed:
+                    ranks[kind] = max(rank, need)
+                self.assertEqual(self.u.mem_read(UNIT+0x20C, 8), ranks)
                 self.assertEqual(self.get(UNIT+0x1CC,4), ITEM+(new-1)*72 if changed else weapon)
                 self.assertEqual(self.get(UNIT+0x1D1), 128+drop)
                 if changed:
                     self.assertEqual(self.get(UNIT+0x1D0), 18)
+                    item = self.get(UNIT+0x1CC,4)
+                    self.put(JOB+44+kind, 71)
+                    self.put(item+63, 1)
+                    word(self.u, UNIT+0x1BC, 4)  # SID_HIGHER allows A-rank weapons.
+                    self.assertEqual(self.call(0x80091900, END, (3, UNIT), (4, item)), 1)
                 self.assertEqual(self.u.mem_read(RAW+92,4), bytes(pos))
 
         # Both western groups are reused on turn 9. Only change the private

@@ -6,6 +6,8 @@ An unofficial mod for *Fire Emblem: Path of Radiance* on Dolphin. It brings wide
 
 **[Download the Windows x64 and Android preview 0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)**
 
+**Source build dev190** fixes Trial Map saves after trading or changing transformation bands in both editions. In Full, enemies now have the proficiency needed for upgraded Trial Map weapons. Restart the game and load a regular cleared save. [Regression report in Chinese](docs/trial-record-weapons-dev190.md)
+
 **Source build dev189** shortens the save command to 「版面记录」 in both editions. On Maniac in Full, Trial Map 6 keeps its opening skills and ranged swords. Opening units and reinforcements of Sages return to native levels. Western wyvern reinforcements gain one level. One Swordmaster in each wave carries a Tempest Blade. [Balance tests in Chinese](docs/trial-balance-dev189.md)
 
 **Source build dev188** renames the save command to 「附加版面记录」 in both editions. Existing records still work. Full uses the clear file’s difficulty for Trial Maps. Normal keeps its previous enemies. Hard and Maniac adjust equipment, levels, skills, masteries and Strike ranks to account for reinforcement waves. [Balance and tests in Chinese](docs/trial-balance-dev188.md)
@@ -80,7 +82,7 @@ python3 -m venv .venv
 
 For PowerShell, create the environment with `py -3.11 -m venv .venv` and use `.venv\Scripts\python.exe` for the next two commands. The verified environment is macOS with Python 3.11.
 
-The Full verifier reads the image, recreates the dev189 reference in temporary storage and builds Kurthnaga’s ending card from FE09 portrait layers. It writes a new `GFEJ01.ini` only after all checks pass and refuses to overwrite an existing file. Omit `--output GFEJ01.ini` to verify only.
+The Full verifier reads the image, recreates the dev190 reference in temporary storage and builds Kurthnaga’s ending card from FE09 portrait layers. It writes a new `GFEJ01.ini` only after all checks pass and refuses to overwrite an existing file. Omit `--output GFEJ01.ini` to verify only.
 
 Place the file in `GameSettings` in a separate Dolphin user directory. Cold boot the same unmodified GCZ and load a copy of an in-game save. The first OnFrame group applies all 87 base widescreen edits at runtime. The disc image stays unchanged. Keep other images with the same game ID in separate profiles. Generated files contain data from your game and should stay out of Git.
 
