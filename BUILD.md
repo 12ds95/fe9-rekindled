@@ -13,6 +13,16 @@ export WORK="$PWD/build/installers"
 sh tools/build_installer_recipes.sh
 ~~~
 
+### dev189-hd1 可选高清补充
+
+构建脚本还会用已验证的 full.ini 和 GCZ 生成 `ops/hd.gz`，内含 66 项改版纹理的映射、颜色参数与程序生成层。构建机无需高清包。用户生成时由本地 PNG 提供底图，助手不分发玩家的材质。变更改版配置需重新核对纹理键、源图与图集布局，再更新工具内的摘要及测试基准。
+
+Run the Java and C# pixel tests with a JDK and .NET 10. The fixture covers absent donors, existing targets, occupied skill cells and 2× through 4× inputs. It does not exercise the OS file pickers or image codecs.
+
+~~~sh
+sh tests/hd_installer/check.sh "$WORK/ops/hd.gz"
+~~~
+
 ### dev189-cn1 原生中文界面
 
 两档最终配置都包含 132 项原生界面纹理汉化与 14 个物品通知片段。使用下方说明中的 plus.ini 或 full.ini。单独运行 verify.py 生成的 base-full.ini 和 vanilla 目录中的配置是中间文件，尚未应用 tools/native_ui.py。安装后冷启动并从普通存档继续，旧即时档会还原旧代码。安装助手仍可识别 dev189 的旧配置。
@@ -37,7 +47,7 @@ export KEYSTORE="/absolute/path/your-signing-key.jks"
 RECIPES="$WORK/ops" sh android/build.sh
 ~~~
 
-核对两个最终包内的补丁数据。不同签名、编译器和构建路径可能改变文件摘要。This check compares both embedded recipes to the rebuild. It does not compare signatures or require bit-identical executables.
+核对两个最终包内的补丁数据。不同签名、编译器和构建路径可能改变文件摘要。This check compares all three embedded resources to the rebuild. It does not compare signatures or require bit-identical executables.
 
 ~~~sh
 python3 tools/check_installer_packages.py "$WORK/ops" "$WORK"/windows/*.exe "$WORK"/*.apk

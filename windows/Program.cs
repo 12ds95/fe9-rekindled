@@ -89,6 +89,20 @@ internal sealed class Installer : Form
         catch(Exception e){Error(e);}
         finally{busy=false;layout.Enabled=true;}
     }
+    async Task GenerateHd()
+    {
+        if(busy)return;
+        try{
+            RequireClosed();
+            string folder=user.Text;
+            if(!Confirm("仅适用于已装完整改版和自备 PNG 高清包。将单独生成改版纹理，不覆盖已有贴图。请先退出 Dolphin。\n"+folder))return;
+            busy=true;layout.Enabled=false;
+            result.ForeColor=Accent;result.Text="正在匹配本地高清包并生成改版纹理…";
+            result.Text=await Task.Run(()=>HdFolder.Generate(folder,RequireClosed));
+        }
+        catch(Exception e){Error(e);}
+        finally{busy=false;layout.Enabled=true;}
+    }
     void OpenGame()
     {
         try{
@@ -103,13 +117,13 @@ internal sealed class Installer : Form
     }
     Installer()
     {
-        Text="苍炎再燃  ·  FE9 Rekindled  0.2";
+        Text="苍炎再燃  ·  FE9 Rekindled  0.2-dev189-hd1";
         Font=new Font("Microsoft YaHei UI",10);
         AutoScaleMode=AutoScaleMode.Dpi;
         StartPosition=FormStartPosition.CenterScreen;
         BackColor=Color.FromArgb(246,249,251);
         ForeColor=Color.FromArgb(17,41,66);
-        ClientSize=new(740,610);MinimumSize=new(550,420);
+        ClientSize=new(780,718);MinimumSize=new(550,420);
         AutoScroll=true;
         Controls.Add(layout);
         layout.ColumnStyles.Add(new(SizeType.Percent,100));
@@ -135,6 +149,12 @@ internal sealed class Installer : Form
         Row(Note("原版增强保留原作玩法。完整改版加入技能、角色等改动。同 ID 的游戏共用配置。"));
         var buttons=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Fill,Margin=new(0,12,0,6)};
         buttons.Controls.AddRange([install,restore,launch]);Row(buttons);Row(result);
+        var hd=ActionButton("生成改版高清补充（可选）");
+        hd.Click+=async (_,_)=>await GenerateHd();
+        hd.Enabled=full.Checked;
+        full.CheckedChanged+=(_,_)=>hd.Enabled=full.Checked;
+        Row(hd);
+        Row(Note("自备 2–4× PNG 包。仅写入 Load\\Textures\\GFEJ01 下的 FE9-Rekindled-HD，移出该文件夹即可停用。"));
         install.Click+=async (_,_)=>await Apply(false);
         restore.Click+=async (_,_)=>await Apply(true);
         launch.Click+=(_,_)=>OpenGame();

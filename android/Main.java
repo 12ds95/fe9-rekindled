@@ -26,7 +26,7 @@ public final class Main extends Activity {
     private SharedPreferences prefs;
     private ContentResolver cr;
     private TextView status;
-    private Button game,dir,install,open,restore;
+    private Button game,dir,install,open,restore,hd;
     private boolean busy,valid;
     private RadioButton plus,full;
     private TextView version;
@@ -93,6 +93,7 @@ public final class Main extends Activity {
         plus.setEnabled(!busy);full.setEnabled(!busy);
         install.setText(!ours?"安装"+selected().title:current.equals(selected().key())?
             "重新校验"+selected().title:"切换到"+selected().title);
+        hd.setEnabled(valid&&!busy&&ours&&full.isChecked()&&current.equals(Edition.FULL.key()));
         restore.setVisibility(ours?View.VISIBLE:View.GONE);
         for(Button b:new Button[]{game,dir,install,restore,open}){
             boolean enabled=valid&&!busy&&(b!=install||(g&&d));
@@ -106,7 +107,7 @@ public final class Main extends Activity {
         ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xfff7f9fc);
         column=new LinearLayout(this);column.setOrientation(LinearLayout.VERTICAL);
         column.setPadding(dp(22),dp(22),dp(22),dp(28));scroll.addView(column);setContentView(scroll);
-        label("FE9   /   REKINDLED      +      dev189",13,TEAL,true);
+        label("FE9   /   REKINDLED      +      dev189-hd1",13,TEAL,true);
         label("苍炎再燃",30,INK,true);
         version=label("官方 Dolphin · 正在检查",14,INK,true);
         RadioGroup editions=new RadioGroup(this);
@@ -125,6 +126,8 @@ public final class Main extends Activity {
         dir=button("",false,()->choose(2));
         label("从左上角菜单进入 Dolphin Emulator → GameSettings，再点「使用此文件夹」。",13,SOFT,false);
         install=button("",true,this::startInstall);
+        hd=button("生成改版高清补充（可选）",false,()->choose(3));
+        label("先装完整改版、停止模拟。已有 2–4× PNG 包时，选择 Dolphin Emulator → Load → Textures → GFEJ01。仅写入独立的 FE9-Rekindled-HD，移出该目录即可停用。",13,SOFT,false);
         status=label("",15,TEAL,true);status.setPadding(0,dp(14),0,dp(6));status.setAccessibilityLiveRegion(1);
         open=button("打开官方 Dolphin",false,this::openDolphin);
         restore=button("恢复安装前的配置",false,()->new AlertDialog.Builder(this)
@@ -175,7 +178,7 @@ public final class Main extends Activity {
             if(k==1)i.setType("*/*").addCategory(Intent.CATEGORY_OPENABLE);
             else{
                 i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
-                i.putExtra(DocumentsContract.EXTRA_INITIAL_URI,DocumentsContract.buildDocumentUri(AUTH,DIR));
+                i.putExtra(DocumentsContract.EXTRA_INITIAL_URI,DocumentsContract.buildDocumentUri(AUTH,k==3?HdFolder.ROOT:DIR));
             }
             startActivityForResult(i,k);
         }catch(Exception e){fail(e);}
@@ -187,7 +190,12 @@ public final class Main extends Activity {
         work(()->{
             int flags=k==1?1:3;
             check((data.getFlags()&flags)==flags,"授权不足，请重新选择。");
-            if(k==1){
+            if(k==3){
+                gate();
+                check(new Store(this,saved("dir")).installed()==Edition.FULL,"请先安装本版完整改版。");
+                info("正在读取本地高清包并生成改版纹理…");
+                info(HdFolder.generate(this,uri));
+            }else if(k==1){
                 info("正在核对完整游戏文件…");
                 try(ParcelFileDescriptor fd=cr.openFileDescriptor(uri,"r");
                     FileInputStream in=new FileInputStream(fd.getFileDescriptor())){Patch.verify(in);}

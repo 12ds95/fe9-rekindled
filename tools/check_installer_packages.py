@@ -45,7 +45,7 @@ def check(recipes, exe, apk):
     assembly = windows_assembly(exe.read_bytes(), exe.with_suffix(".dll").name)
     with ZipFile(apk) as package:
         assets = sorted(path for path in package.namelist() if path.startswith("assets/"))
-        if assets != ["assets/full.gz", "assets/plus.gz"]:
+        if assets != ["assets/full.gz", "assets/hd.gz", "assets/plus.gz"]:
             raise ValueError(assets)
         for path in assets:
             data = (recipes / Path(path).name).read_bytes()

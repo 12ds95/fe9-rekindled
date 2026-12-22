@@ -17,3 +17,4 @@ FE9_ROM="$ROM" python3 -IB native_ui.py "$WORK/vanilla/GFEJ01.ini" "$WORK/plus.i
 for ed in plus full; do
     python3 -IB ../android/compile_patch.py "$SOURCE" "$WORK/$ed.ini" "$ROM" "$WORK/ops/$ed.gz"
 done
+FE9_ROM="$ROM" python3 -IB cn_hd/installer_hd.py "$WORK/full.ini" "$WORK/ops/hd.gz"
