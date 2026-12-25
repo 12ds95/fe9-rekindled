@@ -14,16 +14,20 @@ Both releases let you choose Vanilla+ or Full in the installer.
 
 ## Changes and test coverage in dev190
 
-**Game testing was limited to selected cold boots on Dolphin for Mac after the campaign clear.** We revisited specific chapters and Trial Map preparations without replaying the whole campaign. **Untested on Windows and Android devices.** Both installers passed host-side build and resource checks. Back up in-game saves, upgrade the helper in place, install your chosen profile again and cold boot the original GCZ. Save states can restore old code.
+**We still recommend dev175 for a full playthrough.** Testing on Mac covered selected cold boots after the campaign clear.
+
+**Android tested on a OnePlus 9R** with Android 14, official Dolphin 2609b and an existing shared directory. Upgrading from dev175, installing and verifying both profiles, switching both ways and restoring settings passed. Vanilla+ loaded a save. Full reached preparations on the first Trial Map. Mobile combat, HD generation and Windows remain untested.
+
+Back up in-game saves, upgrade the helper in place, install your chosen profile again and cold boot the original GCZ. Save states can restore old code.
 
 - **Both editions** add skill management below Items in battle preparations. In Extras → Trial Maps, select 「版面记录」 to save your preparations. Load them with the same cleared save. Inventory, skills and settings carry across maps. Each map keeps its own deployment and positions. The clear file stays intact.
-- **Full** adjusts Astra durability and Shatter, adds late-game Laguz elites, and rebalances Trial Map enemies on Hard and Maniac. The optional HD tool uses your own PNG pack in `Load/Textures/GFEJ01`. After installing Full, close Dolphin, select 「生成改版高清补充（可选）」 and enable custom textures in Dolphin.
+- **Full** caps Astra at three weapon uses. Shatter now temporarily cuts weapon Might by up to 6 instead of draining durability, taking effect in the same round of combat. Hard and Maniac add late-game Laguz elites and rebalance Trial Map enemies. The optional HD tool uses your own PNG pack in `Load/Textures/GFEJ01`. After installing Full, close Dolphin, select 「生成改版高清补充（可选）」 and enable custom textures in Dolphin.
 - Both profiles include 132 Chinese interface assets, 14 notification fragments and 56 corrections across 52 messages. Fixes cover Marcia’s blink, black screens, Trial Map records, extra Astra hits, Shatter failing to expire after trades and enemy weapon proficiency. All 174 gallery illustrations are unlocked. [Changes and instructions in Chinese](docs/release-0.2-dev190.md) · [Trial Map save fixes](docs/trial-record-weapons-dev190.md)
 
 Both Chinese-language installers support Vanilla+ and Full. Supply your own original Chinese V1.2 GCZ. [Build the installers](BUILD.md)
 
 - **Windows x64** Download the unsigned, self-contained EXE. Core tests and cross-compilation ran on Mac. Windows is untested. The desktop reference is Dolphin 2609a on Mac. Exit Dolphin, select Dolphin.exe, verify its user directory, select the GCZ and install. Backups are stored alongside managed settings.
-- **Android 9+** Download the APK. Only the previous dev175 installers were tested for in-place upgrade and switching on a OnePlus 9R, Android 14, official Dolphin 2609b (43134). [Instructions and coverage](android/README.en.md)
+- **Android 9+** Download the APK. Open official Dolphin first and reinstall your profile after upgrading the helper. [Instructions and coverage](android/README.en.md)
 
 Other environments at or above these versions remain unverified. An older or unidentified version prompts for an optional override. Back up saves first and cold boot after switching. Avoid cross-edition save states.
 
