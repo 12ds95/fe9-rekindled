@@ -1,6 +1,6 @@
 # 苍炎再燃安装助手 0.2-dev190
 
-> **本次未实机测试。** Windows 和 Android 仅完成主机端构建和程序校验。
+> **本次 Windows 和 Android 安装包均未实机测试。** 主线通关后只在 Mac 的 Dolphin 上做了部分游戏冷启动复测，覆盖面小于此前的通关测试。
 
 [下载预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev190) · [从 dev175 升级和新功能用法](docs/release-0.2-dev190.md)
 

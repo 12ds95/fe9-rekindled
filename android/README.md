@@ -1,6 +1,6 @@
 # Android 安装助手 0.2-dev190
 
-**本次未实机测试。** 覆盖升级助手后还要重新安装所选档位。[新版操作说明](../docs/release-0.2-dev190.md)
+**本次 Android 安装包未实机测试。** 开发期间在 Mac 上只抽测了部分游戏冷启动流程。 覆盖升级助手后还要重新安装所选档位。[新版操作说明](../docs/release-0.2-dev190.md)
 
 [下载双档测试版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev190) · [准备、安装、切换与恢复](../INSTALL.md#android-测试版) · [打包源码说明](../BUILD.md)
 
