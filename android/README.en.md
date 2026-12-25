@@ -1,10 +1,12 @@
-# Android 0.2-dev175
+# Android 0.2-dev190
 
-[Download the APK](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175) · [Build from source](../BUILD.md)
+**This APK has not been tested on a device.** Reinstall the profile after updating the app. [Changes](../docs/release-0.2-dev190.md)
 
-1. Back up your in-game saves and stop emulation. Launch official Dolphin once. Install the APK on Android 9 or later. Upgrade 0.1 in place to retain ownership records.
+[Download the APK](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev190) · [Build from source](../BUILD.md)
+
+1. Back up your in-game saves and stop emulation. Launch official Dolphin once. Install the APK on Android 9 or later. Upgrade 0.1 or dev175 in place to retain ownership records.
 2. Choose 原版增强 (Vanilla+) or 完整改版 (Full). Select the unmodified Chinese V1.2 GCZ. In the Android picker open the sidebar and grant access to Dolphin Emulator → GameSettings.
 3. Install and wait for the read-back check. Open the same GCZ in Dolphin. Cold boot after switching. Do not load save states across editions or use Full saves containing new classes or items in Vanilla+.
 4. Use 恢复安装前的配置 before uninstalling to remove the managed INI. The app leaves unrelated configurations alone.
 
-The OnePlus 9R test covered in-place upgrade, switching, app restart and return to the original configuration on Android 14 with official Dolphin 2609b (43134) using an existing shared directory. Other devices, fresh private storage and gameplay on 0.2 remain untested. Newer builds are expected to work. Users can opt past a lower version for one installation. Signature, directory and image checks still apply.
+The earlier dev175 OnePlus 9R test covered in-place upgrade, switching, app restart and return to the original configuration on Android 14 with official Dolphin 2609b (43134) using an existing shared directory. Other devices, fresh private storage and gameplay on 0.2 remain untested. Users can opt past a lower version for one installation. Signature, directory and image checks still apply.

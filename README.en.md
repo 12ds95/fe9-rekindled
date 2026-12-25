@@ -4,36 +4,20 @@
 
 An unofficial mod for *Fire Emblem: Path of Radiance* on Dolphin. It brings widescreen fixes and clearer battle information to the Chinese translation, with an expanded ruleset for players who want to revisit the campaign.
 
-**[Download the Windows x64 and Android preview 0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)**
+**[Download the Windows x64 and Android preview 0.2-dev190](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev190)**
 
-**Source build dev190** fixes Trial Map saves after trading or changing transformation bands in both editions. In Full, enemies now have the proficiency needed for upgraded Trial Map weapons. Restart the game and load a regular cleared save. [Regression report in Chinese](docs/trial-record-weapons-dev190.md)
+**Untested on Windows and Android devices.** This preview has passed host-side build and package checks only. Back up in-game saves, upgrade the helper in place, install your chosen profile again and cold boot the original GCZ. Save states can restore old code.
 
-**Source build dev189** shortens the save command to 「版面记录」 in both editions. On Maniac in Full, Trial Map 6 keeps its opening skills and ranged swords. Opening units and reinforcements of Sages return to native levels. Western wyvern reinforcements gain one level. One Swordmaster in each wave carries a Tempest Blade. [Balance tests in Chinese](docs/trial-balance-dev189.md)
-
-**Source build dev188** renames the save command to 「附加版面记录」 in both editions. Existing records still work. Full uses the clear file’s difficulty for Trial Maps. Normal keeps its previous enemies. Hard and Maniac adjust equipment, levels, skills, masteries and Strike ranks to account for reinforcement waves. [Balance and tests in Chinese](docs/trial-balance-dev188.md)
-
-**Source build dev187** adds preparation saves to Trial Maps in both editions. Items, skills and settings carry across maps for one clear file. Each map keeps its own deployment and positions. Loading is optional. Each record uses a separate two-block file on Memory Card A. The original clear file stays intact.
-
-**Source build dev186** fixes Astra in the full edition. Two remaining weapon uses allow at most three strikes. The combo ends as soon as the target falls. Full animations now show ordinary or critical impacts for each strike, with the same timing, damage and durability costs. Restart the game and load a regular save after updating.
-
-**Source build dev185** fixes Shatter in the full edition. Traded weapons recover on time, and the forecast applies the penalty only to the affected weapon, even when two weapons share a name. Restart the game and load a regular save after updating.
-
-**Source build dev184** fixes the black screen when leaving Skills in battle preparations. This applies to both editions in campaign chapters and Trial Maps. Restart the game and load a regular save after updating.
-
-**Source build dev183** updates Corrosion in Full. On hit, it has a Skill% chance to reduce the equipped weapon’s Might by half, rounded down, up to 6 points. This affects counters immediately and lasts through the target’s next action. It works on natural weapons. Hard and Maniac add enemy Strike tiers from Chapter 23 and a few elite skills in Chapter 28 and the finale. On Maniac, only the central B-rank red dragon gets Ire. Cold boot and load a regular save from before enemy deployment.
-
-**Source build dev182** updates Astra and its in-game description in Full. Astra requires at least two weapon uses. Only strikes 1, 3 and 5 spend a use. With one use left, the unit attacks normally. The activation rate, damage and separate critical rolls are unchanged.
-
-**Source build dev181** adds Skills below Items in battle preparations for both Vanilla+ and Full. Equip or remove skills in campaign chapters and Trial Maps. Bonus EXP stays at the base. Cold boot and load a regular save after updating.
-
-This build also corrects Chinese prompts and 52 messages, fixes Marcia’s blink and opens all 174 gallery illustrations in both Vanilla+ and Full. No custom textures are required. The linked dev175 installers predate these changes.
+- **Both editions** add skill management below Items in battle preparations. In Extras → Trial Maps, select 「版面记录」 to save your preparations. Load them with the same cleared save. Inventory, skills and settings carry across maps. Each map keeps its own deployment and positions. The clear file stays intact.
+- **Full** adjusts Astra durability and Shatter, adds late-game Laguz elites, and rebalances Trial Map enemies on Hard and Maniac. The optional HD tool uses your own PNG pack in `Load/Textures/GFEJ01`. After installing Full, close Dolphin, select 「生成改版高清补充（可选）」 and enable custom textures in Dolphin.
+- Both profiles include native Chinese UI fixes, Marcia’s blink correction and all 174 gallery illustrations. [Changes and instructions in Chinese](docs/release-0.2-dev190.md) · [Trial Map save fixes](docs/trial-record-weapons-dev190.md)
 
 Both Chinese-language installers support Vanilla+ and Full. Supply your own original Chinese V1.2 GCZ. [Build the installers](BUILD.md)
 
 - **Windows x64** Download the unsigned, self-contained EXE. Core tests and cross-compilation ran on Mac. Windows is untested. The desktop reference is Dolphin 2609a on Mac. Exit Dolphin, select Dolphin.exe, verify its user directory, select the GCZ and install. Backups are stored alongside managed settings.
-- **Android 9+** Download the APK. In-place upgrade and switching were tested on a OnePlus 9R, Android 14, official Dolphin 2609b (43134). [Instructions and coverage](android/README.en.md)
+- **Android 9+** Download the APK. Only the previous dev175 installers were tested for in-place upgrade and switching on a OnePlus 9R, Android 14, official Dolphin 2609b (43134). [Instructions and coverage](android/README.en.md)
 
-Other environments at or above these versions are expected to work. An older or unidentified version prompts for an optional override. Back up saves first and cold boot after switching. Avoid cross-edition save states.
+Other environments at or above these versions remain unverified. An older or unidentified version prompts for an optional override. Back up saves first and cold boot after switching. Avoid cross-edition save states.
 
 ## Gameplay videos on Bilibili
 
@@ -69,22 +53,7 @@ Supply an **unmodified GCZ of the GFEJ01 Chinese V1.2 translation by 火花天�
 SHA-256  cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816
 ```
 
-On macOS or Linux, replace the path in the last command with your own.
-
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements-test.txt
-# Vanilla+ / 原版增强
-.venv/bin/python -IB tools/build_vanilla_plus.py --rom "/path/to/GFEJ01.gcz" --out build/plus
-# Full / 完整改版
-.venv/bin/python verify.py --rom "/path/to/GFEJ01.gcz" --output GFEJ01.ini
-```
-
-For PowerShell, create the environment with `py -3.11 -m venv .venv` and use `.venv\Scripts\python.exe` for the next two commands. The verified environment is macOS with Python 3.11.
-
-The Full verifier reads the image, recreates the dev190 reference in temporary storage and builds Kurthnaga’s ending card from FE09 portrait layers. It writes a new `GFEJ01.ini` only after all checks pass and refuses to overwrite an existing file. Omit `--output GFEJ01.ini` to verify only.
-
-Place the file in `GameSettings` in a separate Dolphin user directory. Cold boot the same unmodified GCZ and load a copy of an in-game save. The first OnFrame group applies all 87 base widescreen edits at runtime. The disc image stays unchanged. Keep other images with the same game ID in separate profiles. Generated files contain data from your game and should stay out of Git.
+Use the [build instructions](BUILD.md) to reproduce the shipped profiles. The standalone verifier and Vanilla+ generator output intermediate files. Use the final `full.ini` or `plus.ini` generated by `tools/build_installer_recipes.sh`, rename it to `GFEJ01.ini` and place it in the isolated Dolphin user directory under `GameSettings`. Do not combine the profiles. Full uses FE09 portraits for Kurthnaga’s ending card.
 
 ## Where to start
 
