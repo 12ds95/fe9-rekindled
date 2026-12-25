@@ -2,7 +2,9 @@
 
 > **本次 Windows 和 Android 安装包均未实机测试。** 主线通关后只在 Mac 的 Dolphin 上做了部分游戏冷启动复测，覆盖面小于此前的通关测试。
 
-[下载预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev190) · [从 dev175 升级和新功能用法](docs/release-0.2-dev190.md)
+**[首选推荐 · 0.2-dev175 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)** · [尝鲜 · 0.2-dev190 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev190)
+
+[dev175 安装说明](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev175/INSTALL.md) · [从 dev175 升级和新功能用法](docs/release-0.2-dev190.md)
 
 **更新助手不会自动更新游戏。** 覆盖升级后，重新选择 GCZ 和原有档位，执行安装或切换，等配置核对成功再启动游戏。
 

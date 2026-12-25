@@ -4,7 +4,15 @@
 
 《火焰之纹章 苍炎之轨迹》的非官方改版。项目为 Dolphin 提供宽屏和界面修正，也探索拉格兹化身、战场指令、奥义与终章剧情的新玩法。
 
-**[下载 Windows x64 和 Android 测试版 0.2-dev190](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev190)**
+## 下载 · Windows x64 / Android
+
+**推荐使用 [0.2-dev175 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)**。这版的游戏流程测试覆盖更完整，适合首次游玩或准备从头通关的玩家。[dev175 安装说明](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev175/INSTALL.md)
+
+**[0.2-dev190 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev190) 供尝鲜**。想使用战前特技装卸、版面记录、更多中文界面或新版战斗调整，可选这一版。[dev190 安装说明](INSTALL.md)
+
+两个版本都提供「原版增强」和「完整改版」。版本号决定包含哪些更新，玩法档位在安装助手里选择。
+
+## dev190 新增内容与测试范围
 
 > **通关后只做了部分游戏冷启动测试，覆盖面小于此前的通关测试。** 开发期间在 Mac 的 Dolphin 上复测了部分章节和附加版面，未从头重跑主线。**本次 Windows 和 Android 安装包均未实机测试。**
 
@@ -17,7 +25,9 @@
 - **汉化**。两档补齐 132 项界面汉化、14 段通知，修订 52 条文本中的 56 处残留日文。修正育成经验和出击人数显示，无需高清包。特典图鉴开放 174 张插画。
 - **问题修复**。包括玛夏闭眼、终章地图与战前特技菜单黑屏、版面记录无效、流星多播、武器破坏转手后未恢复和敌军熟练度不足。[完整修复清单](docs/release-0.2-dev190.md#问题修复) · [开发回归记录](docs/trial-record-weapons-dev190.md)
 
-两个安装助手都提供原版增强与完整改版，需自备未修改的汉化 V1.2 GCZ。
+## 平台与准备
+
+两个版本都需自备未修改的汉化 V1.2 GCZ。
 
 - **Windows x64** 选择 EXE。单文件自带运行库，未签名。已在 Mac 交叉构建并测试核心逻辑，Windows 尚未实测。桌面参考版本为 Mac 实测的 2609a。
 - **Android 9+** 选择 APK。仅旧版 dev175 在一加 9R、Android 14、官方 Dolphin 2609b（43134）上验证覆盖升级和双档切换。[实测范围](android/README.md)

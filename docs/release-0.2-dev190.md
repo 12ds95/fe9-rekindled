@@ -1,5 +1,9 @@
 # 苍炎再燃 0.2-dev190 · Windows x64 / Android 双档预发布
 
+**[首选推荐 · 0.2-dev175 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)** · [尝鲜 · 0.2-dev190 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev190)
+
+首次游玩建议选择 [dev175 并按对应说明安装](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev175/INSTALL.md)。下文介绍 dev190 的新增功能和修复。
+
 > **游戏只做了部分冷启动测试，覆盖面小于此前的通关测试。** 主线已经通关，这一轮没有从序章重新打到终章。开发期间在 Mac 的 Dolphin 上用普通存档副本分阶段复测了部分流程，例如第 19 章据点与战前菜单、终章流星、附加版面第一图的记录恢复与出击。没有逐章重测，也没有逐条播放所有修订对白。
 >
 > **本次 Windows 和 Android 安装包均未实机测试。** 两个安装包在 Mac 上完成构建、核心逻辑与资源校验。两端的安装、升级、切换和游戏流程仍待验证。一加 9R 的测试仅适用于旧版。
@@ -44,6 +48,6 @@
 - **敌军调整**。困难和疯狂从第 23 章起强化部分敌军本武，第 28 章和终章加入少量精英。附加版面按通关档难度调整开场与增援，普通保留原配置。建议出击前查看敌军武器和技能。
 - **可选高清补充**。已有 PNG 高清包的玩家可将其解压到 Dolphin 用户目录的 `Load/Textures/GFEJ01`。安装完整改版并停止模拟后，在助手点「生成改版高清补充（可选）」，Android 另选该纹理目录。在 Dolphin 开启自定义纹理并冷启动。未使用高清包可跳过，安装包不含高清包。
 
-[开发期测试记录](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev190/docs/trial-record-weapons-dev190.md) · [安装、高清补充与恢复](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev190/INSTALL.md) · [版面记录详解](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev190/docs/trial-preparation-record.md) · [从源码构建](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev190/BUILD.md) · [旧版 dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)
+[开发期测试记录](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev190/docs/trial-record-weapons-dev190.md) · [安装、高清补充与恢复](https://github.com/12ds95/fe9-rekindled/blob/main/INSTALL.md) · [版面记录详解](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev190/docs/trial-preparation-record.md) · [从源码构建](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev190/BUILD.md) · [旧版 dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)
 
 **Only selected sections were cold-boot tested on Mac after the campaign clear. Neither installer was tested on its target platform.** Both installers offer Vanilla+ and Full. Supply the original Chinese V1.2 GCZ, reinstall your selected profile after upgrading the helper and cold boot from an in-game save.

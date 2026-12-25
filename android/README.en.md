@@ -2,7 +2,9 @@
 
 **This APK has not been tested on a device.** Reinstall the profile after updating the app. [Changes](../docs/release-0.2-dev190.md)
 
-[Download the APK](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev190) · [Build from source](../BUILD.md)
+**[Recommended · 0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)** · [Preview · 0.2-dev190](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev190)
+
+[dev175 installation guide](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev175/INSTALL.md) · [dev190 installation guide](../INSTALL.md) · [Build from source](../BUILD.md)
 
 1. Back up your in-game saves and stop emulation. Launch official Dolphin once. Install the APK on Android 9 or later. Upgrade 0.1 or dev175 in place to retain ownership records.
 2. Choose 原版增强 (Vanilla+) or 完整改版 (Full). Select the unmodified Chinese V1.2 GCZ. In the Android picker open the sidebar and grant access to Dolphin Emulator → GameSettings.
