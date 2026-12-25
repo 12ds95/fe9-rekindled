@@ -22,7 +22,7 @@ Back up in-game saves, upgrade the helper in place, install your chosen profile 
 
 - **Both editions** add skill management below Items in battle preparations. In Extras → Trial Maps, select 「版面记录」 to save your preparations. Load them with the same cleared save. Inventory, skills and settings carry across maps. Each map keeps its own deployment and positions. The clear file stays intact.
 - **Full** caps Astra at three weapon uses. Shatter now temporarily cuts weapon Might by up to 6 instead of draining durability, taking effect in the same round of combat. Hard and Maniac add late-game Laguz elites and rebalance Trial Map enemies. The optional HD tool uses your own PNG pack in `Load/Textures/GFEJ01`. After installing Full, close Dolphin, select 「生成改版高清补充（可选）」 and enable custom textures in Dolphin.
-- Both profiles include 132 Chinese interface assets, 14 notification fragments and 56 corrections across 52 messages. Fixes cover Marcia’s blink, black screens, Trial Map records, extra Astra hits, Shatter failing to expire after trades and enemy weapon proficiency. All 174 gallery illustrations are unlocked. [Changes and instructions in Chinese](docs/release-0.2-dev190.md) · [Trial Map save fixes](docs/trial-record-weapons-dev190.md)
+- Both profiles include 132 Chinese interface assets, 14 notification fragments and 56 corrections across 52 messages. Bonus EXP and remaining deployment slots now display correctly. Marcia’s eyes close fully when she blinks. All 174 gallery illustrations are unlocked. [Changes and instructions in Chinese](docs/release-0.2-dev190.md)
 
 Both Chinese-language installers support Vanilla+ and Full. Supply your own original Chinese V1.2 GCZ. [Build the installers](BUILD.md)
 

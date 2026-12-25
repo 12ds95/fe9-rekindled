@@ -16,22 +16,12 @@
 - **Windows x64** 下载 EXE。启动过一次 Dolphin 后完全退出，运行助手，核对 Dolphin.exe、用户目录和 GCZ。单文件自带运行库，未签名。可用 SHA256SUMS.txt 核对下载文件。
 - **升级助手后还需重新安装配置。** 在助手里选「原版增强」或「完整改版」，执行安装或切换，等待回读核对成功。用 Dolphin 重新启动同一 GCZ，从普通存档继续。旧即时档会带回旧代码。已有新增角色、职业或物品的存档请继续用完整改版。
 
-## 汉化补全与纠错（两档共用）
+## 汉化与原版修复（两档共用）
 
-- 修复关闭高清纹理后部分界面仍显示日文的问题。两档内置 **132 项界面汉化**，包括存读档章名、章节标题、据点、部队状态、战斗预报和教学菜单。修正了三张教学示意图的遮挡和编号。
+- 补齐 **132 项中文界面**，包括存读档章名、章节标题、据点、部队状态、战斗预报和教学菜单。无需高清包。
 - 补齐 **14 段物品、金币和武器等级通知**，包括「获得」「已损坏」「送入输送队」「武器等级上升」。据点分配经验时会显示实际数值，战前选人时会显示还能出击几人。
-- 修订剧情、支援、教学和旁白 **52 条文本中的 56 处残留日文**，包括伊娜、卡利亚等名称。另修正转职条件、装饰品说明、地名和假名索引。无需另装高清包。
-
-## 问题修复
-
-以下也包括 dev175 之后开发过程中发现并修复的问题。
-
-- **两档 · 战前准备**。修复退出「特技装卸」后黑屏，以及出击队员与候补交换或装卸化身腕轮、半化身腕轮后误报「记录无效」。恢复版面记录时同步还原化身状态。
-- **两档 · 人物立绘**。修复玛夏大小头像闭眼时仍露出蓝色虹膜的问题，调整远侧睫毛。
-- **完整改版 · 终章**。修复开发版中狂王变身后地图全黑、菜单仍能操作的问题。
-- **完整改版 · 流星**。修复剩 2 点耐久时地图动画多播两击的问题。断剑或击倒敌人后立即收招，完整动画按每击结果显示普通或必杀命中特效。
-- **完整改版 · 武器破坏**。修复受损武器转手后减益未按时解除，以及战斗预报混淆两把同名武器的问题。
-- **完整改版 · 附加版面**。修复部分敌军换上银枪、银斧后熟练度不足、无法使用新武器的问题。换装时只补足原有武器类型所需的熟练度。
+- 修订剧情、支援、教学和旁白 **52 条文本中的 56 处残留日文**，包括伊娜、卡利亚等名称。另修正转职条件、装饰品说明、地名和假名索引。
+- 修复玛夏的大、小头像闭眼时仍露出蓝色虹膜的问题。
 
 ## 从 dev175 更新后怎么玩
 
@@ -48,6 +38,6 @@
 - **敌军调整**。困难和疯狂从第 23 章起强化部分敌军本武，第 28 章和终章加入少量精英。附加版面按通关档难度调整开场与增援，普通保留原配置。建议出击前查看敌军武器和技能。
 - **可选高清补充**。已有 PNG 高清包的玩家可将其解压到 Dolphin 用户目录的 `Load/Textures/GFEJ01`。安装完整改版并停止模拟后，在助手点「生成改版高清补充（可选）」，Android 另选该纹理目录。在 Dolphin 开启自定义纹理并冷启动。未使用高清包可跳过，安装包不含高清包。
 
-[开发期测试记录](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev190/docs/trial-record-weapons-dev190.md) · [安装、高清补充与恢复](https://github.com/12ds95/fe9-rekindled/blob/main/INSTALL.md) · [版面记录详解](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev190/docs/trial-preparation-record.md) · [从源码构建](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev190/BUILD.md) · [旧版 dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)
+[安装、高清补充与恢复](https://github.com/12ds95/fe9-rekindled/blob/main/INSTALL.md) · [版面记录详解](https://github.com/12ds95/fe9-rekindled/blob/main/docs/trial-preparation-record.md#玩家操作) · [从源码构建](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev190/BUILD.md) · [旧版 dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)
 
 **Android tested on a OnePlus 9R** with Android 14, official Dolphin 2609b and an existing shared directory. Upgrading from dev175, installing and verifying both profiles, switching both ways and restoring settings passed. Vanilla+ loaded a save. Full reached preparations on the first Trial Map. Mobile combat, HD generation and Windows remain untested.
