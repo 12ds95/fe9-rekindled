@@ -1,5 +1,7 @@
 # 苍炎双核 FIFO 保护 · FIFO3
 
+**简体中文** · [English](dolphin-fifo-guard.en.md)
+
 适用 Dolphin 2609a 的 GFEJ01。日常版基线为 `a8a6c74`，本地 Dolphin 分支 `codex/fe09-fifo-guard` 上的 `ec76dc9` 保护切换，`7faba99` 补齐存档传输。未合入另一个实验分支的 Metal 绘制改动。游戏补丁仍为 dev178，ROM 和 OnFrame 不变。
 
 ## 启用与回退

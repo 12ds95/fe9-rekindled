@@ -1,8 +1,10 @@
 # 苍炎再燃 0.2-dev190 · Windows x64 / Android 双档预发布
 
+**简体中文** · [English](release-0.2-dev190.en.md)
+
 **[首选推荐 · 0.2-dev175 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)** · [尝鲜 · 0.2-dev190 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev190)
 
-首次游玩建议选择 [dev175 并按对应说明安装](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev175/INSTALL.md)。下文介绍 dev190 的新增功能和修复。
+首次游玩建议选择 [dev175 并按对应说明安装](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev175/INSTALL.md)。想体验战前特技装卸、版面记录和新增汉化的玩家可选 dev190。
 
 > **游戏只做了部分冷启动测试，覆盖面小于此前的通关测试。** 主线已经通关，这一轮没有从序章重新打到终章。开发期间在 Mac 的 Dolphin 上用普通存档副本分阶段复测了部分流程，例如第 19 章据点与战前菜单、终章流星、附加版面第一图的记录恢复与出击。没有逐章重测，也没有逐条播放所有修订对白。
 >
@@ -10,7 +12,7 @@
 
 ## 下载和升级
 
-请自备未修改的 **GFEJ01 火花天龙剑与 3DM 联合汉化 V1.2 GCZ** 和官方 Dolphin。备份普通存档并停止模拟。GitHub 连接不稳时可刷新页面，展开下方 **Assets**，按平台下载一个安装包。Source code 是源码。
+请自备未修改的 **GFEJ01 火花天龙剑与 3DM 联合汉化 V1.2 GCZ** 和官方 Dolphin。备份普通存档并停止模拟。GitHub 连接不稳时可刷新页面，在预发布页展开 **Assets**，按平台下载一个安装包。Source code 是源码。
 
 - **Android 9 及以上** 下载 APK。已有助手请直接覆盖升级，勿先卸载。首次使用先打开官方 Dolphin 首页，再用助手选 GCZ，在系统文件选择器左上角进入「Dolphin Emulator → GameSettings」并授权。
 - **Windows x64** 下载 EXE。启动过一次 Dolphin 后完全退出，运行助手，核对 Dolphin.exe、用户目录和 GCZ。单文件自带运行库，未签名。可用 SHA256SUMS.txt 核对下载文件。
@@ -38,6 +40,4 @@
 - **敌军调整**。困难和疯狂从第 23 章起强化部分敌军本武，第 28 章和终章加入少量精英。附加版面按通关档难度调整开场与增援，普通保留原配置。建议出击前查看敌军武器和技能。
 - **可选高清补充**。已有 PNG 高清包的玩家可将其解压到 Dolphin 用户目录的 `Load/Textures/GFEJ01`。安装完整改版并停止模拟后，在助手点「生成改版高清补充（可选）」，Android 另选该纹理目录。在 Dolphin 开启自定义纹理并冷启动。未使用高清包可跳过，安装包不含高清包。
 
-[安装、高清补充与恢复](https://github.com/12ds95/fe9-rekindled/blob/main/INSTALL.md) · [版面记录详解](https://github.com/12ds95/fe9-rekindled/blob/main/docs/trial-preparation-record.md#玩家操作) · [从源码构建](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev190/BUILD.md) · [旧版 dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)
-
-**Android tested on a OnePlus 9R** with Android 14, official Dolphin 2609b and an existing shared directory. Upgrading from dev175, installing and verifying both profiles, switching both ways and restoring settings passed. Vanilla+ loaded a save. Full reached preparations on the first Trial Map. Mobile combat, HD generation and Windows remain untested.
+[安装、高清补充与恢复](https://github.com/12ds95/fe9-rekindled/blob/main/INSTALL.md) · [版面记录详解](https://github.com/12ds95/fe9-rekindled/blob/main/docs/trial-preparation-record.md#玩家操作) · [从源码构建](https://github.com/12ds95/fe9-rekindled/blob/main/BUILD.md) · [旧版 dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)

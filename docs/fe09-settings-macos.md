@@ -1,5 +1,7 @@
 # macOS 桌面游戏配置 v1
 
+**简体中文** · [English](fe09-settings-macos.en.md)
+
 在仓库根目录执行以下命令，桌面上的脚本可独立运行。使用系统的 /usr/bin/python3，只管理日常 Dolphin 用户目录下的 GameSettings/GFEJ01.ini。
 
 ~~~sh
