@@ -1,7 +1,7 @@
 """Check consecutive player-phase RPC rosters against GFEJ01 Trial Map scripts.
 
 Input files contain [map, difficulty, enemies]. Each enemy has a map-unit
-address, pidnum, jidnum, level, stats, current_hp, skills, and items as in
+address, pidnum, jidnum, xy, level, stats, current_hp, skills, and items as in
 endgame_map_snapshot. Supply one local file per turn, starting at turn 1.
 Only the aggregate report is suitable for publication.
 """
@@ -12,6 +12,16 @@ from pathlib import Path
 
 from trial_balance import ROWS
 from trial_map_simulation import cohorts, equipment, load, plan
+
+
+def check_elite_skills(row, chapter, expected=0):
+    """Only the selected opening unit gets the skill, even on lower difficulties."""
+    for ch, _, pid, job, _, sid, _, _ in ROWS:
+        if not sid or ch != chapter or (pid, job) != identity(row)[:2]:
+            continue
+        present = bool(row['skills'][sid // 32] & (1 << (sid % 32)))
+        if present != (sid == expected):
+            raise ValueError(f'Incorrect elite skill {sid} on {row["addr"]}')
 
 
 def admitted(wave, present):
@@ -39,6 +49,27 @@ def roster(rows):
     return by_address
 
 
+def check_opening(rows, opening, diff, weapons):
+    """Match each spawn before movement. A matching head count is insufficient."""
+    expected = {u['key'][1:3] + (u['key'][3][:2],): u for u in opening}
+    if len(expected) != len(opening) or len(roster(rows)) != len(expected):
+        raise ValueError('Invalid opening roster')
+    for row in rows:
+        key = (*identity(row)[:2], tuple(row.get('xy', ())))
+        unit = expected.pop(key, None)
+        if unit is None:
+            raise ValueError(f'Unexpected opening unit {key}')
+        level, skill, replacement, _ = plan(unit, diff, 'tuned')
+        kit = list(unit['kit'])
+        if replacement:
+            kit[0] = weapons[replacement]
+        if row['level'] != level or row['current_hp'] != row['stats'][0]:
+            raise ValueError(f'Incorrect opening level or HP for {key}')
+        if [iid for iid, uses, _ in row['items'] if uses] != kit:
+            raise ValueError(f'Incorrect opening weapons for {key}')
+        check_elite_skills(row, unit['key'][0], skill)
+
+
 def check(before, after, wave, diff, weapons, *, capped=False):
     old, new = roster(before), roster(after)
     arrivals = [u for a, u in new.items() if a not in old or identity(u) != identity(old[a])]
@@ -56,14 +87,10 @@ def check(before, after, wave, diff, weapons, *, capped=False):
             kit[0] = weapons[replacement]
         wanted[u['key'][1], u['job'], level, tuple(kit)] += 1
     # Opening-only skills must not leak into repeated groups of the same job.
-    elite_skills = {(ch, pid, job, sid) for ch, minimum, pid, job, _, sid, _, _ in ROWS
-                    if sid and diff >= minimum}
     chapters = {u['key'][0] for u in wave}
     for row in arrivals:
-        for ch, pid, job, sid in elite_skills:
-            if (ch in chapters and (pid, job) == identity(row)[:2]
-                    and row['skills'][sid//32] & (1 << (sid%32))):
-                raise ValueError(f'Unexpected elite skill {sid} on reinforcement')
+        for chapter in chapters:
+            check_elite_skills(row, chapter)
         if row['current_hp'] != row['stats'][0]:
             raise ValueError('Not a fresh arrival')
         observed[(*identity(row), tuple(k for k, uses, _ in row['items'] if uses))] += 1
@@ -78,9 +105,10 @@ def audit(snapshots, doors=None):
     units, scripts = load()
     _, _, ids = equipment()
     n, diff, previous = snapshots[0]
+    if n not in scripts or diff not in (0, 1, 2):
+        raise ValueError('Invalid map or difficulty')
     groups = cohorts(n, scripts[n], units)
-    if diff not in (0, 1, 2) or len(roster(previous)) != len(groups[0]):
-        raise ValueError('Invalid opening roster')
+    check_opening(previous, groups[0], diff, ids)
     doors = doors or {}
     if any(n != 5 or k not in range(2, len(snapshots)+1) or not isinstance(v, str)
            or v not in groups for k, v in doors.items()):

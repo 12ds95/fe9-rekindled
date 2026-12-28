@@ -49,6 +49,8 @@ ENEMY_CARRIER, OTHER_CARRIER, PARTNER_CARRIER = 1, 2, 4
 OTHER_COMBATANTS = frozenset({"PID_WAYU", "PID_C_ZAKO"})
 RANGED_ANIMATION = 0x40  # ItemData high trait word, native "stormsw".
 MASTERY_CLEAR_SITES = (0x801A63B8, 0x801A63D0)  # Luna, Sol.
+FULL_IMPACT_ENTRY, FULL_IMPACT_END = 0x817D4F88, 0x817D5000
+FULL_PROJECTILE_HIT, NATIVE_IMPACT = 0x800CF51C, 0x80112380
 NATIVE_CLEAR_SKILL = 0x80103664
 MAP_STRIKE_FLAGS_SITE = 0x80097F24
 NATIVE_MAP_STRIKE_FLAGS = 0x8009575C
@@ -753,7 +755,40 @@ def ranged_battle(knife_ids=None, entry=RANGED_SKILLS):
     c.li(4, 0)
     c.label("check_marker")
     c.tail(NATIVE_ANIMATION_MARKER)
-    return c.finish(), c.labels["map"], c.labels["map_projectile_marker"]
+    # The physical projectile path calls the receiver with r4 = 0 even
+    # when the strike command was critical. Change only its effect argument.
+    # +0x21c is overwritten on kills. +0x210 retains the attack command.
+    battle = c.finish()
+    labels = c.labels
+    c = PPC(FULL_IMPACT_ENTRY, FULL_IMPACT_END)
+    c.lwz(12, 31, 0x210)
+    c.cmp(12, 1)
+    c.j(0x40820000, "impact")
+    c.lbz(12, 31, 0x179)  # roar_presentation.BORROWED_SCENE
+    c.cmp(12, 0)
+    c.j(0x40820000, "impact")
+    c.load_address(12, 0x8032EEFC)
+    c.lwz(11, 12, 0xCA8)
+    c.cmp(11, 2)
+    c.j(0x40820000, "impact")
+    c.addi(11, 12, 0x8A0)
+    c.lwz(0, 31, 0x1FC)
+    c.cmpw(0, 11)
+    c.j(0x40820000, "impact")  # ignore scripted streams
+    # +0x174 is the command"s attacking side, independent of screen order.
+    c.lwz(11, 31, 0x174)
+    c.d(10, 0, 11, 1)  # cmplwi r11,1
+    c.j(0x41810000, "impact")
+    c.d(7, 11, 11, 0x2E0)  # mulli r11,r11,sizeof(participant)
+    c.add(12, 12, 11)
+    c.lwz(12, 12, 0x28C)  # weapon snapshot survives the last use
+    c.cmp(12, 0)
+    c.j(0x41820000, "impact")
+    check_sword(12, "impact", False)
+    c.li(4, 1)
+    c.label("impact")
+    c.tail(NATIVE_IMPACT)
+    return {**battle, **c.finish()}, labels["map"], labels["map_projectile_marker"]
 
 
 def build(
@@ -810,6 +845,7 @@ def build(
     preimages = {
         **visual_original,
         **effect_original,
+        FULL_PROJECTILE_HIT: branch(FULL_PROJECTILE_HIT, NATIVE_IMPACT, True),
         **{site: branch(site, NATIVE_CLEAR_SKILL, True) for site in MASTERY_CLEAR_SITES},
         MAP_STRIKE_FLAGS_SITE: branch(MAP_STRIKE_FLAGS_SITE, NATIVE_MAP_STRIKE_FLAGS, True),
         MAP_PROJECTILE_MARKER_SITE: branch(MAP_PROJECTILE_MARKER_SITE, NATIVE_ANIMATION_MARKER, True),
@@ -821,6 +857,7 @@ def build(
     hooks = {
         **visual_hooks,
         **effect_hooks,
+        FULL_PROJECTILE_HIT: branch(FULL_PROJECTILE_HIT, FULL_IMPACT_ENTRY, True),
         **{site: branch(site, battle_entry, True) for site in MASTERY_CLEAR_SITES},
         MAP_STRIKE_FLAGS_SITE: branch(MAP_STRIKE_FLAGS_SITE, map_strike, True),
         MAP_PROJECTILE_MARKER_SITE: branch(MAP_PROJECTILE_MARKER_SITE, map_projectile_marker, True),

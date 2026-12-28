@@ -330,6 +330,42 @@ class FieldBalance(unittest.TestCase):
             self.assertIsNone(self.rank())
             self.put(addr, old, n)
 
+    def test_campaign_strike_boundaries(self):
+        from itertools import product
+
+        # A delayed Shatter must not change the underlying Strike tier.
+        for ch, difficulty, job, level, high in product(
+                (23, 24, 27, 28, 29, 30, 31, 32), range(3),
+                (f.CAT, f.TIGER, f.HAWK, f.CROW, f.RED), (11, 12, 17, 18), (0, f.HIGH)):
+            self.put(f.GAME+16, ch)
+            self.put(f.GAME+0xA6, difficulty)
+            self.put(JOB+0x38, job, 2)
+            self.put(UNIT+0x19A, level)
+            status = high | f.NATURAL | f.DELAY | 1
+            self.put(UNIT+f.STATUS, status)
+            expected = 0
+            if difficulty and 24 <= ch <= 31:
+                if job == f.RED:
+                    if ch >= 30:
+                        expected = 135 if difficulty == 2 and high else 60
+                elif level >= 12:
+                    expected = 135 if difficulty == 2 and ch >= 30 and level >= 18 else 60
+            case = (ch, difficulty, job, level, high)
+            self.assertEqual(self.rank(), expected, case)
+            self.assertEqual(self.get(UNIT+f.STATUS), status, case)
+
+    def test_opening_requires_both_coordinates_and_difficulty(self):
+        for ch, difficulty, job, sid, xy in f.OPENING:
+            for index in range(4):
+                shifted = list(xy)
+                shifted[index] += 1
+                self.deploy((ch, difficulty, job, sid, shifted))
+                self.assertEqual(self.get(UNIT+0x1BC, 16), 0, (ch, job, shifted))
+                self.assertEqual(self.get(UNIT+f.STATUS), 1, (ch, job, shifted))
+            self.deploy((ch, 0, job, sid, xy))
+            self.assertEqual(self.get(UNIT+0x1BC, 16), 0, (ch, job, xy))
+            self.assertEqual(self.get(UNIT+f.STATUS), 1, (ch, job, xy))
+
     def hit(self, counter=False):
         self.call(0x801A37B0, 0x801A3864, (28, RAW), (27, RAW+32), (29, TARGET if counter else ACTOR),
                   (30, TARGET), (31, ACTOR))

@@ -875,6 +875,37 @@ class NativeMasteryTests(unittest.TestCase):
              'JID_DRAGON_W', 'JID_DRAGON_R', 'JID_DRAGON_R/F', 'JID_DRAGON_B'),
         )
 
+    def test_laguzguard_halves_the_complete_hit_before_miracle(self):
+        # Exercise the original accessory lookup, trait test and division.
+        def accessory():
+            self.assertEqual(self.u.reg_read(reg(3)), D)
+            return SLOT
+
+        self.callbacks[0x80036F10] = accessory
+        self.callbacks[mastery.SKILL] = lambda: (
+            int(laguz) if self.u.reg_read(reg(4)) == 8 else self.has_skill())
+        word(self.u, dragon_mastery.FLAG, 1)
+        word(self.u, dual.FLAG, 1)
+        word(self.u, A + 0x1BC, 0x300)
+        word(self.u, A + dragon_mastery.SKILL_WORD, dragon_mastery.BIT)
+        half(self.u, JOB + 0x38, 94)
+        for sid, item, bonus in ((None, 69, 11), (dual.HAWK, 72, 7), (dual.RAVEN, 189, 7)):
+            half(self.u, ITEM + 14, item)
+            for guarded, laguz in ((False, True), (True, False), (True, True)):
+                word(self.u, TAG + 0x504, 0x20000 if guarded else 0)
+                for base in (0, 10, 11, 16, 22):
+                    half(self.u, A + 0x298, 24 + base)
+                    extra = base if sid is None else bonus
+                    for result, damage in ((0x50, base), (0x51, 3 * base), (0x52, 0)):
+                        byte(self.u, A + 0x295, result)
+                        with self.subTest(item=item, guarded=guarded, laguz=laguz,
+                                          base=base, result=result):
+                            total = damage + extra if result != 0x52 else 0
+                            expected = total // 2 if guarded and laguz else total
+                            actual, _, rolls = self.strike(sid, hp=120, damage=damage)
+                            self.assertEqual(actual, expected)
+                            self.assertEqual(len(rolls), int(result != 0x52))
+
     def test_ire_uses_one_ordinary_damage_addition_after_hit(self):
         ire = dragon_mastery
         word(self.u, ire.FLAG, 1)

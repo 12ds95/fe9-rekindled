@@ -158,7 +158,7 @@ def owned_grant(dispatch):
 
 def build(*, next_init, black_dragon=False):
     import radiant_masteries as native
-    from mastery_balance import ADD_DAMAGE_BONUS
+    from mastery_balance import ADD_DAMAGE_BONUS, resume_guard
     from roar_presentation import MARK_ROAR
 
     c = PPC(BASE, END)
@@ -231,8 +231,7 @@ def build(*, next_init, black_dragon=False):
     c.label("restore")
     c.leave(returns=False)
     c.label("hit_done")
-    c.e(0x881C0060)  # displaced native lbz at the Miracle gate
-    c.tail(0x801A3A58)
+    resume_guard(c)
 
     c.label("roster")
     c.li(5, 0)

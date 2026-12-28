@@ -44,6 +44,7 @@ ROAR_SKILL_HELP = "本武命中，力量/2+节律判定\n最低8%，附伤力量
 
 
 def build(*, dragon_hit=None):
+    from mastery_balance import resume_guard
     from laguz_active_rewards import GUARD_MARK, SHIELD_ID, SHIELD_HELP, START_SUPPORT, VORTEX_ACTION
     from roar_presentation import MARK_ROAR
     import radiant_masteries as radiant
@@ -163,8 +164,7 @@ def build(*, dragon_hit=None):
     c.call(HIT_EFFECTS + 4)
     c.label("hit_done")
     if dragon_hit is None:
-        c.lbz(0, 28, 0x60)
-        c.tail(0x801A3A58)
+        resume_guard(c)
     else:
         c.tail(dragon_hit)
     merge(c)

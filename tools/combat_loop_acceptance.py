@@ -34,6 +34,25 @@ def extract_hits(timeline):
     return hits
 
 
+def check_astra_death(timeline, initial_hp):
+    """A lethal contact ends the exchange, even when the weapon has uses left."""
+    hp = list(initial_hp)
+    expected = []
+    for i, (op, _, delta) in enumerate(timeline):
+        if expected:
+            check(op not in (9, 21, 55), 'contact after knockout')
+        if op not in (9, 21):
+            continue
+        target = int(op == 21)
+        hp[target] += delta
+        check(hp[target] >= 0, 'damage beyond remaining HP')
+        if not hp[target]:
+            # Contact, normal/critical result, then death of the same unit.
+            expected.append((i+2, op+2))
+    deaths = [(i, op) for i, (op, _, _) in enumerate(timeline) if op in (11, 23)]
+    check(deaths == expected, 'Astra death position or side')
+
+
 def status_cycle(opened, status, next_cmd, exited):
     script, pc, entered, sample = opened.split(' ', 3)
     check((script, pc) == ('0x8028437c', '0x802843cc'), 'status screen did not open')
@@ -49,7 +68,28 @@ def status_cycle(opened, status, next_cmd, exited):
     return int(entered), closed
 
 
-def validate(lines):
+def check_direct_contacts(at, hits):
+    """Check a damaging Astra branch with attack motions suppressed."""
+    times = [int(r[1]) for r in at(0x80098998)]
+    check(times and len(times) == len(hits), 'missing direct receiver')
+    # One dispatch starts a round. The same map proc handles all its contacts.
+    dispatch = [int(r[1]) for r in at(0x80098340)]
+    rounds = [times[i] for i, (side, _, _) in enumerate(hits) if not i or side != hits[i-1][0]]
+    check(dispatch == rounds, 'unexpected direct round')
+    for pc in (0x80097914, 0x80097C64, 0x80098608, 0x8017BA3C, 0x8017C9D4):
+        check([int(r[1]) for r in at(pc)] == times, f'direct contact count or timing at {pc:#x}')
+    for pc in (0x80097FEC, 0x80097920, 0x80097CB8, 0x800D31D0):
+        check(not at(pc), f'unexpected motion or miss at {pc:#x}')
+    # The native contact and sound still run. The direct dispatcher bypasses
+    # the attack clip and enters the contact handler with its own link address.
+    check(all(0x8179AA00 <= int(r[6].removeprefix('lr='), 16) < 0x8179B000
+              for r in at(0x80097914)), 'contact outside quick phase handler')
+    check(all(b - a >= 13 for a, b in zip(times, times[1:])), 'overlapping direct hits')
+    exits = at(0x80097048)
+    check(len(exits) == 1 and int(exits[0][1]) > times[-1], 'invalid direct exit')
+
+
+def validate(lines, *, direct=False):
     lines = list(lines)
 
     def one(prefix):
@@ -63,6 +103,11 @@ def validate(lines):
     start, finish = [ast.literal_eval('[' + one(k).replace('] [[', '], [[', 1) + ']')
                      for k in ('START ', 'FINISH ')]
     timeline = ast.literal_eval(one('TIMELINE '))
+    for limit, current in ((3, 4), (15, 16)):
+        maximum = next((hp for op, _, hp in timeline if op == limit), None)
+        if maximum is not None:
+            initial = next((hp for op, _, hp in timeline if op == current), None)
+            check(initial is not None and 0 < initial <= maximum, 'invalid initial HP')
     hits = extract_hits(timeline)
     critical = [crit for _, _, crit in hits]
     events = [line.split() for line in lines if line.startswith('EVENT ')]
@@ -74,7 +119,14 @@ def validate(lines):
         return [r for r in events if int(r[2], 16) == pc]
 
     check(len(at(0x800D0F5C if full else 0x80097048)) == 1, 'missing battle exit')
-    check(at(0x800CC030 if full else 0x80097FEC), 'missing animation')
+    if direct:
+        phase, player, enemy = map(int, one('DIRECT ').split())
+        check(mode == 'map' and phase in (0, 1) and (player, enemy)[phase] == 2,
+              'missing direct phase')
+        check(name.startswith(('star', 'enemy')), 'direct check requires an Astra case')
+        check_direct_contacts(at, hits)
+    else:
+        check(at(0x800CC030 if full else 0x80097FEC), 'missing animation')
     check(at(0x80052EEC), 'no effect creation')
     check(all(len(r) > 7 and len(r[7]) == 16 for r in events), 'missing HUD samples')
     owners = [int(r[7][8:], 16) for r in events]
@@ -128,6 +180,7 @@ def validate(lines):
         uses = int(name[len(prefix):])
         weapon = start[side][0][6][0]
         check(weapon[1] == uses, 'wrong initial durability')
+        check_astra_death(timeline, [unit[0][3] for unit in start])
         swings = sum(target != side for target, _, _ in hits)
         marks = sum(op == 55 for op, _, _ in timeline)
         check(swings == min(5, 2*uses-1) or
@@ -158,7 +211,7 @@ def validate(lines):
     check(frames[-1] < initial < int(when) < entered < exited <= frame, 'next command did not complete')
     # Every contact must be confirmed independently by the animation
     # driver, the receiver, the effect constructor and the HP callbacks.
-    if marks:
+    if marks and not direct:
         receivers = at(0x80112380 if full else 0x80098998)
         times = [r[1] for r in receivers]
         check(len(times) == len(hits), 'wrong number of contacts')
@@ -186,6 +239,11 @@ def validate(lines):
             check([r[1] for r in at(0x80098608)] == times, 'map contact count')
             damage = [r[1] for r in at(0x80144E50) if r[-1] == 'SFX_BMP_DAMAGE_SPECIAL2']
         check(damage == combo, 'Astra sound count or timing')
+    if direct and marks:
+        times = [r[1] for r in at(0x80098998)]
+        combo = [t for t, (target, _, _) in zip(times, hits) if target != side]
+        check([r[1] for r in at(0x80144E50) if r[-1] == 'SFX_BMP_DAMAGE_SPECIAL2'] == combo,
+              'direct Astra sound count or timing')
     if full and marks:
         require_full_astra(lines, critical)
         clips = at(0x800CC030)
@@ -363,8 +421,11 @@ if __name__ == '__main__':
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--compare', nargs=5, type=Path, help='five other Astra traces for 3 pairs')
     mode.add_argument('--trade', action='store_true', help='Chapter 19 two-sword trace')
+    mode.add_argument('--direct', action='store_true', help='Astra with attack motions suppressed')
     args = parser.parse_args()
     if args.compare:
         print(validate_astra_comparison(p.read_text().splitlines() for p in (args.trace, *args.compare)))
+    elif args.direct:
+        print(validate(args.trace.read_text().splitlines(), direct=True))
     else:
         print((validate_trade if args.trade else validate)(args.trace.read_text().splitlines()))

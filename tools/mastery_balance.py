@@ -14,6 +14,7 @@ PENETRATION, PENETRATION_END = 0x817DE500, 0x817DE560
 LUNA_PENETRATION = 0x817DE530
 FLARE_DRAIN_CUE, FLARE_DRAIN_CUE_END = 0x817DE560, 0x817DE5B0
 ADD_DAMAGE_BONUS, ADD_DAMAGE_BONUS_END = 0x817DE780, 0x817DE800
+GUARD_SITE, GUARD_ARG = 0x801A39E4, 0x7FC3F378  # mr r3,r30 (defender)
 SPELL_RECOVERY, SPELL_RECOVERY_END = 0x817D6184, 0x817D6200
 CONSUME_RECOVERY, CONSUME_RECOVERY_END = 0x817D6588, 0x817D6600
 MAP_SPELL_IMPACT = 0x80096D9C
@@ -69,6 +70,13 @@ HELP_TEXT = {
     SOL: "命中后技巧×7/8判定\n追加1/2伤害（上限10）\n按伤害量回复HP",
     LUNA: f"命中后技巧×3/4判定\n穿防3/4，追加穿防前\n普通伤害1/2（限{LUNA_BONUS_MAX}）",
 }
+
+
+def resume_guard(c):
+    # All combinations of optional masteries must rejoin the native item
+    # lookup once, with total damage ready for Laguzguard and then Miracle.
+    c.e(GUARD_ARG)
+    c.tail(GUARD_SITE + 4)
 
 
 def build(*, bird_hit=None, skill_help=None):
@@ -223,7 +231,7 @@ def build(*, bird_hit=None, skill_help=None):
     c.e(0x881E01A4)
     c.tail(0x801A38F0)
 
-    site(0x801A3A54, "before_miracle", 0x881C0060)
+    site(GUARD_SITE, "before_guard", GUARD_ARG)
     flag(FLAG, "miracle")
     c.load_address(12, 0x8032EEFC)
     c.lwz(0, 12, 0xCAC)
@@ -269,8 +277,7 @@ def build(*, bird_hit=None, skill_help=None):
     c.leave(returns=False)
     c.label("miracle")
     if bird_hit is None:
-        c.e(0x881C0060)
-        c.tail(0x801A3A58)
+        resume_guard(c)
     else:
         c.tail(bird_hit)
 

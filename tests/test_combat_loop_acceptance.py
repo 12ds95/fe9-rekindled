@@ -1,11 +1,63 @@
 """Negative controls for the trace verifier, not live acceptance evidence."""
 import unittest
 
-from combat_loop_acceptance import extract_hits, validate
+from combat_loop_acceptance import check_astra_death, check_direct_contacts, extract_hits, validate
 from mastery_impact_acceptance import require_full_astra
 
 
 class CombatLoopTests(unittest.TestCase):
+    def test_astra_stops_on_second_or_fourth_contact(self):
+        for op, counter in ((9, 21), (21, 9)):
+            for damage in ((11, 6), (11, 11, 11, 1)):
+                with self.subTest(op=op, hits=len(damage)):
+                    hp = [40, 40]
+                    hp[int(op == 21)] = sum(damage)
+                    hits = []
+                    for i, amount in enumerate(damage):
+                        hits.extend([(55, 0, 0), (op, 0, -amount), (80+i%2, 0, 0)])
+                    death = [(op+2, 0, 0)]
+                    check_astra_death(hits + death, hp)
+                    check_astra_death(hits[:-3], hp)
+                    overkill = hits[:-2] + [(op, 0, -damage[-1]-1), (81, 0, 0)]
+                    for invalid in (hits, hits + death*2, hits + [(counter+2, 0, 0)],
+                                    overkill + death, hits + death + [(55, 0, 0)],
+                                    hits[:-3] + death + hits[-3:],
+                                    hits + death + [(op, 0, 0), (80, 0, 0)],
+                                    hits + death + [(counter, 0, -1), (81, 0, 0)]):
+                        with self.assertRaises(ValueError):
+                            check_astra_death(invalid, hp)
+
+    def test_reject_overfilled_fixture(self):
+        for marker in ('(3,0,59),', '(15,0,42),'):
+            rows = [r.replace('[(4,0,60)', '[' + marker + '(4,0,60)') for r in self.fixture()]
+            with self.assertRaisesRegex(ValueError, 'invalid initial HP'):
+                validate(rows)
+
+    def test_direct_contact_negative_controls(self):
+        hits = [(1, -4, False), (1, -11, True)]
+        required = (0x80097914, 0x80097C64, 0x80098608, 0x80098998, 0x8017BA3C, 0x8017C9D4)
+
+        def run(changes=None, times=(10, 23)):
+            rows = dict.fromkeys(required, times)
+            rows[0x80098340] = times[:1]
+            rows[0x80097048] = (88,)
+            rows.update(changes or {})
+            check_direct_contacts(lambda pc: [('EVENT', str(t), hex(pc), '0', '0', 'result=0', 'lr=0x8179af0c') for t in rows.get(pc, ())], hits)
+
+        run()
+        for stamps in ((), (23,), (10, 23)):
+            with self.assertRaises(ValueError):
+                run({0x80098340: stamps})
+        for pc in (*required, 0x80097048):
+            for stamps in ((), (10,), (10, 23, 36)):
+                with self.subTest(pc=pc, stamps=stamps), self.assertRaises(ValueError):
+                    run({pc: stamps})
+        for pc in (0x80097FEC, 0x80097920, 0x80097CB8, 0x800D31D0):
+            with self.subTest(pc=pc), self.assertRaises(ValueError):
+                run({pc: (10,)})
+        with self.assertRaises(ValueError):
+            run(times=(10, 22))
+
     def test_counter_order(self):
         self.assertEqual(extract_hits([(9, 0, -5), (80, 0, 0), (21, 0, -15), (81, 0, 0)]),
                          [(0, -5, False), (1, -15, True)])

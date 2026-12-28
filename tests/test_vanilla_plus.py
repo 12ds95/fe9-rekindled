@@ -76,6 +76,10 @@ class VanillaPlus(unittest.TestCase):
         self.assertEqual(self.meta['version'], VERSION)
         self.assertEqual((self.meta['support_pairs'], self.meta['intel']), (68, 70))
         self.assertEqual(len(self.native), 81)
+        # Check the dev190 address and original instruction pairs to catch substitutions.
+        pairs = b''.join(struct.pack('>II', a, self.native[a]) for a in sorted(self.native))
+        self.assertEqual(hashlib.sha256(pairs).hexdigest(),
+                         'ad4e1d753751a9a6dc6583f74c17c1182ebf8cd5e0807ab74c105f7b1d538520')
         self.assertFalse(self.low.keys() & self.native.keys())
         self.assertTrue(all(self.low[a] == 0x60000000 for a in TRIAL))
         self.assertTrue(all(self.low.get(a, 0) == v for a, v in skills.build().items()))
