@@ -83,26 +83,33 @@ def build():
     words = {}
     raw = bytearray(32 * 8)
     strings = {}
+    lists = {}
+
+    def append(data):
+        # GFEJ01 keeps the BI2 pointer at 0x800000f4. The loader seeds even
+        # unused words, so explicitly restore the zero header in the image.
+        if DATA + len(raw) < 0x817E4480 and DATA + len(raw) + len(data) > 0x817E4440:
+            raw.extend(bytes(0x817E4480 - DATA - len(raw)))
+        address = DATA + len(raw)
+        raw.extend(data)
+        return address
 
     def string(value):
         if value not in strings:
-            strings[value] = DATA + len(raw)
-            raw.extend(value.encode("ascii") + b"\0")
+            strings[value] = append(value.encode('ascii') + b'\0')
         return strings[value]
 
     for chapter in range(1, 32):
         for normal in (False, True):
-            rows = [
-                (string("Ms_ach_" + key), string(suffix) if suffix else 0)
-                for key, suffix in conditions(chapter, normal)
-            ]
-            if rows:
+            rows = tuple(conditions(chapter, normal))
+            if not rows:
+                continue
+            if rows not in lists:
+                pairs = [(string('Ms_ach_' + key), string(suffix) if suffix else 0)
+                         for key, suffix in rows]
                 raw.extend(bytes(-len(raw) % 4))
-                struct.pack_into(">I", raw, chapter * 8 + 4 * normal, DATA + len(raw))
-                for key, suffix in rows:
-                    raw.extend(struct.pack(">II", key, suffix))
-                raw.extend(bytes(4))
-                raw.extend(bytes(-len(raw) % 4))
+                lists[rows] = append(b''.join(struct.pack('>II', *pair) for pair in pairs) + bytes(4))
+            struct.pack_into('>I', raw, chapter * 8 + 4 * normal, lists[rows])
     heading, empty, dismiss = (string(s) for s in ("BEXP", "--", "A / B"))
     raw.extend(bytes(-len(raw) % 4))
     # Background corners, text layout, and native 2D depth parameters.
@@ -110,7 +117,7 @@ def build():
     raw.extend(
         struct.pack(">17f", 118, 111, 490, 290, 0.9, 0, 142, 364, 130, 158, 181, 204, 227, 262, 1, 30, -1)
     )
-    assert DATA + len(raw) <= 0x817E4C80
+    assert 0x817E4480 <= layout and DATA + len(raw) <= 0x817E48E0
     words.update({DATA + 4 * i: w for i, (w,) in enumerate(struct.iter_unpack(">I", raw))})
 
     def code(start, limit):

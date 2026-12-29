@@ -69,6 +69,10 @@ def table(image, pc, plus=False):
 
 
 def activation(image, plus):
+    # A missing write leaves the bootstrap tag behind, also invalid for BI2.
+    for address in range(0x817E4440, 0x817E4480, 4):
+        if image.get(address) != 0:
+            raise ValueError(f'BI2 header must be zero at {address:#010x}')
     hi, lo = image[0x800039F4], image[0x800039F8]
     base = (hi & 65535) << 16 | (lo & 65535)
     original = base
