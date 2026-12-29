@@ -354,6 +354,34 @@ class FieldBalance(unittest.TestCase):
             self.assertEqual(self.rank(), expected, case)
             self.assertEqual(self.get(UNIT+f.STATUS), status, case)
 
+    def test_strike_after_army_change_and_during_shatter(self):
+        # Same Unit pointer throughout. Named recruits use only their own record.
+        self.power = 10
+        self.put(ITEM+14, 69, 2)
+        self.put(TARGET+0x294, 255)
+        for marked in (False, True):
+            status = 1 | f.HIGH | ((f.NATURAL | f.DELAY) if marked else 0)
+            for base in (UNIT, TARGET):
+                self.put(base+f.STATUS, status)
+            for idx, profile in enumerate(s.PROFILES):
+                for exp, bonus in ((0, 0), (59, 0), (60, 3), (134, 3), (135, 6)):
+                    self.put(s.STATE+4+idx, exp)
+                    saved = bytes(self.u.mem_read(s.STATE, s.SIZE))
+                    for pid, side, rank, boost in (
+                            (337, 1, 135, 6), (337, 0, None, 0),
+                            (profile.id, 1, None, 0), (profile.id, 0, exp, bonus),
+                            (profile.id, 5, exp, bonus), (profile.id, 2, None, 0),
+                            (profile.id, 0, exp, bonus), (337, 1, 135, 6)):
+                        self.put(PERSON+24, pid, 2)
+                        self.put(ARMY+8, side)
+                        case = (profile.name, exp, marked, pid, side)
+                        self.assertEqual(self.rank(), rank, case)
+                        power = self.power + boost
+                        self.assertEqual(self.might(), power - (min(6, power//2) if marked else 0), case)
+                        self.assertEqual(self.u.mem_read(s.STATE, s.SIZE), saved, case)
+                        self.assertEqual(self.get(UNIT+f.STATUS), status, case)
+                        self.assertEqual(self.get(TARGET+f.STATUS), status, case)
+
     def test_opening_requires_both_coordinates_and_difficulty(self):
         for ch, difficulty, job, sid, xy in f.OPENING:
             for index in range(4):
