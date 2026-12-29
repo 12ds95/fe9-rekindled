@@ -93,6 +93,39 @@ class AstraDurability(unittest.TestCase):
                         self.assertEqual(self.rolls, ['accuracy', 14] + [21]*(i+1))
                         self.assertEqual(self.u.reg_read(reg(28)), 5)
 
+    def test_critical_patterns_break_and_next_strike(self):
+        # Use the real loop's marker, proc and durability instructions.
+        # Only external chance queries are deterministic.
+        original = self.roll
+
+        def scripted(kind, result):
+            return original(kind, next(criticals) if kind == 21 else result)
+
+        self.roll = scripted
+        for side in (0, 1):
+            self.unit = strike.BATTLE + side * strike.BATTLE_UNIT_SIZE
+            for uses in (1, 2, 3, 4, 8):
+                word(self.u, self.unit + 0x284, 0x80505000)  # ordinary sword, no cost on miss
+                count = min(5, uses * 2 - 1)
+                for mask in range(1 << count):
+                    with self.subTest(side=side, uses=uses, mask=mask):
+                        criticals = iter((mask >> i) & 1 for i in range(count))
+                        self.start(uses)
+                        self.u.reg_write(reg(28), 2)  # original attack and follow-up
+                        for i in range(count):
+                            left = uses - 1 - i // 2
+                            self.assertEqual(self.swing(i), (0x50 + ((mask >> i) & 1),
+                                                             int(uses > 1), int(not left), left))
+                        self.assertEqual(self.rolls, ['accuracy'] + [14] * (uses > 1) + [21] * count)
+                        if uses > 3:
+                            # A follow-up attack rolls its own accuracy after the combo.
+                            self.hit = False
+                            result, marker, broken, remaining = self.swing(count)
+                            self.hit = True
+                            self.assertEqual(self.rolls[-1], 'accuracy')
+                            self.assertEqual((marker, broken, remaining), (0, 0, uses - 3))
+                            self.assertNotIn(result, (0x50, 0x51))
+
     def test_last_use_no_proc_draw_or_half_damage_marker(self):
         self.start(1)
         self.assertEqual(self.swing(0), (0x51, 0, 1, 0))

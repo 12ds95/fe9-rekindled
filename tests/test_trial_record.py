@@ -239,6 +239,72 @@ class TrialRecord(unittest.TestCase):
                 self.assertEqual(self.save(), 1)
         self.assertEqual(self.writes, [0, 8192])
 
+    def test_six_independent_layouts_across_two_rotations(self):
+        for plus in (False, True):
+            self.card = None
+            self.writes.clear()
+            for rotation in range(2):
+                for i in range(6):
+                    with self.subTest(plus=plus, rotation=rotation, map=i):
+                        self.boot(plus)
+                        word(self.u, RESERVE + 0x19C, 0x0304)
+                        word(self.u, RESERVE + 0x1A0, 0)
+                        self.assertEqual(self.enter(91 + i), 2 if self.card else 0)
+                        if self.card:
+                            self.assertEqual(self.reply('load'), 2)
+                        else:
+                            self.edit()
+                        for j, unit in enumerate((IKE, RESERVE)):
+                            enabled = j == (i + rotation) % 2
+                            flags = self.get(unit + 0x1A0) & 0x80000000
+                            word(self.u, unit + 0x1A0, flags | (0 if enabled else 0x010000DC))
+                            if enabled:
+                                word(self.u, unit + 0x19C, (0x0102, 0x0304)[(rotation + i // 2) % 2])
+                        self.assertEqual(self.save(), 1)
+                for i in reversed(range(6)):
+                    self.boot(plus)
+                    word(self.u, RESERVE + 0x19C, 0x0304)
+                    word(self.u, RESERVE + 0x1A0, 0)
+                    self.assertEqual(self.enter(91 + i), 2)
+                    self.assertEqual(self.reply('load'), 2)
+                    first, other = (IKE, RESERVE) if (i + rotation) % 2 == 0 else (RESERVE, IKE)
+                    self.assertEqual(self.get(ARMY), first)
+                    self.assertEqual(self.get(first + 0x184), other)
+                    self.assertFalse(self.get(first + 0x1A0) & 0x01000000)
+                    self.assertTrue(self.get(other + 0x1A0) & 0x01000000)
+                    x = 1 + 2 * ((rotation + i // 2) % 2)
+                    self.assertEqual(self.u.mem_read(first + 4, 8), struct.pack('>ff', x+.5, x+1.5))
+                    self.assertEqual(self.get(STOCK), ITEMS + 156 * 72)
+                    self.assertFalse(self.get(STOCK + 8))
+                    self.assertFalse(self.get(IKE + 0x1BC))
+            self.assertEqual(self.writes, [0, 8192] * 6)
+
+    def test_foreign_edition_and_interrupted_overwrite(self):
+        for plus in (False, True):
+            self.card = None
+            self.writes.clear()
+            self.boot(plus)
+            self.assertEqual(self.enter(), 0)
+            self.assertEqual(self.save(), 1)
+            original = bytes(self.card)
+            self.edit()
+            self.assertEqual(self.save(), 1)
+            complete = bytes(self.card)
+            self.boot(not plus)
+            self.assertEqual(self.enter(), 3)
+            self.assertEqual(self.save(False), 0)
+            self.assertEqual(self.card, complete)
+            for n in (1, 64, 80, 4096, 8188, 8191):
+                with self.subTest(plus=plus, written=n):
+                    self.card = bytearray(complete[:8192+n] + original[8192+n:])
+                    self.boot(plus)
+                    self.assertEqual(self.enter(), 2)
+                    self.assertEqual(self.reply('load'), 2)
+                    self.assertEqual(self.get(ARMY), IKE)
+                    self.assertEqual(self.get(IKE + 0x1BC), 1 << 16)
+                    self.assertFalse(self.get(STOCK))
+            self.assertEqual(self.writes, [0, 8192])
+
     def test_torn_write_foreign_skip_and_faults(self):
         self.enter()
         self.assertEqual(self.save(), 1)
