@@ -27,7 +27,7 @@ sh tests/hd_installer/check.sh "$WORK/ops/hd.gz"
 
 ## dev189-cn1 native Chinese interface
 
-Both final profiles include 132 translated native interface textures and 14 item notification fragments. Use plus.ini or full.ini as described below. Running verify.py alone yields base-full.ini and the profiles under vanilla, intermediate files without tools/native_ui.py. Cold boot after installation and load an in-game save. Old save states can restore old code. The helper still recognizes older dev189 configurations.
+Both final profiles include 132 translated native interface textures and 14 item notification fragments. Use plus.ini or full.ini as described below. Running verify.py alone yields base-full.ini and the profiles under vanilla, intermediate files without tools/native_ui.py. Cold boot after installation and load an in-game save. Old save states can restore old code. The helper still recognizes configurations from dev175, dev189 and dev190.
 
 Normal installation requires no custom textures. If a matching Chinese HD pack needs original texture keys, enable the OnFrame group “FE09 - Original UI keys for HD” when enabling HD textures and disable both together. Restart the game after switching. Installers do not include an HD pack.
 

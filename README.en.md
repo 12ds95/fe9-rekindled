@@ -8,23 +8,18 @@ An unofficial mod for *Fire Emblem: Path of Radiance* on Dolphin. It brings wide
 
 **[0.2-dev175 prerelease](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175) is our recommendation** for a first playthrough or a full campaign. It has broader gameplay test coverage. [dev175 installation guide](docs/install-dev175.en.md)
 
-**[0.2-dev190 prerelease](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev190)** is for trying new features, including pre-battle skill management, Trial Map saves, more Chinese UI translations and combat changes. [dev190 installation guide](INSTALL.en.md)
+**[0.2-dev196 prerelease](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev196)** is for players affected by the issues below. Both releases include Vanilla+ and Full. [Installation](INSTALL.en.md) · [Full notes and upgrade guide](docs/release-0.2-dev196.en.md)
 
-The release determines which updates you get. Both installers let you choose 原版增强 (Vanilla+) or 完整改版 (Full) in either release.
+## New features in dev196
 
-## Changes and test coverage in dev190
+Both profiles have separate Player Phase (我方回合) and Enemy Phase (敌方回合) options in Settings (环境设置). None (无, default) follows Game Speed. Normal (正常) forces normal movement. Fast (快速) speeds up movement only. Minimal (极简) accelerates movement and skips attack motions while retaining skill notices, hit effects and HP changes. [Examples](docs/phase-speed-dev196.en.md)
 
-**We still recommend dev175 for a full playthrough.** Mac testing of dev190 covered selected cold boots from in-game saves after the campaign clear. We did not repeat the full campaign.
+## Fixes in dev196
 
-**Android tested on a OnePlus 9R** with Android 14, official Dolphin 2609b and an existing shared directory. Upgrading from dev175, installing and verifying both profiles, switching both ways and restoring settings passed. Vanilla+ loaded a save. Full reached preparations on the first Trial Map. Mobile combat, HD generation and Windows remain untested.
+- **Both profiles**. The chapter bonus EXP preview no longer overwrites startup data.
+- **Full**. Fixed an interruption after the Chapter 8 defense with black dragon recruitment enabled. Laguzguard now reduces bonus damage from 逆鳞, 翼之守护 and 疾风之刃. Critical hits at range two with 风切剑, 烈风剑 and 旋风剑 now show the correct impact effect in full animations.
 
-Back up in-game saves, upgrade the helper in place, install your chosen profile again and cold boot the same GCZ to load your in-game save. Save states can restore old code.
-
-[Changes and instructions](docs/release-0.2-dev190.en.md) · [Installation, HD textures and restoration](INSTALL.en.md) · [Build from source](BUILD.en.md)
-
-- **Both editions** add 「特技装卸」 (Manage Skills) below 「物品整理」 (Items) in battle preparations. In Extras → Trial Maps, select 「版面记录」 to save your preparations. Load them with the same cleared save. Inventory, convoy, skills and settings carry across maps. Each map keeps its own deployment and positions. The clear file stays intact. [Saving and restoring](docs/trial-preparation-record.en.md#player-instructions)
-- **Full** limits Astra’s five strikes to three durability points in total. Shatter now temporarily cuts weapon Might by up to 6 instead of draining extra durability, taking effect in the same round of combat. Hard and Maniac strengthen late-game enemy Laguz, add elites and rebalance Trial Map enemies. [Map 6 adjustments](docs/trial-balance-dev189.en.md) The optional HD tool uses your own PNG pack in `Load/Textures/GFEJ01`. After installing Full, close Dolphin, select 「生成改版高清补充（可选）」 and enable custom textures in Dolphin.
-- **Chinese localization and fixes.** Both profiles include 132 Chinese interface assets, 14 notification fragments and 56 corrections across 52 messages. No HD pack is required. Bonus EXP and remaining deployment slots now display correctly. Marcia’s portraits no longer show blue irises when she blinks. All 174 gallery illustrations are unlocked.
+**Test coverage**　On Dolphin 2609a for Mac, checks from a Chapter 28 in-game save covered settings, movement, enemy combat and control on the next turn in Full. Vanilla+ game checks were limited to builds and instruction tests this round. The final installers have not been used for a full playthrough or tested on Windows or Android devices.
 
 ## Platforms and requirements
 
@@ -86,9 +81,9 @@ Use the [build instructions](BUILD.en.md) to reproduce the shipped profiles. The
 ## Technical notes and test records
 
 - [Native write checks](docs/native-layout.en.md) · [Dolphin FIFO guard](docs/dolphin-fifo-guard.en.md) · [macOS settings](docs/fe09-settings-macos.en.md)
-- [Trial Map saves](docs/trial-preparation-record.en.md) · [Enemy deployments](docs/trial-balance-dev188.en.md) · [Map 6 tuning](docs/trial-balance-dev189.en.md) · [Ten-turn run](docs/trial-six-run-dev189.en.md) · [Save and weapon regressions](docs/trial-record-weapons-dev190.en.md)
+- [Trial Map saves](docs/trial-preparation-record.en.md) · [Enemy deployments](docs/trial-balance-dev188.en.md) · [Map 6 tuning](docs/trial-balance-dev189.en.md) · [Ten-turn run](docs/trial-six-run-dev189.en.md)
 
-These records describe the builds tested at the time. See [dev190 coverage](docs/release-0.2-dev190.en.md) for current device results.
+These records describe the builds tested at the time. See [dev196 coverage](docs/release-0.2-dev196.en.md) for current device results.
 
 ## License and credits
 

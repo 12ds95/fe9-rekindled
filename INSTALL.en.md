@@ -1,12 +1,12 @@
-# FE9 Rekindled installer 0.2-dev190
+# FE9 Rekindled installer 0.2-dev196
 
 [简体中文](INSTALL.md) · **English**
 
-> **Tested on OnePlus 9R** with Android 14, official Dolphin 2609b and an existing shared directory. The upgrade from dev175, installation of both profiles, switching in both directions, rechecking and restoring the configuration all passed. Vanilla+ loaded an in-game save. Full reached the preparation menu on Trial Map 1. Combat and HD generation were not tested on the phone. The Windows installer has not been tested on Windows.
+> Both dev196 packages were built on Mac. Core logic and embedded resources were checked. **Neither Android nor Windows has been tested on a device for this release.**
 
-**[Recommended · 0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)** · [Preview · 0.2-dev190](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev190)
+**[Recommended · 0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)** · [Fixes · 0.2-dev196](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev196)
 
-[dev175 installation guide](docs/install-dev175.en.md) · [Upgrading from dev175 and using the new features](docs/release-0.2-dev190.en.md)
+[dev175 installation guide](docs/install-dev175.en.md) · [Upgrading from dev175 and using the new features](docs/release-0.2-dev196.en.md)
 
 **Updating the installer does not update the game automatically.** Upgrade in place, reselect the GCZ and your existing profile, install or switch, and wait for the read-back check to pass before starting the game.
 

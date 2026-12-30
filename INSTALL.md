@@ -1,12 +1,12 @@
-# 苍炎再燃安装助手 0.2-dev190
+# 苍炎再燃安装助手 0.2-dev196
 
 **简体中文** · [English](INSTALL.en.md)
 
-> **Android 已在一加 9R 实测**（Android 14、官方 Dolphin 2609b，沿用原共享目录）。从 dev175 覆盖升级、两档安装、双向切换、重新校验和恢复配置均通过。原版增强读档通过，完整改版进入附加版面第一图的战前菜单。手机端未测战斗和高清补充，Windows 版尚未实机测试。
+> dev196 已在 Mac 构建两端安装包并核对核心逻辑和内置资源。**本次 Android 和 Windows 均未实机验证。**
 
-**[首选推荐 · 0.2-dev175 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)** · [尝鲜 · 0.2-dev190 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev190)
+**[首选推荐 · 0.2-dev175 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)** · [问题修复 · 0.2-dev196 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev196)
 
-[dev175 安装说明](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev175/INSTALL.md) · [从 dev175 升级和新功能用法](docs/release-0.2-dev190.md)
+[dev175 安装说明](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev175/INSTALL.md) · [从 dev175 升级和新功能用法](docs/release-0.2-dev196.md)
 
 **更新助手不会自动更新游戏。** 覆盖升级后，重新选择 GCZ 和原有档位，执行安装或切换，等配置核对成功再启动游戏。
 

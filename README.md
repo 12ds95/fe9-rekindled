@@ -8,23 +8,18 @@
 
 **推荐使用 [0.2-dev175 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)**。这版的游戏流程测试覆盖更完整，适合首次游玩或准备从头通关的玩家。[dev175 安装说明](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev175/INSTALL.md)
 
-**[0.2-dev190 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev190) 供尝鲜**。想使用战前特技装卸、版面记录、更多中文界面或新版战斗调整，可选这一版。[dev190 安装说明](INSTALL.md)
+**[0.2-dev196 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev196)** 适合遇到下列问题的玩家。两个版本都包含「原版增强」和「完整改版」。[安装说明](INSTALL.md) · [完整更新与升级指南](docs/release-0.2-dev196.md)
 
-两个版本都提供「原版增强」和「完整改版」。版本号决定包含哪些更新，玩法档位在安装助手里选择。
+## dev196 新增功能
 
-## dev190 新增内容与测试范围
+两档均可在「环境设置」分别设置「我方回合」与「敌方回合」。默认「无」沿用「游戏速度」。「正常」固定原速，「快速」只加快移动，「极简」加快移动并跳过攻击动作，保留技能提示、受击和血量变化。[使用示例](docs/phase-speed-dev196.md)
 
-> **dev175 仍是首选。** dev190 在 Mac 上只复测了部分普通存档的冷启动流程，未重新跑完全篇。
->
-> **Android 已在一加 9R 实测**（Android 14、官方 Dolphin 2609b，沿用原共享目录）。从 dev175 覆盖升级、两档安装、双向切换、重新校验和恢复配置均通过。原版增强读档通过，完整改版进入附加版面第一图的战前菜单。手机端未测战斗和高清补充，Windows 版尚未实机测试。
+## dev196 问题修复
 
-先备份普通存档。覆盖升级助手后还要重新安装所选档位，再冷启动同一 GCZ 并读取普通存档。旧即时档会还原旧代码。
+- **两档共用**。修复章节奖励经验提示占用游戏启动参数区的问题。
+- **完整改版**。修复开启黑龙招募时第 8 章守城结束可能中断的问题。拉格兹守护现在也能减免逆鳞、翼之守护和疾风之刃的追加伤害。风切剑、烈风剑和旋风剑的两格必杀在完整动画中会正确显示受击特效。
 
-[新版使用方法与更新说明](docs/release-0.2-dev190.md) · [安装、高清补充与恢复](INSTALL.md) · [从源码打包](BUILD.md)
-
-- **两档共用**。战前在「物品整理」下方选择「特技装卸」。附加版面用「版面记录」保存准备，物品、仓库、特技和环境设置跨图共用，出击人选和站位按图保存。[记录与恢复](docs/trial-preparation-record.md#玩家操作)
-- **完整改版**。流星五击最多消耗 3 点耐久。**武器破坏**由额外扣耐久改为暂时降低武器威力，最多降 6 点，当轮战斗立即生效。困难和疯狂强化后期拉格兹，新增精英并调整附加版面敌军。[第六图调整](docs/trial-balance-dev189.md) 将已有 PNG 高清包解压到 `Load/Textures/GFEJ01`，安装完整改版后关闭 Dolphin，在助手中点「生成改版高清补充（可选）」，再在 Dolphin 启用自定义纹理。
-- **汉化与原版修复**。两档补齐 132 项界面汉化、14 段通知，修订 52 条文本中的 56 处残留日文。无需高清包。修正育成经验和剩余出击人数的显示，修复玛夏闭眼时仍露出蓝色虹膜的问题。特典图鉴开放 174 张插画。
+**测试范围**　Mac 版 Dolphin 2609a 已从普通档抽检完整改版第 28 章的设置、移动、敌方战斗和下一回合操作。原版增强本轮仅做构建和指令测试。未用最终安装包重新通关，Windows 和 Android 本次均未实机验证。
 
 ## 平台与准备
 
@@ -88,9 +83,9 @@ SHA-256  cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816
 ## 技术说明与测试记录
 
 - [原生写入检查](docs/native-layout.md) · [Dolphin FIFO 保护](docs/dolphin-fifo-guard.md) · [macOS 配置](docs/fe09-settings-macos.md)
-- [版面记录](docs/trial-preparation-record.md) · [敌军部署](docs/trial-balance-dev188.md) · [第六图调整](docs/trial-balance-dev189.md) · [十回合实战](docs/trial-six-run-dev189.md) · [记录与武器回归](docs/trial-record-weapons-dev190.md)
+- [版面记录](docs/trial-preparation-record.md) · [敌军部署](docs/trial-balance-dev188.md) · [第六图调整](docs/trial-balance-dev189.md) · [十回合实战](docs/trial-six-run-dev189.md)
 
-各项记录对应当时的测试版本。当前设备验证情况见 [dev190 测试范围](docs/release-0.2-dev190.md)。
+各项记录对应当时的测试版本。当前设备验证情况见 [dev196 测试范围](docs/release-0.2-dev196.md)。
 
 ## 许可与致谢
 
