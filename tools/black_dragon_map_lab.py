@@ -18,13 +18,13 @@ def build(entry, clip, *, critical_clip=None):
     """Keep normal resource loading for every other unit and action."""
     code = PPC(entry, entry + (0x140 if critical_clip is not None else 0x90))
 
-    def choose_clip(unit_register):
+    def choose_clip(unit_register, model_offset=0):
         code.cmp(29, BREATH)
         code.j(BEQ, "job_" + str(unit_register))
         code.cmp(29, CRITICAL_BREATH)
         code.j(BNE, "native_" + str(unit_register))
         code.label("job_" + str(unit_register))
-        code.lwz(11, unit_register, 0x18C)
+        code.lwz(11, unit_register, 0x18C - model_offset)
         code.lhz(11, 11, 0x38)
         code.cmp(11, BLACK_DRAGON)
         code.j(BNE, "native_" + str(unit_register))
@@ -35,19 +35,24 @@ def build(entry, clip, *, critical_clip=None):
             code.e(0x4E800020)
             code.label("normal_" + str(unit_register))
         code.load_address(3, clip)
-        code.e(0x4E800020)  # blr, retaining the native caller's return address
+        code.e(0x4E800020)  # blr, retaining the native caller"s return address
         code.label("native_" + str(unit_register))
 
     choose_clip(28)
     code.tail(BLEND_LOADER)
     direct = code.pc
-    # This renderer loader also handles non-unit objects. Only use r31/r29
-    # as a unit and action when the native unit playback routine called it.
+    # Only unit playback supplies a model embedded at unit + 0x1C. The loader
+    # keeps that model in r30 and reuses r31 for its previous clip (possibly
+    # null). Reading r31 as a unit crashed scripted actions in chapter 8.
+    assert rom.u32(0x8004F32C) == 0x3BDF001C  # addi r30,r31,0x1C
+    assert rom.u32(0x8004F500) == 0x7FC3F378  # mr r3,r30
+    assert rom.u32(0x8005E890) == 0x83E30044  # lwz r31,0x44(r3)
+    assert rom.u32(0x8005E894) == 0x7C7E1B78  # mr r30,r3
     code.lwz(11, 1, 0x44)
     code.load_address(12, DIRECT_UNIT_RETURN)
     code.cmpw(11, 12)
-    code.j(BNE, "native_31")
-    choose_clip(31)
+    code.j(BNE, "native_30")
+    choose_clip(30, model_offset=0x1C)
     code.tail(DIRECT_LOADER)
     hooks = {}
     for site, native, target in ((BLEND_SITE, BLEND_LOADER, entry), (DIRECT_SITE, DIRECT_LOADER, direct)):
