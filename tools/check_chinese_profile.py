@@ -22,7 +22,7 @@ def check_full_profile(text):
     for module in (marcia_blink, extras_gallery):
         assert module.GROUP + " ON" in enabled and module.GROUP + " OFF" not in enabled
     result = {}
-    for mode, base, limit in zip(modes, (0x816B6000, 0x81695000), (0x816E0000, 0x816EC000)):
+    for mode, base, limit in zip(modes, (0x816B6000, 0x81695000), (0x816E4000, 0x816EC000)):
         rows = definitions[common] + definitions[mode]
         image = {int(s[:10], 16): int(s.split(":")[2], 16) for s in rows}
         assert len(image) == len(rows)

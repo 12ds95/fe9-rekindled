@@ -18,7 +18,7 @@ import combat_skill_hud as hud
 import fear_presentation as fear
 import skills
 import preparation_skills
-import trial_record
+import trial_record, enemy_phase_speed
 import chinese_prompts, chinese_dialogue, marcia_blink, extras_gallery
 import shared_chapter_support as support
 
@@ -66,7 +66,7 @@ class VanillaPlus(unittest.TestCase):
         self.assertEqual(self.low[preparation_skills.FLAG], 1)
         for code, sites, _ in (chinese_dialogue.extension(chinese_prompts.PLUS_BASE),
                                marcia_blink.extension(), preparation_skills.build(),
-                               trial_record.build(plus=True)):
+                               trial_record.build(plus=True), enemy_phase_speed.build()):
             for a, v in code.items():
                 self.assertEqual(self.high.get(a, a ^ TAG_XOR), v)
             for a, v in sites.items():
@@ -75,9 +75,15 @@ class VanillaPlus(unittest.TestCase):
     def test_scope(self):
         self.assertEqual(self.meta['version'], VERSION)
         self.assertEqual((self.meta['support_pairs'], self.meta['intel']), (68, 70))
-        self.assertEqual(len(self.native), 81)
-        # Check the dev190 address and original instruction pairs to catch substitutions.
-        pairs = b''.join(struct.pack('>II', a, self.native[a]) for a in sorted(self.native))
+        # dev191 adds only the phase controls to the dev190 native hook set.
+        _, speed, originals = enemy_phase_speed.build()
+        self.assertEqual(len(speed), 19)
+        self.assertEqual({int(a, 16) for a in self.meta['modules']['enemy_phase_speed']['hooks']},
+                         set(speed))
+        self.assertEqual({a: self.native[a] for a in speed}, originals)
+        baseline = sorted(self.native.keys() - speed.keys())
+        self.assertEqual(len(baseline), 81)
+        pairs = b''.join(struct.pack('>II', a, self.native[a]) for a in baseline)
         self.assertEqual(hashlib.sha256(pairs).hexdigest(),
                          'ad4e1d753751a9a6dc6583f74c17c1182ebf8cd5e0807ab74c105f7b1d538520')
         self.assertFalse(self.low.keys() & self.native.keys())

@@ -4,6 +4,14 @@
 # Sun Trick help spells 回复 as 89F1 959C, and the Iron Sword name uses 93F9.
 # Keep the artwork's identity explicit. An unknown character should fail the build.
 GLYPHS = {
+    "作": 0x8DEC,
+    "只": 0x91FC,
+    "快": 0x89F5,
+    "戏": 0x93D1,
+    "极": 0x8BC9,
+    "游": 0x9360,
+    "简": 0x8AC8,
+    "跳": 0x92B5,
     '需': 0x8EF9,
     "、": 0x8141,
     "，": 0x8143,

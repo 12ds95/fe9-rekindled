@@ -214,13 +214,21 @@ static int transfer(Team *t, int op) {
 static void options(Body *b, int write) {
     static const u8 offset[] = {0x9c, 0x9d, 0x9e, 0x9f, 0xa0, 0xa4, 0xa5};
     for (int i = 0; i < 7; i++) {
-        u8 mask = i == 3 ? 0x30 : 0xff;
+        /* Record-only bits in options[3]: 7 = enemy present, 6 = player
+         * present. Bits 2..3 hold player speed here, never in GAME+0x9f.
+         * Preserve source options independently for either older format. */
+        u8 mask = i == 3 ? (write && !(b->options[i] & 0x80) ? 0x30 : 0x33) : 0xff;
         u8 *v = (u8 *)(GAME + offset[i]);
         if (write)
             *v = (*v & ~mask) | (b->options[i] & mask);
         else
-            b->options[i] = *v & mask;
+            b->options[i] = (*v & mask) | (i == 3 ? 0x80 : 0);
     }
+    u8 *player = (u8 *)(GAME + 0xa7);
+    if (!write)
+        b->options[3] |= 0x40 | ((*player & 3) << 2);
+    else if (b->options[3] & 0x40)
+        *player = (*player & ~3) | ((b->options[3] >> 2) & 3);
     for (int i = 0; i < S.count; i++) {
         u32 *flags = S.actors[i] + 0x1a0;
         if (write)

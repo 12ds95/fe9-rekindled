@@ -80,7 +80,7 @@ def activation(image, plus):
         if plus:
             original = 0x816C4000
         else:
-            original = 0x81695000 if image[0x817E3B04] & 65535 in (0x9E00, 0x9F00) else 0x816B6000
+            original = 0x81695000 if image[0x817E3B04] & 65535 in (0x9C00, 0x9E00, 0x9F00) else 0x816B6000
     if (hi >> 16, lo >> 16) != (0x3C80, 0x6084) or original not in (
             (0x816C4000,) if plus else (0x816B6000, 0x81695000)):
         raise ValueError(f'Unknown arena reservation {base:#010x}')
@@ -103,6 +103,8 @@ def activation(image, plus):
             raise ValueError('Unknown dependency table instructions')
         floor = (high & 65535) << 16 | (low & 65535)
         limits = {(0x816B6000, 0x816DE000): 0x816E0000,
+                  (0x816B6000, 0x816E1000): 0x816E4000,
+                  (0x81695000, 0x816E9C00): 0x816EC000,
                   (0x816B6000, 0x81790000): 0x8179A000,
                   (0x81695000, 0x816E9E00): 0x816EC000,
                   (0x81695000, 0x816E9F00): 0x816EC000}

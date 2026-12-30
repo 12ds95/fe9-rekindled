@@ -23,7 +23,7 @@ TACTICAL_FOCUS = 0x817D7380
 # Reserve the writable map caches below the checked activation tables.
 TACTICAL_BASE = MAP_BUFFERS[0]
 
-TACTICAL_TABLE = 0x816DE000
+TACTICAL_TABLE = 0x816E1000
 DRAGON_SKILL_ACCESS = 0x817CFE00
 TACTICAL_AI_RESUME = 0x817D6440
 RECRUIT, ACCESS, HIT = 0x817DFF00, 0x817E0000, 0x817E0040
@@ -411,12 +411,12 @@ def candidate(
 
                 import marcia_blink, support_replay, chinese_dialogue, chinese_prompts
                 import preparation_skills
-                import trial_record
-                extensions += (preparation_skills.build(), trial_record.build())
+                import trial_record, enemy_phase_speed
+                extensions += (preparation_skills.build(), trial_record.build(), enemy_phase_speed.build())
                 if recruitment:
-                    assert human_map.CODE_END <= preparation_skills.START < preparation_skills.END <= mastery_balance.ASTRA_CHECK < mastery_balance.ASTRA_END <= mastery_balance.ASTRA_FX < mastery_balance.ASTRA_FX_END <= chinese_dialogue.START < chinese_dialogue.END <= recruitment_breath.MAP_ATLASES
+                    assert human_map.CODE_END <= preparation_skills.START < preparation_skills.END <= mastery_balance.ASTRA_CHECK < mastery_balance.ASTRA_END <= mastery_balance.ASTRA_FX < mastery_balance.ASTRA_FX_END <= enemy_phase_speed.START < enemy_phase_speed.END <= chinese_dialogue.START < chinese_dialogue.END <= recruitment_breath.MAP_ATLASES
 
-                assert support_replay.TABLE_END <= marcia_blink.START < marcia_blink.END <= TACTICAL_TABLE
+                assert support_replay.TABLE_END <= marcia_blink.START < marcia_blink.END <= field_balance.VIEW < field_balance.END <= TACTICAL_TABLE
                 extensions += ((battle_divider_words(), {}, {}), breath_batch(), marcia_blink.extension(), chinese_dialogue.extension(chinese_prompts.BASE if recruitment else chinese_prompts.NO_RECRUIT_BASE))
             if battle_redraw:
                 from guest_battle_effect_guard import tactical_extension as effect_redraw

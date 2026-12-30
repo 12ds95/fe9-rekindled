@@ -170,7 +170,7 @@ class TrialRecord(unittest.TestCase):
         word(self.u, IKE + 0x1A0, 0x810000DC)
         word(self.u, RESERVE + 0x1A0, 0)
         word(self.u, RESERVE + 0x19C, 0x0102)
-        word(self.u, GAME + 0x9C, 0x18041B38)
+        word(self.u, GAME + 0x9C, 0x18041B3A)
 
     def test_exchange_with_reserve_band_and_knight_ring(self):
         for plus in (False, True):
@@ -234,10 +234,60 @@ class TrialRecord(unittest.TestCase):
             self.assertFalse(self.get(IKE + 0x1BC))
             self.assertEqual(self.get(IKE + 0x1D0), 0x14000000)
             self.assertTrue(self.get(IKE + 0x1A0) >> 31)
-            self.assertEqual(self.get(GAME + 0x9C), 0x18041B39)
+            self.assertEqual(self.get(GAME + 0x9C), 0x18041B3A)
             if i == 1:
                 self.assertEqual(self.save(), 1)
         self.assertEqual(self.writes, [0, 8192])
+
+    def test_native_phase_mode_round_trip(self):
+        for plus in (False, True):
+            for player, enemy in ((3, 0), (0, 3), (0, 0), (1, 2)):
+                self.card = None
+                self.boot(plus)
+                self.assertEqual(self.enter(), 0)
+                self.edit()
+                self.u.mem_write(GAME + 0xA7, bytes([player]))
+                self.u.mem_write(GAME + 0x9F, bytes([0x38 | enemy]))
+                self.assertEqual(self.save(), 1)
+                self.boot(plus)
+                word(self.u, GAME + 0x9C, 0x58041BC9)
+                self.u.mem_write(GAME + 0xA7, bytes([0xC8]))
+                self.assertEqual(self.enter(0x5E), 2)
+                self.assertEqual(self.reply('load'), 2)
+                self.assertEqual(self.get(GAME + 0x9C), 0x18041BF8 | enemy)
+                self.assertEqual(self.u.mem_read(GAME + 0xA7, 1)[0], 0xC8 | player)
+
+    def test_independent_phase_options(self):
+        self.enter()
+        self.edit()
+        self.u.mem_write(GAME + 0xA7, bytes([1]))
+        self.assertEqual(self.save(), 1)
+        for legacy in (False, True):
+            if legacy:
+                offset = self.card.index(bytes.fromhex('18041bf6'), 64, 8188) + 3
+                self.card[offset] = 0xB2
+                struct.pack_into('>I', self.card, 8188, zlib.crc32(self.card[64:8188]))
+            self.boot()
+            word(self.u, GAME + 0x9C, 0x58041BC9)
+            self.u.mem_write(GAME + 0xA7, bytes([0xCA]))
+            self.assertEqual(self.enter(0x5E), 2)
+            self.assertEqual(self.reply('load'), 2)
+            self.assertEqual(self.get(GAME + 0x9C), 0x18041BFA)
+            self.assertEqual(self.u.mem_read(GAME + 0xA7, 1)[0], 0xCA if legacy else 0xC9)
+
+    def test_pre_speed_record_preserves_source_speed(self):
+        self.assertEqual(self.enter(), 0)
+        self.edit()
+        self.assertEqual(self.save(), 1)
+        # Reconstruct the old options byte and update the sector CRC.
+        offset = self.card.index(bytes.fromhex("18041bf2"), 64, 8188) + 3
+        self.card[offset] = 0x30
+        struct.pack_into(">I", self.card, 8188, zlib.crc32(self.card[64:8188]))
+        self.boot()
+        word(self.u, GAME + 0x9C, 0x58041B09)
+        self.assertEqual(self.enter(), 2)
+        self.assertEqual(self.reply("load"), 2)
+        self.assertEqual(self.get(GAME + 0x9C), 0x18041B39)
 
     def test_six_independent_layouts_across_two_rotations(self):
         for plus in (False, True):
