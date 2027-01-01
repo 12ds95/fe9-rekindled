@@ -6,9 +6,9 @@ An unofficial mod for *Fire Emblem: Path of Radiance* on Dolphin. It brings wide
 
 ## Downloads for Windows x64 and Android
 
-**[0.2-dev175 prerelease](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175) is our recommendation** for a first playthrough or a full campaign. It has broader gameplay test coverage. [dev175 installation guide](docs/install-dev175.en.md)
+**For a first playthrough, we recommend [0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175).** It has broader campaign test coverage. [dev175 installation guide](docs/install-dev175.en.md)
 
-**[0.2-dev196 prerelease](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev196)** is for players affected by the issues below. Both releases include Vanilla+ and Full. [Installation](INSTALL.en.md) · [Full notes and upgrade guide](docs/release-0.2-dev196.en.md)
+**Choose the latest prerelease, [0.2-dev196](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev196), for faster turns or fixes to issues such as the game stopping after the Chapter 8 defense.** Both releases include Vanilla+ and Full. [Installation](INSTALL.en.md) · [Full notes and upgrade guide](docs/release-0.2-dev196.en.md)
 
 ## New features in dev196
 
@@ -19,7 +19,11 @@ Both profiles have separate Player Phase (我方回合) and Enemy Phase (敌方�
 - **Both profiles**. The chapter bonus EXP preview no longer overwrites startup data.
 - **Full**. Fixed an interruption after the Chapter 8 defense with black dragon recruitment enabled. Laguzguard now reduces bonus damage from 逆鳞, 翼之守护 and 疾风之刃. Critical hits at range two with 风切剑, 烈风剑 and 旋风剑 now show the correct impact effect in full animations.
 
-**Test coverage**　On Dolphin 2609a for Mac, checks from a Chapter 28 in-game save covered settings, movement, enemy combat and control on the next turn in Full. Vanilla+ game checks were limited to builds and instruction tests this round. The final installers have not been used for a full playthrough or tested on Windows or Android devices.
+## dev196 test coverage
+
+- **Android** — On a OnePlus 9R running Android 14 and official Dolphin 2609b, we upgraded the installer in place via ADB, installed both profiles, switched in both directions, rechecked the installed files and restored the previous configuration. In Full, we cold-booted the game and opened the Chapter 1 map menu from a copy of an in-game save.
+- **Mac** — On Dolphin 2609a, checks from a Chapter 28 in-game save covered settings, movement, enemy combat and control on the next turn in Full. Vanilla+ checks on Mac covered builds and instructions only.
+- **Windows** — No device testing yet. We have not replayed the full campaign with the final installers.
 
 ## Platforms and requirements
 
@@ -83,7 +87,7 @@ Use the [build instructions](BUILD.en.md) to reproduce the shipped profiles. The
 - [Native write checks](docs/native-layout.en.md) · [Dolphin FIFO guard](docs/dolphin-fifo-guard.en.md) · [macOS settings](docs/fe09-settings-macos.en.md)
 - [Trial Map saves](docs/trial-preparation-record.en.md) · [Enemy deployments](docs/trial-balance-dev188.en.md) · [Map 6 tuning](docs/trial-balance-dev189.en.md) · [Ten-turn run](docs/trial-six-run-dev189.en.md)
 
-These records describe the builds tested at the time. See [dev196 coverage](docs/release-0.2-dev196.en.md) for current device results.
+These records describe earlier builds. For checks since the [dev196 release](docs/release-0.2-dev196.en.md), see [dev196 test coverage](#dev196-test-coverage).
 
 ## License and credits
 

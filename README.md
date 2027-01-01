@@ -6,9 +6,9 @@
 
 ## 下载 · Windows x64 / Android
 
-**推荐使用 [0.2-dev175 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)**。这版的游戏流程测试覆盖更完整，适合首次游玩或准备从头通关的玩家。[dev175 安装说明](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev175/INSTALL.md)
+**首周目推荐 [0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)。** 这个版本的通关流程测试覆盖更广。[dev175 安装说明](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev175/INSTALL.md)
 
-**[0.2-dev196 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev196)** 适合遇到下列问题的玩家。两个版本都包含「原版增强」和「完整改版」。[安装说明](INSTALL.md) · [完整更新与升级指南](docs/release-0.2-dev196.md)
+**想加快游戏回合，或遇到第 8 章守城结束后游戏中断等问题，推荐使用最新预发布版 [0.2-dev196](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev196)。** 两个版本都包含「原版增强」和「完整改版」。[安装说明](INSTALL.md) · [完整更新与升级指南](docs/release-0.2-dev196.md)
 
 ## dev196 新增功能
 
@@ -19,7 +19,11 @@
 - **两档共用**。修复章节奖励经验提示占用游戏启动参数区的问题。
 - **完整改版**。修复开启黑龙招募时第 8 章守城结束可能中断的问题。拉格兹守护现在也能减免逆鳞、翼之守护和疾风之刃的追加伤害。风切剑、烈风剑和旋风剑的两格必杀在完整动画中会正确显示受击特效。
 
-**测试范围**　Mac 版 Dolphin 2609a 已从普通档抽检完整改版第 28 章的设置、移动、敌方战斗和下一回合操作。原版增强本轮仅做构建和指令测试。未用最终安装包重新通关，Windows 和 Android 本次均未实机验证。
+## dev196 测试范围
+
+- **Android**　在一加 9R（Android 14，官方 Dolphin 2609b）上通过 ADB 覆盖升级助手，完成两档安装、双向切换、重新校验和恢复安装前配置。完整改版冷启动后，用普通存档副本进入第 1 章并打开地图菜单。
+- **Mac**　在 Dolphin 2609a 上用完整改版第 28 章普通档抽检了设置、移动、敌方战斗和下一回合操作。原版增强在 Mac 上仅做构建和指令测试。
+- **Windows**　尚未实机验证。两端均未用最终安装包重新通关。
 
 ## 平台与准备
 
@@ -85,7 +89,7 @@ SHA-256  cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816
 - [原生写入检查](docs/native-layout.md) · [Dolphin FIFO 保护](docs/dolphin-fifo-guard.md) · [macOS 配置](docs/fe09-settings-macos.md)
 - [版面记录](docs/trial-preparation-record.md) · [敌军部署](docs/trial-balance-dev188.md) · [第六图调整](docs/trial-balance-dev189.md) · [十回合实战](docs/trial-six-run-dev189.md)
 
-各项记录对应当时的测试版本。当前设备验证情况见 [dev196 测试范围](docs/release-0.2-dev196.md)。
+各项记录对应当时的测试版本。[dev196 发布](docs/release-0.2-dev196.md)后的补充验证见上方的 [dev196 测试范围](#dev196-测试范围)。
 
 ## 许可与致谢
 
