@@ -1,16 +1,16 @@
-# Android 0.2-dev196
+# Android 0.2-dev198
 
 [简体中文](README.md) · **English**
 
-Reinstall your chosen profile after updating the app. [Changes](../docs/release-0.2-dev196.en.md)
+Reinstall your chosen profile after updating the app. [Changes](../docs/release-0.2-dev198.en.md)
 
-**For a first playthrough, we recommend [0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175).** **Choose the latest prerelease, [0.2-dev196](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev196), for faster turns or fixes to issues such as the game stopping after the Chapter 8 defense.**
+**For a first playthrough, we recommend [0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175).** **Choose the latest prerelease, [0.2-dev198](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev198), for GCM or ISO support, faster turns or fixes to issues such as the game stopping after the Chapter 8 defense.**
 
-[dev175 installation guide](../docs/install-dev175.en.md) · [dev196 installation guide](../INSTALL.en.md#android-preview) · [Build from source](../BUILD.en.md)
+[dev175 installation guide](../docs/install-dev175.en.md) · [dev198 installation guide](../INSTALL.en.md#android-preview) · [Build from source](../BUILD.en.md)
 
 Only official Dolphin is supported. If the picker lacks Dolphin Emulator, open Dolphin’s home screen first and look for GameSettings in the upper-left menu. Upgrade the installed app in place to keep the helper’s management records.
 
-**Source build · installer dev198 (game dev197).** Windows and Android can read Chinese V1.2 GCZ, GCM and ISO images for either profile. The published dev175 and dev196 installers still require the original GCZ. The dev198 cores and packages were checked on Mac. The device interfaces and gameplay remain untested for this build.
+**Installer dev198 (game dev197).** Windows and Android can read Chinese V1.2 GCZ, GCM and ISO images for either profile. The published dev175 and dev196 installers still require the original GCZ. The dev198 cores and packages were checked on Mac. The device interfaces and gameplay remain untested for this build.
 
 If the image check fails, continuing can cause missing changes, glitches or crashes. Back up in-game saves first. You will need to troubleshoot any issues yourself. **取消 (Cancel)** closes the warning and leaves the helper open. Later actions only reopen the warning. Choose **接受风险 (Accept risk)** to unlock them, then click the action again. You can also select another image or exit. Approval applies only to the current selection and session. Unreadable data, damaged patches or externally modified managed files still stop installation.
 

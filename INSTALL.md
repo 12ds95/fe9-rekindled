@@ -1,20 +1,18 @@
-# 苍炎再燃安装助手 0.2-dev196
+# 苍炎再燃安装助手 0.2-dev198
 
 **简体中文** · [English](INSTALL.en.md)
 
-> dev196 已在 Mac 构建两端安装包并核对核心逻辑和内置资源。**本次 Android 和 Windows 均未实机验证。**
+**[首选推荐 · 0.2-dev175 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)** · [最新预发布 · 0.2-dev198](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev198)
 
-**[首选推荐 · 0.2-dev175 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)** · [问题修复 · 0.2-dev196 预发布版](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev196)
+[dev175 安装说明](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev175/INSTALL.md) · [更新和升级说明](docs/release-0.2-dev198.md)
 
-[dev175 安装说明](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev175/INSTALL.md) · [从 dev175 升级和新功能用法](docs/release-0.2-dev196.md)
-
-**源码构建 · 助手 dev198（游戏 dev197）**。Windows 和 Android 的两档都支持汉化 V1.2 的 GCZ、GCM 和 ISO。已发布的 dev175 和 dev196 仍要求原始 GCZ。dev198 仅在 Mac 上验证两端核心和安装包，未实测设备界面或游戏流程。
+**助手 dev198（游戏 dev197）**。Windows 和 Android 的两档都支持汉化 V1.2 的 GCZ、GCM 和 ISO。已发布的 dev175 和 dev196 仍要求原始 GCZ。dev198 仅在 Mac 上验证两端核心和安装包，未实测设备界面或游戏流程。
 
 镜像未通过校验时，继续安装可能导致改版失效、游戏异常甚至崩溃，出现问题需自行排查。请先备份普通存档。点**「取消」**只关闭提示，助手保持打开，后续操作只会再次弹出警告。点**「接受风险」**解锁后，再点一次要执行的操作。也可以另选镜像或退出助手。确认仅限本次选择和当前会话。无法读取所需数据、补丁损坏或受管理的配置被外部改动时仍会停止。
 
 **更新助手不会自动更新游戏。** 覆盖升级后，重新选择游戏镜像和原有档位，执行安装或切换，等配置核对成功再启动游戏。
 
-Windows x64 和 Android 版都提供两个选项，默认选中完整改版。已发布的两版只读取未修改的火花天龙剑与 3DM 联合汉化 V1.2 GCZ。无需安装 Python，也不用修改 Dolphin 的双核或画面设置。
+Windows x64 和 Android 版都提供两个选项，默认选中完整改版。dev175 和 dev196 只读取未修改的火花天龙剑与 3DM 联合汉化 V1.2 GCZ。无需安装 Python，也不用修改 Dolphin 的双核或画面设置。
 
 - **原版增强**保留原有角色和成长，含宽屏、界面修复、回想、技能书返还等功能。
 - **完整改版**增加技能、职业、黑龙、首领强化等内容。

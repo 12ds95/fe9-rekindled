@@ -1,20 +1,18 @@
-# FE9 Rekindled installer 0.2-dev196
+# FE9 Rekindled installer 0.2-dev198
 
 [简体中文](INSTALL.md) · **English**
 
-> Both dev196 packages were built on Mac. Core logic and embedded resources were checked. **Neither Android nor Windows has been tested on a device for this release.**
+**[Recommended · 0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)** · [Latest prerelease · 0.2-dev198](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev198)
 
-**[Recommended · 0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)** · [Fixes · 0.2-dev196](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev196)
+[dev175 installation guide](docs/install-dev175.en.md) · [Changes and upgrade instructions](docs/release-0.2-dev198.en.md)
 
-[dev175 installation guide](docs/install-dev175.en.md) · [Upgrading from dev175 and using the new features](docs/release-0.2-dev196.en.md)
-
-**Source build · installer dev198 (game dev197).** Windows and Android can read Chinese V1.2 GCZ, GCM and ISO images for either profile. The published dev175 and dev196 installers still require the original GCZ. The dev198 cores and packages were checked on Mac. The device interfaces and gameplay remain untested for this build.
+**Installer dev198 (game dev197).** Windows and Android can read Chinese V1.2 GCZ, GCM and ISO images for either profile. The published dev175 and dev196 installers still require the original GCZ. The dev198 cores and packages were checked on Mac. The device interfaces and gameplay remain untested for this build.
 
 If the image check fails, continuing can cause missing changes, glitches or crashes. Back up in-game saves first. You will need to troubleshoot any issues yourself. **取消 (Cancel)** closes the warning and leaves the helper open. Later actions only reopen the warning. Choose **接受风险 (Accept risk)** to unlock them, then click the action again. You can also select another image or exit. Approval applies only to the current selection and session. Unreadable data, damaged patches or externally modified managed files still stop installation.
 
 **Updating the installer does not update the game automatically.** Upgrade in place, reselect the image and your existing profile, install or switch, and wait for the read-back check to pass before starting the game.
 
-Both the Windows x64 and Android installers default to Full. The released versions require an unmodified GCZ of the V1.2 Chinese translation by 火花天龙剑 and 3DM. You can use the installer without Python or changes to Dolphin’s dual-core or graphics settings.
+Both the Windows x64 and Android installers default to Full. The dev175 and dev196 installers require an unmodified GCZ of the V1.2 Chinese translation by 火花天龙剑 and 3DM. You can use the installer without Python or changes to Dolphin’s dual-core or graphics settings.
 
 - **原版增强 (Vanilla+)** keeps the original cast and growths. It adds widescreen support, interface fixes, replays and skill scroll refunds.
 - **完整改版 (Full)** adds skills, classes, a black dragon, stronger bosses and other changes.

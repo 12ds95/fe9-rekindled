@@ -1,16 +1,16 @@
-# Android 安装助手 0.2-dev196
+# Android 安装助手 0.2-dev198
 
 **简体中文** · [English](README.en.md)
 
-覆盖升级助手后还要重新安装所选档位。[新版操作说明](../docs/release-0.2-dev196.md)
+覆盖升级助手后还要重新安装所选档位。[新版操作说明](../docs/release-0.2-dev198.md)
 
-**首周目推荐 [0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)。** **想加快游戏回合，或遇到第 8 章守城结束后游戏中断等问题，推荐使用最新预发布版 [0.2-dev196](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev196)。**
+**首周目推荐 [0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)。** **使用 GCM 或 ISO，想加快游戏回合，或遇到第 8 章守城结束后游戏中断等问题，推荐使用最新预发布版 [0.2-dev198](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev198)。**
 
-[dev175 安装说明](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev175/INSTALL.md) · [dev196 安装、切换与恢复](../INSTALL.md#android-测试版) · [打包源码说明](../BUILD.md)
+[dev175 安装说明](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev175/INSTALL.md) · [dev198 安装、切换与恢复](../INSTALL.md#android-测试版) · [打包源码说明](../BUILD.md)
 
 已有助手的玩家请直接覆盖升级。切勿先卸载，助手需要原有记录才能管理已写入的配置。只支持官方 Dolphin。系统选择器里若没有 Dolphin Emulator 入口，请先打开官方 Dolphin 的首页，再从左上角菜单找 GameSettings。
 
-**源码构建 · 助手 dev198（游戏 dev197）**。Windows 和 Android 的两档都支持汉化 V1.2 的 GCZ、GCM 和 ISO。已发布的 dev175 和 dev196 仍要求原始 GCZ。dev198 仅在 Mac 上验证两端核心和安装包，未实测设备界面或游戏流程。
+**助手 dev198（游戏 dev197）**。Windows 和 Android 的两档都支持汉化 V1.2 的 GCZ、GCM 和 ISO。已发布的 dev175 和 dev196 仍要求原始 GCZ。dev198 仅在 Mac 上验证两端核心和安装包，未实测设备界面或游戏流程。
 
 镜像未通过校验时，继续安装可能导致改版失效、游戏异常甚至崩溃，出现问题需自行排查。请先备份普通存档。点**「取消」**只关闭提示，助手保持打开，后续操作只会再次弹出警告。点**「接受风险」**解锁后，再点一次要执行的操作。也可以另选镜像或退出助手。确认仅限本次选择和当前会话。无法读取所需数据、补丁损坏或受管理的配置被外部改动时仍会停止。
 

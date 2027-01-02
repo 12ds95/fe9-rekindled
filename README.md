@@ -8,7 +8,13 @@
 
 **首周目推荐 [0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175)。** 这个版本的通关流程测试覆盖更广。[dev175 安装说明](https://github.com/12ds95/fe9-rekindled/blob/v0.2-dev175/INSTALL.md)
 
-**想加快游戏回合，或遇到第 8 章守城结束后游戏中断等问题，推荐使用最新预发布版 [0.2-dev196](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev196)。** 两个版本都包含「原版增强」和「完整改版」。[安装说明](INSTALL.md) · [完整更新与升级指南](docs/release-0.2-dev196.md)
+**使用 GCM 或 ISO，想加快游戏回合，或遇到第 8 章守城结束后游戏中断等问题，推荐使用最新预发布版 [0.2-dev198](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev198)。** 两个版本都包含「原版增强」和「完整改版」。[安装说明](INSTALL.md) · [完整更新与升级指南](docs/release-0.2-dev198.md)
+
+## dev198 新增功能
+
+**助手 dev198（游戏 dev197）**。两档均支持汉化 V1.2 的 GCZ、GCM 和 ISO。镜像校验未通过时可[接受风险或取消](INSTALL.md)。本版未在 Windows 或 Android 设备上实测。
+
+两档的「敌方回合」也适用于黄方友军和绿方中立军，选项名称不变，帮助文字已更新。
 
 ## dev196 新增功能
 
@@ -28,8 +34,6 @@
 ## 平台与准备
 
 已发布的 dev175 和 dev196 都需自备未修改的汉化 V1.2 GCZ。两端助手界面均为中文。
-
-**仅源码构建 · 助手 dev198（游戏 dev197）**。两档均支持汉化 V1.2 的 GCZ、GCM 和 ISO。镜像校验未通过时可[接受风险或取消](INSTALL.md)。本版未在 Windows 或 Android 设备上实测。
 
 - **Windows x64** 选择 EXE。单文件自带运行库，未签名。已在 Mac 交叉构建并测试核心逻辑，Windows 尚未实测。桌面参考版本为 Mac 实测的 2609a。退出 Dolphin 后选择 Dolphin.exe，核对用户目录，选择游戏镜像并安装。备份与配置保存在同一目录。
 - **Android 9+** 选择 APK。老用户请直接覆盖升级，先打开官方 Dolphin 首页，再用助手重新安装所选档位。[操作和实测范围](android/README.md)

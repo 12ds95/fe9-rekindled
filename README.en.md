@@ -8,7 +8,13 @@ An unofficial mod for *Fire Emblem: Path of Radiance* on Dolphin. It brings wide
 
 **For a first playthrough, we recommend [0.2-dev175](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev175).** It has broader campaign test coverage. [dev175 installation guide](docs/install-dev175.en.md)
 
-**Choose the latest prerelease, [0.2-dev196](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev196), for faster turns or fixes to issues such as the game stopping after the Chapter 8 defense.** Both releases include Vanilla+ and Full. [Installation](INSTALL.en.md) · [Full notes and upgrade guide](docs/release-0.2-dev196.en.md)
+**Choose the latest prerelease, [0.2-dev198](https://github.com/12ds95/fe9-rekindled/releases/tag/v0.2-dev198), for GCM or ISO support, faster turns or fixes to issues such as the game stopping after the Chapter 8 defense.** Both releases include Vanilla+ and Full. [Installation](INSTALL.en.md) · [Full notes and upgrade guide](docs/release-0.2-dev198.en.md)
+
+## New in dev198
+
+**Installer dev198 (game dev197).** Both profiles accept Chinese V1.2 GCZ, GCM and ISO images. If the image check fails, the helper asks you to [accept the risk or cancel](INSTALL.en.md). This build has not been tested on Windows or Android devices.
+
+Both profiles now use Enemy Phase for yellow allied and green neutral turns as well. The option name is unchanged and its help text lists all affected sides.
 
 ## New features in dev196
 
@@ -28,8 +34,6 @@ Both profiles have separate Player Phase (我方回合) and Enemy Phase (敌方�
 ## Platforms and requirements
 
 The published dev175 and dev196 releases require an unmodified Chinese V1.2 GCZ. Both installers have Chinese interfaces.
-
-**Source build only · installer dev198 (game dev197).** Both profiles accept Chinese V1.2 GCZ, GCM and ISO images. If the image check fails, the helper asks you to [accept the risk or cancel](INSTALL.en.md). This build has not been tested on Windows or Android devices.
 
 - **Windows x64** Download the unsigned, self-contained EXE. Core tests and cross-compilation ran on Mac. Windows is untested. The desktop reference is Dolphin 2609a on Mac. Exit Dolphin, select Dolphin.exe, verify its user directory, select the image and install. Backups are stored alongside managed settings.
 - **Android 9+** Download the APK. Upgrade in place. Open official Dolphin first and reinstall your profile after upgrading the helper. [Instructions and coverage](android/README.en.md)
