@@ -91,7 +91,11 @@ class EnemyPhase(unittest.TestCase):
 
     def test_render(self):
         self.assertEqual(ep.MODES, ('无', '正常', '快速', '极简'))
-        self.assertIn('游戏速度', ep.HELP)
+        self.assertEqual(ep.TITLES, ('我方回合', '敌方回合'))
+        self.assertEqual(ep.HELP, '选无时使用游戏速度。快速只加速移动。极简跳过攻击动作。')
+        self.assertIn('友军和中立军也适用', ep.ENEMY_HELP)
+        self.assertTrue(ep.ENEMY_HELP.endswith('快速只加速移动。极简跳过攻击动作。'))
+        self.assertLessEqual(len(ep.encode_chinese(ep.ENEMY_HELP)), len(ep.encode_chinese(ep.HELP)))
         self.stub(0x8000F844)
         for idx, title in enumerate(ep.TITLES):
             for mode in range(4):
@@ -108,7 +112,8 @@ class EnemyPhase(unittest.TestCase):
             self.u.reg_write(reg(0), row)
             if row in (ep.INSERT, ep.INSERT+1):
                 self.run_to(0x801AB428, 0x801AB438)
-                help_text = ep.encode_chinese(ep.HELP) + b'\0'
+                expected = ep.HELP if row == ep.INSERT else ep.ENEMY_HELP
+                help_text = ep.encode_chinese(expected) + b'\0'
                 self.assertEqual(self.u.mem_read(self.u.reg_read(reg(3)), len(help_text)), help_text)
             else:
                 self.run_to(0x801AB428, 0x801AB42C)

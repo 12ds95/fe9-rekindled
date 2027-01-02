@@ -11,10 +11,10 @@ sys.path[:0] = [str(ROOT / part) for part in ("tools", "patches", "rom", "tests"
 from build_playtest_bundle import groups
 from widescreen import GROUP, compose, onframe
 
-TACTICAL = "868a1cff96d72335fc36072aaa1bc1788043b8b58f56ab351b7f54a1dce1488c"
+TACTICAL = "24bb4ce0665b7562f62b89fe021ffab7c7d5904063ef79e749dc09f2f605db80"
 CARD = "88dc4083e853e1a5db51d886d5f2fd3aab583207704fa1b9232c65f76e1f88b4"
-PROFILE = "0bac3d413fea3ed8a90d4833dcb5e31d5d871e31466e7d49d119c371808ddeb6"
-FULL = "24475568f7148d7fbbc8bbbe942ab7a3f585aede32b9e1a93072c12a2b104678"
+PROFILE = "57522a0cbd18c74d2ac1bf5ca105d69c3d62d023c05ba7d067a13ed51cbbaf52"
+FULL = "80da778ca91c89f5845f5c9573504b1489f2eae3a6c3dba51a442d06794c3722"
 WIDE = "b154165a26b424c00565f6b65152c817ad317eb7e7d90f083f2ee987f53064a3"
 
 
@@ -81,7 +81,7 @@ def validate(text):
     definitions, enabled = groups(text)
     assert len(definitions) == 158 and len(set(enabled)) == len(enabled) == 81
     assert all(definitions.values()) and "$FE09 - Black dragon recruitment ON" in enabled
-    assert sum(len(definitions[name]) for name in enabled) == 295615
+    assert sum(len(definitions[name]) for name in enabled) == 295632
     from check_chinese_profile import check_full_profile
     check_full_profile(text)
     base = onframe()
@@ -107,7 +107,7 @@ if __name__ == "__main__":
     old, active = groups(text)
     assert list(definitions) == [GROUP, *old] and enabled == [GROUP, *active]
     assert definitions.pop(GROUP) == onframe() and definitions == old
-    assert sum(len(definitions[n]) for n in active) + len(onframe()) == 295702
+    assert sum(len(definitions[n]) for n in active) + len(onframe()) == 295719
     check_digest(profile, FULL, "Full OnFrame")
     suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"))
     if not suite.countTestCases():

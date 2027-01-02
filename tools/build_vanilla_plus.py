@@ -190,7 +190,7 @@ if __name__ == '__main__':
         parser.error('Use a new directory. Existing profiles are never overwritten.')
     os.environ['FE9_ROM'] = str(args.rom)
     text, meta = generate()
-    if meta["ini_sha256"] != "aea5eb34819f0c1192f559345bb69bedabcd3d9cfa3979d99602f515341ebe6b":
+    if meta["ini_sha256"] != "49da2603525ae85152ca1de9bb7147970722ef5347be4605ad5c6e94d83786ff":
         raise ValueError("Unexpected Vanilla+ output")
     args.out.mkdir(parents=True)
     (args.out/'GFEJ01.ini').write_text(text, encoding='utf-8', newline='\n')

@@ -14,7 +14,9 @@ NATIVE_SPEED = (0x80186C90, 0x80187048, 0x801875E4, 0x8018784C)
 PROCS, EVENT = 0x802A4898, 0x80291AB8
 MODES = ('无', '正常', '快速', '极简')
 NATIVE, NORMAL, FAST, MINIMAL = range(len(MODES))
-HELP = '选无时使用游戏速度。快速只加速移动。极简跳过攻击动作。'
+MODE_HELP = '快速只加速移动。极简跳过攻击动作。'
+HELP = '选无时使用游戏速度。' + MODE_HELP
+ENEMY_HELP = '友军和中立军也适用。' + MODE_HELP
 # Native animation selector, independent of game speed and per-unit overrides.
 SELECT = (0x801A2F64, 0x801A3260)
 MOVE = 0x80186D68
@@ -68,12 +70,12 @@ def build():
     patch(0x801A817C, 0x28000015)
     # Translate each native dispatch independently. Use r12 for the edit
     # pointer because the directional input code overwrites both r0 and r3.
-    def remap(native, custom):
+    def remap(native, custom, enemy=None):
         c.cmp(0, INSERT)
         c.j(BLT, native)
         c.cmp(0, INSERT+1)
         c.j(BLT, custom)
-        c.j(BEQ, custom)
+        c.j(BEQ, enemy or custom)
         c.li(12, 2)
         c.sub(0, 0, 12)
         c.label(native)
@@ -109,7 +111,7 @@ def build():
     c.tail(0x801A8D74)
 
     patch(0x801AB428, 0x1C00000C)
-    remap('help_native', 'help')
+    remap('help_native', 'help', 'enemy_help')
     c.e(pre[0x801AB428])
     c.tail(0x801AB42C)
     c.label('help')
@@ -330,4 +332,10 @@ def build():
     c.li(11, GAP)
     c.stb(11, 31, 0x43)
     c.tail(0x80097E6C)
+
+    # Append the second help path so movement and combat code keep their addresses.
+    enemy_help = text(ENEMY_HELP)
+    c.label('enemy_help')
+    c.load_address(3, enemy_help)
+    c.tail(0x801AB438)
     return c.finish(), hooks, pre

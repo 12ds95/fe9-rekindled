@@ -4,7 +4,7 @@
 
 In Vanilla+ and Full, open Settings (环境设置). Player Phase (我方回合) and Enemy Phase (敌方回合) appear below Game Speed (游戏速度). You can set each side separately.
 
-**Source builds from dev197 onward** use Player Phase for blue units’ turns and Enemy Phase for red, yellow and green turns. The active phase also controls counterattacks and follow-ups. In the dev196 download, yellow and green turns still follow Game Speed and Battle Animations.
+**Source builds from dev197 onward** use Player Phase for blue units’ turns and Enemy Phase for red, yellow and green turns. The Enemy Phase help text also mentions allied and neutral units. The active phase also controls counterattacks and follow-ups. In the dev196 download, yellow and green turns still follow Game Speed and Battle Animations.
 
 | Option | Effect |
 | --- | --- |

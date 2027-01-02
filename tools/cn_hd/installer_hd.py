@@ -261,7 +261,7 @@ def build(ini, out):
     if (
         not __debug__
         or hashlib.sha256(ini.read_bytes()).hexdigest()
-        != "028db474ecaf4b7006fa8413c19dfa8f1fd8d910ec9fe4517be8926bf6e14a92"
+        != "4b1822ff62337ddd41821d5ebc969b646d24468806e07452b891cd892ed39c7f"
     ):
         raise ValueError(
             "Expected dev197 Full. Revalidate the texture map on profile changes."
