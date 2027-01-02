@@ -42,10 +42,10 @@ final class Store {
         }
         return null;
     }
-    private void verify(Uri file,Edition edition)throws Exception{
+    private void verify(Uri file,Edition edition,String hash)throws Exception{
         check(file!=null,"未找到配置，请核对目录。");
         try(InputStream in=cr.openInputStream(file)){
-            check(in!=null && edition.hash.equals(Patch.digest(in,edition.size)),
+            check(in!=null && hash.equals(Patch.digest(in,edition.size)),
                 "已有其他配置或内容已变化。助手不会覆盖或删除它。");
         }
     }
@@ -63,9 +63,13 @@ final class Store {
         // Version 0.1 tracked ownership only and could install Full only.
         return prefs.getBoolean("mine",false)?Edition.stored(prefs.getString("edition","FULL")):null;
     }
-    private void record(Edition edition)throws Exception{
+    // Existing installs only stored the edition. A modified image may supply different guard words.
+    private String hash(String key,Edition edition){
+        return edition==null?null:prefs.getString(key,edition.hash);
+    }
+    private void record(Edition edition,String hash)throws Exception{
         check(prefs.edit().putBoolean("mine",edition!=null)
-            .putString("edition",edition==null?null:edition.key()).commit(),"无法记录安装结果。");
+            .putString("installedHash",hash).putString("edition",edition==null?null:edition.key()).commit(),"无法记录安装结果。");
     }
     // Recover after an interrupted SAF rename. Only an exact known target can commit.
     private void recover()throws Exception{
@@ -78,47 +82,50 @@ final class Store {
             Edition desired=Edition.stored(next);
             String previous=prefs.getString("previous",null);
             Edition prior=previous==null?null:Edition.stored(previous);
+            String before=hash("previousHash",prior),after=hash("nextHash",desired);
             boolean backed=find(old)!=null;
             if(backed){
                 check(prior!=null,"备份记录异常。");
-                verify(find(old),prior);
+                verify(find(old),prior,before);
             }
             if(find(FILE)==null && backed){
                 move(old,FILE);
-                verify(find(FILE),prior);
-                record(prior);
-            }else if(find(FILE)==null)record(null);
+                verify(find(FILE),prior,before);
+                record(prior,before);
+            }else if(find(FILE)==null)record(null,null);
             else if(find(name)==null && (backed || prior==null || current()==desired)){
-                verify(find(FILE),desired);
-                record(desired);
+                verify(find(FILE),desired,after);
+                record(desired,after);
                 if(backed)remove(old);
             }else{
                 check(!backed && prior!=null,"目录已变化，请检查备份。");
-                verify(find(FILE),prior);
-                record(prior);
+                verify(find(FILE),prior,before);
+                record(prior,before);
             }
         }
         remove(name);
-        check(prefs.edit().remove("tmp").remove("next").remove("previous").commit(),"无法更新安装记录。");
+        check(prefs.edit().remove("tmp").remove("next").remove("previous").remove("previousHash").remove("nextHash").commit(),"无法更新安装记录。");
     }
     Edition installed()throws Exception{
         recover();
         Uri file=find(FILE);
         if(file==null){
-            if(current()!=null)record(null);
+            if(current()!=null)record(null,null);
             return null;
         }
         Edition edition=current();
         check(edition!=null,"已有配置，未更改。请用原安装方式管理。");
-        verify(file,edition);
+        verify(file,edition,hash("installedHash",edition));
         return edition;
     }
-    void install(File ini,Edition edition)throws Exception{
+    void install(File ini,Edition edition,String digest)throws Exception{
         Edition prior=installed();
-        if(prior==edition)return;
+        String before=hash("installedHash",prior);
+        if(prior==edition && digest.equals(before))return;
         String name="FE9-"+UUID.randomUUID()+".tmp";
         String old=name+".bak";
         check(find(name)==null && find(old)==null && prefs.edit().putString("tmp",name)
+            .putString("previousHash",before).putString("nextHash",digest)
             .putString("next",edition.key()).putString("previous",prior==null?null:prior.key())
             .commit(),"无法记录安装进度。");
         try{
@@ -129,14 +136,14 @@ final class Store {
                 byte[] b=new byte[65536];
                 for(int n;(n=in.read(b))!=-1;)out.write(b,0,n);
             }
-            verify(tmp,edition);
+            verify(tmp,edition,digest);
             if(prior!=null){
-                verify(find(FILE),prior);
+                verify(find(FILE),prior,before);
                 move(FILE,old);
             }
             move(name,FILE);
         }finally{recover();}
-        check(installed()==edition,"未能确认安装。");
+        check(installed()==edition && digest.equals(hash("installedHash",edition)),"未能确认安装。");
     }
     void restore()throws Exception{
         check(installed()!=null,"没有助手安装的配置。");

@@ -71,7 +71,7 @@ internal sealed class HdFolder : Hd.IFiles
     {
         requireClosed();
         var settings=new Settings(user);
-        if(!File.Exists(settings.Target)||Patch.Hash(settings.Target)!=Edition.Full.Hash)
+        if(!settings.Matches(Edition.Full))
             throw new IOException("请先安装本版完整改版。");
         string root=user;
         foreach(string part in new[]{"Load","Textures","GFEJ01"}){

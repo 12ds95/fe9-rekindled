@@ -15,6 +15,16 @@ export WORK="$PWD/build/installers"
 sh tools/build_installer_recipes.sh
 ~~~
 
+## 助手 dev198 镜像校验
+
+构建游戏 dev197 的补丁指令仍需原始 GCZ。安装时两档均识别该 GCZ 及其解压后的 GCM 或 ISO（1459978240 字节，SHA-256 `2e11f13d2739eaecab0b2cf88802ee27831695f565ea8ef6c8bd03de53ae052d`）。镜像不匹配时需明确接受风险。助手始终核对解压后的指令流摘要，并按实际生成的配置回读校验。更新指令流时请同步两端的指令流和配置摘要。
+
+生成补丁指令后，用 JDK 和 .NET 10 对比两端核心。测试给自备的 GCM 临时添加 ISO 别名，再检查修改样本、重压缩样本、取消和还原。仅覆盖主机端核心逻辑。
+
+~~~sh
+python -IB tools/check_installer_images.py "$WORK" "$ROM" /absolute/path/GFEJ01.gcm
+~~~
+
 ## dev189-hd1 可选高清补充
 
 构建脚本还会用已验证的 full.ini 和 GCZ 生成 `ops/hd.gz`，内含 66 项改版纹理的映射、颜色参数与程序生成层。构建机无需高清包。用户生成时由本地 PNG 提供底图，助手不分发玩家的材质。变更改版配置需重新核对纹理键、源图与图集布局，再更新工具内的摘要及测试基准。

@@ -88,20 +88,58 @@ internal static class Dolphin
 
 internal static class Patch
 {
-    const string RomHash = "CF0E8F2C9E09D2E8A7F927268BAA4975FE664BE76EFA59EF6E3DCDF11804C816";
+    const string GczHash = "CF0E8F2C9E09D2E8A7F927268BAA4975FE664BE76EFA59EF6E3DCDF11804C816";
+    const string RawHash = "2E11F13D2739EAECAB0B2CF88802EE27831695F565EA8EF6C8BD03DE53AE052D";
+    const long GczSize = 1328224504L, RawSize = 1459978240L;
     public static string Hash(string path)
     {
         using var f = File.OpenRead(path);
         return Convert.ToHexString(SHA256.HashData(f));
     }
-    private sealed class Disc
+    // The recipe uses logical disc offsets. GCM and ISO already store these bytes in order.
+    public const string Warning = "镜像未通过汉化 V1.2 校验。继续安装可能导致改版失效、游戏异常甚至崩溃，出现问题需自行排查。建议先备份普通存档。";
+    internal sealed class Consent
+    {
+        string pending,accepted;
+        public bool Blocked => pending!=null;
+        public void Select(string risk){pending=risk;accepted=null;}
+        public void Accept(){accepted=pending;pending=null;}
+        public bool Needs(string risk)=>risk!=null && risk!=accepted;
+    }
+    public static string Inspect(Stream game)
+    {
+        Span<byte> header=stackalloc byte[32];
+        game.ReadExactly(header);
+        bool gcz=BinaryPrimitives.ReadUInt32LittleEndian(header)==0xb10bc001;
+        if(!gcz && BinaryPrimitives.ReadUInt32BigEndian(header[28..])!=0xc2339f3d)
+            throw new IOException("无法识别游戏镜像，请选择 GCZ、GCM 或 ISO。");
+        game.Position=0;
+        string hash=Convert.ToHexString(SHA256.HashData(game));
+        bool verified=gcz ? game.Length==GczSize && hash==GczHash : game.Length==RawSize && hash==RawHash;
+        return verified?null:hash;
+    }
+    static Func<uint,uint> Reader(Stream game)
+    {
+        Span<byte> magic=stackalloc byte[4];
+        game.Position=0;
+        game.ReadExactly(magic);
+        bool gcz=BinaryPrimitives.ReadUInt32LittleEndian(magic)==0xb10bc001;
+        if(gcz)return new Gcz(game).Word;
+        return offset => {
+            Span<byte> word = stackalloc byte[4];
+            game.Position = offset;
+            game.ReadExactly(word);
+            return BinaryPrimitives.ReadUInt32BigEndian(word);
+        };
+    }
+    private sealed class Gcz
     {
         readonly Stream game;
         readonly ulong[] offsets;
         readonly int start;
         readonly byte[] buffer;
         int cached = -1;
-        public Disc(Stream file)
+        public Gcz(Stream file)
         {
             game = file;
             game.Position = 0;
@@ -111,7 +149,7 @@ internal static class Patch
             ulong end = header.ReadUInt64();
             file.Position = 24;
             int size=header.ReadInt32(), count=header.ReadInt32();
-            if (size<512 || size>1048576 || count<1 || count>3000000) throw new IOException("GCZ 分块异常。");
+            if (size<512 || size>1048576 || size%4!=0 || count<1 || count>3000000) throw new IOException("GCZ 分块异常。");
             buffer = new byte[size];
             start = 32+12*count;
             offsets = new ulong[count+1];
@@ -121,13 +159,19 @@ internal static class Patch
         public uint Word(uint address)
         {
             int block=(int)(address/buffer.Length);
+            if (block>=offsets.Length-1) throw new IOException("GCZ 数据不完整。");
             if (block!=cached)
             {
                 ulong pos=offsets[block] & long.MaxValue;
-                int n=checked((int)((offsets[block+1] & long.MaxValue)-pos));
-                if (n<1 || n>buffer.Length) throw new IOException("GCZ 偏移异常。");
+                ulong end=offsets[block+1] & long.MaxValue;
+                if (end<=pos || end-pos>(ulong)buffer.Length || end>(ulong)(game.Length-start))
+                    throw new IOException("GCZ 偏移异常。");
+                int n=(int)(end-pos);
                 game.Position=start+(long)pos;
-                if (offsets[block] > long.MaxValue) game.ReadExactly(buffer);
+                if (offsets[block] > long.MaxValue){
+                    if(n!=buffer.Length)throw new IOException("GCZ 数据块不完整。");
+                    game.ReadExactly(buffer);
+                }
                 else
                 {
                     using var z=new ZLibStream(game,CompressionMode.Decompress,true);
@@ -138,20 +182,27 @@ internal static class Patch
             return BinaryPrimitives.ReadUInt32BigEndian(buffer.AsSpan((int)(address%buffer.Length)));
         }
     }
-    public static void Build(string rom, Edition edition, string output)
+    public static string Build(string rom, Edition edition, string output, Func<string,bool> approveImage)
     {
         using var game = File.OpenRead(rom);
-        if (game.Length!=1328224504 || Convert.ToHexString(SHA256.HashData(game))!=RomHash)
-            throw new IOException("校验失败。请选择未修改的汉化 V1.2 GCZ。");
-        var disc = new Disc(game);
+        string risk=Inspect(game);
+        if(risk!=null && !approveImage(risk))throw new OperationCanceledException();
+        var discWord=Reader(game);
+        // Always authenticate the recipe, including when the image supplies different guard words.
+        string expected = edition==Edition.Plus
+            ? "0BD3F557A0D6E89279BBD6AD48B57ABC557262FD88458F973A7F42ACDBCAED9D"
+            : "491A4FB0BE15AD721A8D1800528E5A455FE4AEDC47B0ABE0BE99D92EF2E4C85D";
+        using var ops=SHA256.Create();
+        using var config=SHA256.Create();
         using var asset = typeof(Patch).Assembly.GetManifestResourceStream(edition.Resource)
             ?? throw new IOException("安装包缺少补丁。");
-        using var recipe = new BinaryReader(new BufferedStream(new GZipStream(asset,CompressionMode.Decompress),65536));
+        using var recipe = new BinaryReader(new BufferedStream(new CryptoStream(new GZipStream(asset,CompressionMode.Decompress),ops,CryptoStreamMode.Read),65536));
         uint ReadWord() => BinaryPrimitives.ReverseEndianness(recipe.ReadUInt32());
         if (ReadWord()!=0x46453941) throw new IOException("补丁格式不符。");
         int writes=0,guards=0;
         uint addr=0;
-        using (var result = new FileStream(output, FileMode.CreateNew, FileAccess.Write, FileShare.None,65536))
+        using (var file = new FileStream(output, FileMode.CreateNew, FileAccess.Write, FileShare.None,65536))
+        using (var result = new BufferedStream(new CryptoStream(file, config, CryptoStreamMode.Write),65536))
         {
             for (int op; (op=recipe.ReadByte())!=255;)
             {
@@ -167,17 +218,21 @@ internal static class Patch
                 if (op!=1)
                 {
                     uint value=ReadWord();
-                    if(op==3){value=disc.Word(value);guards++;}
+                    if(op==3){value=discWord(value);guards++;}
                     line+=$":0x{value:X8}";
                 }
                 result.Write(Encoding.ASCII.GetBytes(line+"\n"));
                 writes++;
             }
-            result.Flush(true);
+            result.Flush();
+            file.Flush(true);
         }
+        string hash=Convert.ToHexString(config.Hash);
         if (writes!=edition.Writes || guards!=edition.Guards || recipe.BaseStream.ReadByte()!=-1 ||
-            new FileInfo(output).Length!=edition.Length || Hash(output)!=edition.Hash)
+            Convert.ToHexString(ops.Hash)!=expected || (risk==null && hash!=edition.Hash) ||
+            new FileInfo(output).Length!=edition.Length || Hash(output)!=hash)
             throw new IOException("补丁校验失败，未安装。");
+        return hash;
     }
 }
 
@@ -187,7 +242,7 @@ internal sealed class Settings
 {
     public readonly string Target;
     readonly string backup,journal;
-    record State(string Original,string From,string To);
+    record State(string Original,string From,string To,string CustomFrom=null,string CustomTo=null);
     public Settings(string user)
     {
         string dir=Path.Combine(user,"GameSettings");
@@ -224,8 +279,11 @@ internal sealed class Settings
             return null;
         }
         var s=JsonSerializer.Deserialize<State>(File.ReadAllBytes(journal));
+        string custom=s==null?null:actual==s.From?s.CustomFrom:s.CustomTo;
+        if(custom!=null && custom!=Edition.Full.Resource && custom!=Edition.Plus.Resource)
+            throw new IOException("安装记录异常。");
         if(s==null || (actual!=s.From && actual!=s.To) ||
-           (actual!=s.Original && !Edition.Known(actual)) ||
+           (actual!=s.Original && custom==null && !Edition.Known(actual)) ||
            (saved!=s.Original && !(actual==s.Original && saved==null)))
             throw new IOException("配置或备份已被更改，停止操作，保留现有文件。");
         if(actual==s.Original){
@@ -233,33 +291,38 @@ internal sealed class Settings
             File.Delete(journal);
             return null;
         }
-        if(s.From!=actual || s.To!=actual)Save(new(s.Original,actual,actual));
-        return new(s.Original,actual,actual);
+        if(s.From!=actual || s.To!=actual)Save(new(s.Original,actual,actual,custom,custom));
+        return new(s.Original,actual,actual,custom,custom);
     }
-    public void Apply(string rom, Edition edition, Func<string,bool> approve, Action beforeWrite)
+    public bool Matches(Edition edition)
+    {
+        string hash=Digest(Target);
+        return hash==edition.Hash || (hash!=null && Read(hash)?.CustomFrom==edition.Resource);
+    }
+    public void Apply(string rom, Edition edition, Func<string,bool> approve, Action beforeWrite, Func<string,bool> approveImage)
     {
         bool restore=edition==null;
         string temp=Target+"."+Guid.NewGuid()+".tmp";
         try
         {
-            if(!restore)Patch.Build(rom,edition,temp);
+            string generated=restore?null:Patch.Build(rom,edition,temp,approveImage);
             beforeWrite();
             var actual=Digest(Target);
             var state=Read(actual);
             if(restore && state==null)throw new IOException("没有本助手管理的配置。");
-            if(!restore && actual==edition.Hash){
+            if(!restore && actual==generated){
                 if(state==null)throw new IOException("已有相同配置，未接管。请使用原安装方式管理。");
                 return;
             }
             string original=state==null?actual:state.Original;
-            string next=restore?original:edition.Hash;
+            string next=restore?original:generated;
             if(state==null && actual!=null && !approve(backup))throw new OperationCanceledException();
             beforeWrite();
             if(Digest(Target)!=actual)throw new IOException("配置已变化，请重试。");
             if(state!=null && Digest(backup)!=original)throw new IOException("备份已变化。");
             if(restore && original!=null)File.Copy(backup,temp);
             if(next!=null && Digest(temp)!=next)throw new IOException("临时文件校验失败。");
-            Save(new(original,actual,next));
+            Save(new(original,actual,next,state?.CustomFrom,!restore && next!=edition.Hash?edition.Resource:null));
             try
             {
                 if(state==null && actual!=null){

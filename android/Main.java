@@ -28,6 +28,7 @@ public final class Main extends Activity {
     private TextView status;
     private Button game,dir,install,open,restore,hd;
     private boolean busy,valid;
+    private final Patch.Consent consent=new Patch.Consent();
     private RadioButton plus,full;
     private TextView version;
     private volatile long accepted=-1;
@@ -44,7 +45,10 @@ public final class Main extends Activity {
         Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextSize(16);
         b.setTextColor(primary?Color.WHITE:INK);
         GradientDrawable bg=new GradientDrawable();bg.setCornerRadius(dp(13));bg.setColor(primary?TEAL:SKY);
-        b.setBackground(bg);b.setOnClickListener(v->action.run());
+        b.setBackground(bg);b.setOnClickListener(v->{
+            if(v==game || !consent.blocked())action.run();
+            else showWarning(null);
+        });
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(52));lp.topMargin=dp(10);
         column.addView(b,lp);return b;
     }
@@ -65,7 +69,7 @@ public final class Main extends Activity {
             Edition edition=selected();
             if(Patch.needsConfirmation(code)){
                 new AlertDialog.Builder(this).setTitle("跳过版本检查？")
-                    .setMessage("当前 "+p.versionName+" ("+code+") 低于 9R 实测的 2609b (43134)，兼容性未知。仅对本次安装跳过版本检查，仍校验签名、目录和 GCZ。")
+                    .setMessage("当前 "+p.versionName+" ("+code+") 低于 9R 实测的 2609b (43134)，兼容性未知。仅对本次安装跳过版本检查，仍校验签名、目录和游戏镜像。")
                     .setNegativeButton("取消",null)
                     .setPositiveButton("跳过并继续",(d,w)->{accepted=code;work(()->install(edition));}).show();
             }else work(()->install(edition));
@@ -78,16 +82,18 @@ public final class Main extends Activity {
     private Uri saved(String key){
         String s=prefs.getString(key,null);return s==null?null:Uri.parse(s);
     }
-    private void remember(String key,Uri uri,int flags)throws Exception{
+    private void remember(String key,Uri uri,int flags,String risk)throws Exception{
         Uri prev=saved(key);
         cr.takePersistableUriPermission(uri,flags);
-        check(prefs.edit().putString(key,uri.toString()).commit(),"无法保存授权。");
+        SharedPreferences.Editor edit=prefs.edit().putString(key,uri.toString());
+        if(key.equals("game"))edit.putString("imageRisk",risk);
+        check(edit.commit(),"无法保存授权。");
         if(prev!=null&&!prev.equals(uri))try{cr.releasePersistableUriPermission(prev,flags);}catch(SecurityException ignored){}
     }
     private void refresh(){
         boolean g=saved("game")!=null, d=saved("dir")!=null;
         boolean ours=prefs.getBoolean("mine",false);
-        game.setText(g?"1   已选游戏 · 重新选择":"1   选择游戏 GCZ");
+        game.setText(g?"1   已选游戏 · 重新选择":"1   选择游戏镜像");
         dir.setText(d?"2   已连接 · 重选 GameSettings":"2   连接 Dolphin");
         String current=prefs.getString("edition","FULL");
         plus.setEnabled(!busy);full.setEnabled(!busy);
@@ -107,7 +113,7 @@ public final class Main extends Activity {
         ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xfff7f9fc);
         column=new LinearLayout(this);column.setOrientation(LinearLayout.VERTICAL);
         column.setPadding(dp(22),dp(22),dp(22),dp(28));scroll.addView(column);setContentView(scroll);
-        label("FE9   /   REKINDLED      +      dev197",13,TEAL,true);
+        label("FE9   /   REKINDLED      +      dev198",13,TEAL,true);
         label("苍炎再燃",30,INK,true);
         version=label("官方 Dolphin · 正在检查",14,INK,true);
         RadioGroup editions=new RadioGroup(this);
@@ -119,10 +125,18 @@ public final class Main extends Activity {
         }
         column.addView(editions);
         ("PLUS".equals(prefs.getString("edition","FULL"))?plus:full).setChecked(true);
-        editions.setOnCheckedChangeListener((g,id)->refresh());
+        consent.select(prefs.getString("imageRisk",null));
+        int[] previous={editions.getCheckedRadioButtonId()};
+        editions.setOnCheckedChangeListener((g,id)->{
+            if(consent.blocked() && id!=previous[0]){
+                g.check(previous[0]);showWarning(null);return;
+            }
+            previous[0]=id;
+            refresh();
+        });
         label("先在游戏内存档并停止模拟，打开一次 Dolphin 首页。请保留改版前的普通存档。",14,SOFT,false);
         game=button("",false,()->choose(1));
-        label("选择未修改的汉化 V1.2 文件，镜像只读。",13,SOFT,false);
+        label("推荐汉化 V1.2 的 GCZ、GCM 或 ISO。镜像只读。",13,SOFT,false);
         dir=button("",false,()->choose(2));
         label("从左上角菜单进入 Dolphin Emulator → GameSettings，再点「使用此文件夹」。",13,SOFT,false);
         install=button("",true,this::startInstall);
@@ -197,36 +211,74 @@ public final class Main extends Activity {
                 info(HdFolder.generate(this,uri));
             }else if(k==1){
                 info("正在核对完整游戏文件…");
+                String risk;
                 try(ParcelFileDescriptor fd=cr.openFileDescriptor(uri,"r");
-                    FileInputStream in=new FileInputStream(fd.getFileDescriptor())){Patch.verify(in);}
-                remember("game",uri,flags);
-                info("汉化 V1.2 校验通过。");
+                    FileInputStream in=new FileInputStream(fd.getFileDescriptor())){risk=Patch.inspect(in).risk;}
+                remember("game",uri,flags,risk);
+                runOnUiThread(()->{
+                    consent.select(risk);
+                    if(consent.blocked())showWarning(null);
+                    else info("汉化 V1.2 校验通过。");
+                });
             }else{
                 Store target=new Store(this,uri);
                 Edition exists=target.installed();
-                remember("dir",uri,flags);
+                remember("dir",uri,flags,null);
                 info(exists!=null?exists.title+"配置已核对。":"已连接官方 GameSettings。");
             }
         });
+    }
+    // The worker keeps the checked descriptor open through confirmation and generation.
+    private CompletableFuture<Boolean> pending;
+    private void showWarning(CompletableFuture<Boolean> choice){
+        if(isFinishing() || isDestroyed()){if(choice!=null)choice.complete(false);return;}
+        pending=choice;
+        new AlertDialog.Builder(this).setTitle("镜像未通过校验")
+            .setMessage(Patch.WARNING)
+            .setNegativeButton("取消",null)
+            .setPositiveButton("接受风险",(d,w)->consent.accept())
+            .setOnDismissListener(d->{
+                if(choice!=null)choice.complete(!consent.blocked());
+                if(pending==choice)pending=null;
+                if(consent.blocked())info("未接受风险。请重新选择镜像，或点击后续操作再次确认。");
+                else if(choice==null)info("已接受此镜像的风险，请继续操作。");
+            }).show();
+    }
+    private boolean confirmImage(String risk)throws Exception{
+        CompletableFuture<Boolean> choice=new CompletableFuture<>();
+        runOnUiThread(()->{
+            if(!consent.needs(risk)){choice.complete(true);return;}
+            consent.select(risk);
+            showWarning(choice);
+        });
+        return choice.get();
+    }
+    @Override protected void onDestroy(){
+        if(pending!=null)pending.complete(false);
+        super.onDestroy();
     }
     private void install(Edition edition)throws Exception{
         checkVersion();
         Store target=new Store(this,saved("dir"));
         File temp=File.createTempFile("fe9",".ini",getCacheDir());
         try{
-            info("正在校验 GCZ…");
+            String hash;
+            boolean verified;
+            info("正在校验游戏镜像…");
             try(ParcelFileDescriptor fd=cr.openFileDescriptor(saved("game"),"r");
                 FileInputStream in=new FileInputStream(fd.getFileDescriptor());
                 InputStream ops=getAssets().open(edition.asset)){
-                Patch.verify(in);
+                Patch.Image image=Patch.inspect(in);
+                verified=image.risk==null;
+                check(prefs.edit().putString("imageRisk",image.risk).commit(),"无法保存校验结果。");
                 info("正在生成"+edition.title+"配置…");
-                Patch.generate(in,ops,temp,edition);
+                hash=Patch.generate(image,ops,temp,edition,()->confirmImage(image.risk));
             }
             checkVersion();info("正在写入并回读核对…");
-            target.install(temp,edition);
+            target.install(temp,edition,hash);
             check(target.installed()==edition,"未能确认安装。");
-            Log.i(TAG,"verified "+edition.hash);
-            info(edition.title+"配置已核对。请在 Dolphin 打开同一份 GCZ，勿读取旧即时档。");
+            Log.i(TAG,"verified configuration "+hash);
+            info((verified?"":"镜像未通过校验，已按你的选择继续。")+edition.title+"配置已核对。请在 Dolphin 打开同一份镜像，勿读取旧即时档。");
         }finally{temp.delete();}
     }
     private void openDolphin(){

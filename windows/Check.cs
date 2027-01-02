@@ -67,16 +67,50 @@ class Check
             Assert(pick(false,dir)==Combine(dir,"User"),"portable");
             var s=new Settings(dir);
             string ini=s.Target;
-            void apply(Edition ed)=>s.Apply(rom,ed,_=>true,()=>{});
-            Denied(()=>s.Apply(exe,Edition.Full,_=>true,()=>{}),"invalid GCZ");
+            bool warn=args.Length==4 && args[3]=="--warn";
+            var consent=new Patch.Consent();
+            consent.Select("first");
+            Assert(consent.Blocked && consent.Needs("first"),"unconfirmed selection");
+            consent.Accept();
+            Assert(!consent.Blocked && !consent.Needs("first") && consent.Needs("changed"),"risk scope");
+            consent.Select("first");
+            Assert(consent.Blocked,"reselection resets consent");
+            consent.Select(null);
+            Assert(!consent.Blocked,"verified selection");
+            int prompts=0;
+            void apply(Edition ed)=>s.Apply(rom,ed,_=>true,()=>{},_=>{prompts++;return true;});
+            Denied(()=>s.Apply(exe,Edition.Full,_=>true,()=>{},_=>true),"invalid image");
+            if(warn){
+                File.WriteAllText(ini,"untouched");
+                int warnings=0;
+                for(int attempt=1;attempt<=2;attempt++){
+                    try{
+                        s.Apply(rom,Edition.Plus,_=>true,()=>{},risk=>{
+                            if(!consent.Blocked)consent.Select(risk);
+                            warnings++;
+                            return !consent.Needs(risk);
+                        });
+                        throw new Exception("accepted declined image");
+                    }catch(OperationCanceledException){}
+                    Assert(warnings==attempt && consent.Blocked && File.ReadAllText(ini)=="untouched" &&
+                        Directory.GetFiles(GetDirectoryName(ini)).Length==1,"cancel stays locked and unchanged");
+                }
+                consent.Accept();
+                Assert(!consent.Blocked,"explicit acceptance unlocks");
+                File.Delete(ini);
+            }
             apply(Edition.Plus);
             Assert(File.ReadAllBytes(ini).AsSpan().SequenceEqual(File.ReadAllBytes(args[1])),"plus byte comparison");
             apply(Edition.Full);
             Assert(File.ReadAllBytes(ini).AsSpan().SequenceEqual(File.ReadAllBytes(args[2])),"full byte comparison");
+            Assert(prompts==(warn?2:0),"image prompt count");
+            s=new Settings(dir);
+            Assert(s.Matches(Edition.Full) && !s.Matches(Edition.Plus),"installed profile after restart");
             apply(null);
             Assert(Directory.GetFiles(GetDirectoryName(ini)).Length==0,"clean restore");
+            if(args.Length==4)return;
             File.WriteAllText(ini,"custom");
-            Denied(()=>s.Apply(rom,Edition.Full,_=>false,()=>{}),"custom cancel");
+            Denied(()=>s.Apply(rom,Edition.Full,_=>false,()=>{},_=>false),"custom cancel");
             Assert(File.ReadAllText(ini)=="custom","cancel unchanged");
             apply(Edition.Full);
             apply(Edition.Plus);

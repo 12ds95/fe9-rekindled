@@ -27,9 +27,11 @@ Both profiles have separate Player Phase (我方回合) and Enemy Phase (敌方�
 
 ## Platforms and requirements
 
-Both releases require an unmodified Chinese V1.2 GCZ. Both installers have Chinese interfaces.
+The published dev175 and dev196 releases require an unmodified Chinese V1.2 GCZ. Both installers have Chinese interfaces.
 
-- **Windows x64** Download the unsigned, self-contained EXE. Core tests and cross-compilation ran on Mac. Windows is untested. The desktop reference is Dolphin 2609a on Mac. Exit Dolphin, select Dolphin.exe, verify its user directory, select the GCZ and install. Backups are stored alongside managed settings.
+**Source build only · installer dev198 (game dev197).** Both profiles accept Chinese V1.2 GCZ, GCM and ISO images. If the image check fails, the helper asks you to [accept the risk or cancel](INSTALL.en.md). This build has not been tested on Windows or Android devices.
+
+- **Windows x64** Download the unsigned, self-contained EXE. Core tests and cross-compilation ran on Mac. Windows is untested. The desktop reference is Dolphin 2609a on Mac. Exit Dolphin, select Dolphin.exe, verify its user directory, select the image and install. Backups are stored alongside managed settings.
 - **Android 9+** Download the APK. Upgrade in place. Open official Dolphin first and reinstall your profile after upgrading the helper. [Instructions and coverage](android/README.en.md)
 
 Other environments at or above these versions remain unverified. An older or unidentified version prompts for an optional override. Back up saves first and cold boot after switching. Avoid cross-edition save states.

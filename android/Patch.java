@@ -7,7 +7,7 @@ import java.security.*;
 import java.util.zip.*;
 
 final class Patch {
-    static final String ROM="cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816";
+    static final String GCZ_HASH="cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816";
     enum Edition {
         PLUS("原版增强","plus.gz","eb412f25c4dfc6cb0847dbc0746474d57f5fe7274daa94e6f6ff85decbde7229",5755390,147538,1061),
         FULL("完整改版","full.gz","4b1822ff62337ddd41821d5ebc969b646d24468806e07452b891cd892ed39c7f",15985375,410146,409),
@@ -83,14 +83,15 @@ final class Patch {
     }
     static final long BASE=43134;
     static boolean needsConfirmation(long code){return code<BASE;}
-    static final long SIZE=1328224504L;
+    static final long GCZ_SIZE=1328224504L, RAW_SIZE=1459978240L;
+    static final String RAW_HASH="2e11f13d2739eaecab0b2cf88802ee27831695f565ea8ef6c8bd03de53ae052d";
     static void check(boolean ok,String msg) throws IOException { if(!ok) throw new IOException(msg); }
     static String hex(byte[] bytes){
         StringBuilder sb=new StringBuilder();
         for(byte b:bytes) sb.append(Integer.toHexString((b & 255)+256).substring(1));
         return sb.toString();
     }
-    static String digest(InputStream in,long len) throws Exception {
+    static String digest(InputStream in,long len) throws IOException, NoSuchAlgorithmException {
         MessageDigest sha=MessageDigest.getInstance("SHA-256");
         byte[] buf=new byte[262144];
         int got;
@@ -101,45 +102,73 @@ final class Patch {
         }
         return len==0 ? hex(sha.digest()) : "";
     }
-    static void verify(FileInputStream in) throws Exception {
-        FileChannel ch=in.getChannel();
-        check(ch.size()==SIZE,"文件大小不符。请选择未修改的汉化 V1.2 GCZ。");
-        ch.position(0);
-        check(ROM.equals(digest(in,SIZE)),"游戏校验失败。请使用未修改的汉化 V1.2 GCZ。");
-        ch.position(0);
+    // Recipe offsets refer to the uncompressed disc, even when the source is GCZ.
+    interface Disc { int word(int offset) throws IOException; }
+
+    static final String WARNING="镜像未通过汉化 V1.2 校验。继续安装可能导致改版失效、游戏异常甚至崩溃，出现问题需自行排查。建议先备份普通存档。";
+    // Consent belongs to this selection and activity only. Never persist acceptance.
+    static final class Consent {
+        String pending, accepted;
+        void select(String risk){pending=risk;accepted=null;}
+        void accept(){accepted=pending;pending=null;}
+        boolean blocked(){return pending!=null;}
+        boolean needs(String risk){return risk!=null && !risk.equals(accepted);}
     }
-    // Read just the main.dol words needed for the original-value guards.
-    static final class Disc {
+    static final class Image {
+        final String risk;
+        final Disc disc;
+        Image(String risk,Disc disc){this.risk=risk;this.disc=disc;}
+        Disc authorize(Confirmation ask)throws Exception{
+            if(risk!=null && !ask.confirm()) throw new IOException("已取消，未更改配置。");
+            return disc;
+        }
+    }
+    interface Confirmation { boolean confirm() throws Exception; }
+    static Image inspect(FileInputStream in) throws IOException, NoSuchAlgorithmException {
+        FileChannel ch=in.getChannel();
+        long size=ch.size();
+        ByteBuffer header=read(ch,0,32);
+        boolean gcz=header.getInt(0)==0x01c00bb1;
+        check(gcz || header.getInt(28)==0xc2339f3d,"无法识别游戏镜像，请选择 GCZ、GCM 或 ISO。");
+        ch.position(0);
+        String hash=digest(in,size);
+        check(!hash.isEmpty(),"无法完整读取镜像。");
+        boolean verified=gcz ? size==GCZ_SIZE && GCZ_HASH.equals(hash)
+                             : size==RAW_SIZE && RAW_HASH.equals(hash);
+        return new Image(verified?null:hash,gcz ? new Gcz(ch) : offset -> read(ch,offset,4).getInt());
+    }
+    private static ByteBuffer read(FileChannel ch,long pos,int n) throws IOException {
+        ByteBuffer buf=ByteBuffer.allocate(n);
+        ch.position(pos);
+        while(buf.hasRemaining()) check(ch.read(buf)>0,"无法读取游戏，请重新选择本机文件。");
+        buf.flip();
+        return buf;
+    }
+    private static final class Gcz implements Disc {
         final FileChannel ch;
         final long[] ptr;
         final int base,bs;
         ByteBuffer block;
         int cached=-1;
-        ByteBuffer read(long pos,int n) throws IOException {
-            ByteBuffer buf=ByteBuffer.allocate(n);
-            ch.position(pos);
-            while(buf.hasRemaining()) check(ch.read(buf)>0,"无法读取游戏，请重新选择本机文件。");
-            buf.flip();
-            return buf;
-        }
-        Disc(FileChannel ch) throws Exception {
+        Gcz(FileChannel ch) throws IOException {
             this.ch=ch;
-            ByteBuffer h=read(0,32).order(ByteOrder.LITTLE_ENDIAN);
+            ByteBuffer h=read(ch,0,32).order(ByteOrder.LITTLE_ENDIAN);
             check(h.getInt(0)==0xb10bc001,"不是 GCZ 文件。");
             bs=h.getInt(24);
             int n=h.getInt(28);
-            check(bs>=512 && bs<=1048576 && n>0 && n<=3000000,"GCZ 分块异常。");
+            check(bs>=512 && bs<=1048576 && bs%4==0 && n>0 && n<=3000000,"GCZ 分块异常。");
             ptr=new long[n+1];
             base=32+12*n;
-            read(32,n*8).order(ByteOrder.LITTLE_ENDIAN).asLongBuffer().get(ptr,0,n);
+            read(ch,32,n*8).order(ByteOrder.LITTLE_ENDIAN).asLongBuffer().get(ptr,0,n);
             ptr[n]=h.getLong(8);
         }
-        int word(int offset) throws Exception {
+        @Override public int word(int offset) throws IOException {
             int i=offset/bs;
+            check(i>=0 && i<ptr.length-1,"GCZ 数据不完整。");
             if(cached!=i) {
                 long start=ptr[i]&Long.MAX_VALUE, end=ptr[i+1]&Long.MAX_VALUE;
-                check(end>start && end-start<=bs,"GCZ 偏移异常。");
-                block=read(base+start,(int)(end-start));
+                check(end>start && end-start<=bs && end<=ch.size()-base,"GCZ 偏移异常。");
+                block=read(ch,base+start,(int)(end-start));
                 if(ptr[i]>=0) {
                     byte[] buf=new byte[bs];
                     try(DataInputStream in=new DataInputStream(new InflaterInputStream(new ByteArrayInputStream(block.array())))){
@@ -147,6 +176,7 @@ final class Patch {
                     }
                     block=ByteBuffer.wrap(buf);
                 }
+                check(block.remaining()==bs,"GCZ 数据块不完整。");
                 cached=i;
             }
             return block.getInt(offset%bs);
@@ -156,12 +186,16 @@ final class Patch {
         out.write('0');out.write('x');
         for(int i=28;i>=0;i-=4)out.write("0123456789ABCDEF".charAt((v>>>i)&15));
     }
-    static void generate(FileInputStream game,InputStream recipe,File output,Edition edition)throws Exception{
-        Disc disc=new Disc(game.getChannel());
+    static String generate(Image image,InputStream recipe,File output,Edition edition,Confirmation ask)throws Exception{
+        Disc disc=image.authorize(ask);
+        // Modified main.dol words can change the output. Always pin the recipe independently.
+        String expected=edition==Edition.PLUS ? "0bd3f557a0d6e89279bbd6ad48b57abc557262fd88458f973a7f42acdbcaed9d"
+                                              : "491a4fb0be15ad721a8d1800528e5a455fe4aedc47b0abe0be99d92ef2e4c85d";
+        MessageDigest ops=MessageDigest.getInstance("SHA-256"), config=MessageDigest.getInstance("SHA-256");
         int count=0,fromDisc=0,addr=0;
         byte[] kind=":dword:".getBytes("US-ASCII");
-        try(DataInputStream in=new DataInputStream(new BufferedInputStream(new GZIPInputStream(recipe,65536),65536));
-            OutputStream out=new BufferedOutputStream(new FileOutputStream(output),65536)){
+        try(DataInputStream in=new DataInputStream(new BufferedInputStream(new DigestInputStream(new GZIPInputStream(recipe,65536),ops),65536));
+            OutputStream out=new BufferedOutputStream(new DigestOutputStream(new FileOutputStream(output),config),65536)){
             check(in.readInt()==0x46453941,"补丁格式不符。");
             for(int op;(op=in.readUnsignedByte())!=255;){
                 if(op==0){
@@ -180,9 +214,12 @@ final class Patch {
             }
             check(in.read()==-1 && count==edition.count && fromDisc==edition.guards,"补丁数据不完整。");
         }
+        String hash=hex(config.digest());
+        check(expected.equals(hex(ops.digest())) && (image.risk!=null || edition.hash.equals(hash)),"补丁校验失败。");
         try(InputStream in=new FileInputStream(output)){
-            check(edition.hash.equals(digest(in,edition.size)),"生成结果不匹配，尚未写入 Dolphin。");
+            check(hash.equals(digest(in,edition.size)),"生成结果不匹配，尚未写入 Dolphin。");
         }
+        return hash;
     }
     private Patch(){}
 }

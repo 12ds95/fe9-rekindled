@@ -15,6 +15,16 @@ export WORK="$PWD/build/installers"
 sh tools/build_installer_recipes.sh
 ~~~
 
+## Installer dev198 image checks
+
+Building game dev197 recipes still requires the original GCZ. At install time, both profiles recognize that GCZ and its uncompressed GCM or ISO equivalent (1459978240 bytes, SHA-256 `2e11f13d2739eaecab0b2cf88802ee27831695f565ea8ef6c8bd03de53ae052d`). A mismatch requires explicit approval. The helper always checks the decompressed recipe hash and verifies the written configuration against the actual output. When updating recipes, update both cores’ recipe and configuration hashes.
+
+After creating the recipes, use a JDK and .NET 10 to compare both cores. The test uses a temporary ISO alias of your GCM, then checks modified and recompressed samples, cancellation and restoration. These are host tests only.
+
+~~~sh
+python -IB tools/check_installer_images.py "$WORK" "$ROM" /absolute/path/GFEJ01.gcm
+~~~
+
 ## dev189-hd1 optional HD supplement
 
 The script also uses the verified full.ini and GCZ to build `ops/hd.gz`, with mappings, color parameters and procedural layers for 66 mod textures. The build machine needs no HD pack. The player’s local PNGs supply the source images during generation. The helper does not redistribute them. After a profile change, recheck texture keys, source images and atlas layout before updating tool hashes and test baselines.
