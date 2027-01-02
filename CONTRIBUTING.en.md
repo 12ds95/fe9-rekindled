@@ -21,6 +21,6 @@ python3 -IB verify.py --rom "$ROM"
 FE9_ROM="$ROM" PYTHONPATH="tools:rom:patches" python3 -B -m unittest discover -s benchmarks
 ~~~
 
-The widescreen profiles from `verify.py` are intermediate files. After the installer build applies native Chinese localization, dev196 Full has 161 definitions, 83 enabled groups and 405,963 active writes. Vanilla+ has 26, 25 and 147,519 respectively. Full uses the FE09 ending card.
+The widescreen profiles from `verify.py` are intermediate files. After the installer build applies native Chinese localization, dev197 Full has 161 definitions, 83 enabled groups and 405,963 active writes. Vanilla+ has 26, 25 and 147,519 respectively. Full uses the FE09 ending card.
 
 Verifying the [ten-turn Map 6 run](docs/trial-six-run-dev189.en.md) requires unit snapshots taken at the start of each player phase. With the same environment variables, pass the files in turn order to `benchmarks/trial_wave_acceptance.py`. The tactical model also needs local party, terrain and loadout data. Only test code and aggregate results are published. Keep saves and raw snapshots local.

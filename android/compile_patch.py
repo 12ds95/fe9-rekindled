@@ -1,4 +1,4 @@
-"""Compile verified dev196 OnFrame operations for both offline installers.
+"""Compile verified dev197 OnFrame operations for both offline installers.
 Keep generated files local. They include changes derived from the supplied game.
 """
 from pathlib import Path
@@ -8,9 +8,9 @@ if not __debug__:
     raise RuntimeError('Use Python without -O or -OO for input validation')
 
 ROM = 'cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816'
-FULL = 'd2a2e0d792d2b3b1da863bce7d1136f9d0801325784f839014656a1789ec7a5b'
+FULL = '028db474ecaf4b7006fa8413c19dfa8f1fd8d910ec9fe4517be8926bf6e14a92'
 
-PLUS = '390e60a63c357d7a241fbac9efc43b4a94f1b0787bbc5ef1e9a10fc604e9d455'
+PLUS = '521a87eb93f7f4b0720a424b2e1e278576fda7f6c68a4ed99312e6bddc468361'
 
 def compile_ops(source, profile, rom, output):
     sys.path.insert(0, str(source / 'tools'))

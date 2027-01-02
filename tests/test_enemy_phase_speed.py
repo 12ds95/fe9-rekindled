@@ -116,13 +116,13 @@ class EnemyPhase(unittest.TestCase):
 
     def test_phase_and_mode_matrix(self):
         u = self.u
-        for faction in range(4):
+        for faction in (0, 1, 2, 3, 4, 0xFF):
             for player in range(4):
                 for enemy in range(4):
                     self.put(ep.GAME+17, faction)
                     self.put(CONFIG, 0xB8 | enemy)
                     self.put(PLAYER, 0x80 | player)
-                    mode = (player, enemy, None, None)[faction]
+                    mode = {0: player, 1: enemy, 2: enemy, 3: enemy}.get(faction)
                     self.check_speed(mode)
                     for count in (0, 1, 2, 5):
                         self.put(PROC+0x41, count)
@@ -161,7 +161,8 @@ class EnemyPhase(unittest.TestCase):
     def test_native_speed_and_hold_a_after_confirmation(self):
         # Walk through the game's own input check following the patched load.
         # The confirming A press can accelerate even the first normal-speed step.
-        for faction, selected, other in ((0, PLAYER, CONFIG), (1, CONFIG, PLAYER)):
+        for faction in range(4):
+            selected, other = (PLAYER, CONFIG) if faction == 0 else (CONFIG, PLAYER)
             self.put(ep.GAME + 17, faction)
             self.put(other, 3)
             for mode in (0, 1):
@@ -180,7 +181,7 @@ class EnemyPhase(unittest.TestCase):
 
     def test_story_event_in_last_process_slot(self):
         word(self.u, ep.PROCS + 255 * 0x70, ep.EVENT)
-        for faction in (0, 1):
+        for faction in range(4):
             self.put(ep.GAME+17, faction)
             self.put(CONFIG, 3)
             self.put(PLAYER, 3)

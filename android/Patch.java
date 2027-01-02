@@ -9,8 +9,10 @@ import java.util.zip.*;
 final class Patch {
     static final String ROM="cf0e8f2c9e09d2e8a7f927268baa4975fe664be76efa59ef6e3dcdf11804c816";
     enum Edition {
-        PLUS("原版增强","plus.gz","390e60a63c357d7a241fbac9efc43b4a94f1b0787bbc5ef1e9a10fc604e9d455",5754727,147521,1061),
-        FULL("完整改版","full.gz","d2a2e0d792d2b3b1da863bce7d1136f9d0801325784f839014656a1789ec7a5b",15984712,410129,409),
+        PLUS("原版增强","plus.gz","521a87eb93f7f4b0720a424b2e1e278576fda7f6c68a4ed99312e6bddc468361",5754727,147521,1061),
+        FULL("完整改版","full.gz","028db474ecaf4b7006fa8413c19dfa8f1fd8d910ec9fe4517be8926bf6e14a92",15984712,410129,409),
+        OLD_196("完整改版 dev196",null,"d2a2e0d792d2b3b1da863bce7d1136f9d0801325784f839014656a1789ec7a5b",15984712,410129,409),
+        OLD_PLUS_196("原版增强 dev196",null,"390e60a63c357d7a241fbac9efc43b4a94f1b0787bbc5ef1e9a10fc604e9d455",5754727,147521,1061),
         OLD_190("完整改版 dev190",null,"972794871f02b598afe3a4d1914341c106d2be27aef03ddafec6d3a92978ba23",15964237,409604,409),
         OLD_PLUS_190("原版增强 dev190",null,"0e7b272b6ad62acaf749b30f1cf5c2323c1593f87acf07aea89e7c87d50bf053",5737762,147086,1061),
         OLD_189_CN1("完整改版 dev189-cn1",null,"9b67eac980a985236b39f4ff027740a839b758284f0135290d17a005e91411a3",15960259,409502,409),
@@ -38,7 +40,7 @@ final class Patch {
         OLD_176("完整改版 dev176",null,"8dd300b49fb5b0c949b9793e3985d2adf70b87e7602af4fb016fbcd283b986bf",11493708,294989,345),
         LEGACY_FULL("完整改版 dev175",null,"158e60176f097c2beca2fafa42463629871a243e55535e4fee7016295af4c8a8",11491727,294941,321);
         // Read the old preferences and any interrupted install using their original hashes.
-        String key(){ return this==FULL ? "FULL_196" : this==PLUS ? "PLUS_196" : name(); }
+        String key(){ return this==FULL ? "FULL_197" : this==PLUS ? "PLUS_197" : name(); }
         static Edition stored(String key){
             if ("FULL".equals(key)) return LEGACY_FULL;
             if ("FULL_176".equals(key)) return OLD_176;
@@ -59,7 +61,8 @@ final class Patch {
             if ("FULL_188".equals(key)) return OLD_188;
             if ("FULL_189_CN1".equals(key)) return OLD_189_CN1;
             if ("FULL_190".equals(key)) return OLD_190;
-            if ("FULL_196".equals(key)) return FULL;
+            if ("FULL_196".equals(key)) return OLD_196;
+            if ("FULL_197".equals(key)) return FULL;
             if ("PLUS_181".equals(key)) return OLD_PLUS_181;
             if ("PLUS_184".equals(key)) return OLD_PLUS_184;
             if ("PLUS_187".equals(key)) return OLD_PLUS_187;
@@ -67,7 +70,8 @@ final class Patch {
             if ("PLUS_188".equals(key)) return OLD_PLUS_188;
             if ("PLUS_189_CN1".equals(key)) return OLD_PLUS_189_CN1;
             if ("PLUS_190".equals(key)) return OLD_PLUS_190;
-            if ("PLUS_196".equals(key)) return PLUS;
+            if ("PLUS_196".equals(key)) return OLD_PLUS_196;
+            if ("PLUS_197".equals(key)) return PLUS;
             return valueOf(key);
         }
         final String title,asset,hash;

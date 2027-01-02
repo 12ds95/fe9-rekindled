@@ -1,4 +1,4 @@
-"""GFEJ01 player and enemy phases. Keep native combat bookkeeping and drive only presentation."""
+"""GFEJ01 player and non-player phases. Keep native combat bookkeeping and drive only presentation."""
 from patch_ppc import PPC, branch
 from fe9_text import encode_chinese
 from laguz_transform_lab import rom
@@ -161,7 +161,7 @@ def build():
         c.call(0x8000F844)
     c.tail(0x801AA950)
 
-    # E_EventState can own movement even while GAME.phase still reads 0/1.
+    # E_EventState can own movement even while GAME.phase still reads 0–3.
     # Zero-initialized settings follow native speed and animation selection.
     c.label('mode')
     c.d(37, 1, 1, -32)
@@ -169,13 +169,14 @@ def build():
         c.stw(reg, 1, 8+4*i)
     c.load_address(12, GAME)
     c.lbz(11, 12, 17)
-    c.cmp(11, 1)
+    # Only the four army phases have overrides. Red, yellow and green
+    # share the enemy option. Other phase IDs keep native presentation.
+    c.cmp(11, 3)
     c.j(BGT, 'native')
-    c.j(BEQ, 'enemy')
-    c.lbz(11, 12, OPTIONS[0])
-    c.jmp('phase')
-    c.label('enemy')
+    c.cmp(11, 0)
     c.lbz(11, 12, OPTIONS[1])
+    c.j(BNE, 'phase')
+    c.lbz(11, 12, OPTIONS[0])
     c.label('phase')
     c.andi(11, 11, 3)
     c.cmp(11, NATIVE)

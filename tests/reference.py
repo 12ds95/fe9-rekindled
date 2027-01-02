@@ -1,4 +1,4 @@
-"""Check dev196 output and run the PPC tests in verify.py's temporary directory."""
+"""Check dev197 output and run the PPC tests in verify.py's temporary directory."""
 
 import hashlib
 from pathlib import Path
@@ -11,10 +11,10 @@ sys.path[:0] = [str(ROOT / part) for part in ("tools", "patches", "rom", "tests"
 from build_playtest_bundle import groups
 from widescreen import GROUP, compose, onframe
 
-TACTICAL = "c107e0b3cf372443fb956ba7602288015225894524772fc9a3495b6b033bba09"
+TACTICAL = "868a1cff96d72335fc36072aaa1bc1788043b8b58f56ab351b7f54a1dce1488c"
 CARD = "88dc4083e853e1a5db51d886d5f2fd3aab583207704fa1b9232c65f76e1f88b4"
-PROFILE = "0404c6295de4a574c0f8c09e924c882cdabe772ff2a3a849d79375f3cd6663c4"
-FULL = "d62bcf929abb1af3e51558eb050a5ee0802706dde0c598d18624b6bc1ae755d7"
+PROFILE = "0bac3d413fea3ed8a90d4833dcb5e31d5d871e31466e7d49d119c371808ddeb6"
+FULL = "24475568f7148d7fbbc8bbbe942ab7a3f585aede32b9e1a93072c12a2b104678"
 WIDE = "b154165a26b424c00565f6b65152c817ad317eb7e7d90f083f2ee987f53064a3"
 
 
